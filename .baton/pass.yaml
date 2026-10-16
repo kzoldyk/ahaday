@@ -1,0 +1,50 @@
+v: 1
+task: "Scaffold complete. App runs with navigation shell and placeholder lesson screen."
+from: kiro
+to: any
+status: in_progress
+done:
+  - "Expo SDK 57 + TypeScript scaffolded, all deps installed (expo-router, supabase, gesture-handler, reanimated)"
+  - "Folder structure: src/app/(tabs), src/app/lesson, src/components, src/hooks, src/utils, src/constants, src/types"
+  - "Constants: Colors.ts (warm green + amber palette), Typography.ts, Spacing.ts"
+  - "Supabase client: src/utils/supabase.ts with AsyncStorage session persistence"
+  - "Navigation shell: root Stack layout, 3-tab layout (Today/Explore/Growth), home screen, lesson/[id].tsx"
+next:
+  - "1. Create Supabase tables: `lessons`, `user_progress`, `user_streaks` (SQL in Supabase dashboard)"
+  - "2. Set up Sanity CMS with lesson schema matching src/types/index.ts Lesson type"
+  - "3. Build onboarding flow: 3 screens (focus area, lesson time, name) before first lesson"
+  - "4. Build growth visual component: simple growing plant tied to streak count"
+  - "5. Connect lesson/[id].tsx to real data from Supabase/Sanity (replace PLACEHOLDER_LESSON)"
+files:
+  - path: "`src/app/_layout.tsx`"
+    why: "root Stack navigator with GestureHandler + SafeArea"
+  - path: "`src/app/(tabs)/_layout.tsx`"
+    why: "3 tabs with emoji icons"
+  - path: "`src/app/(tabs)/index.tsx`"
+    why: "home with today's lesson card and category shortcuts"
+  - path: "`src/app/lesson/[id].tsx`"
+    why: "full lesson scroll layout with progress bar and mark as done"
+  - path: "`src/utils/supabase.ts`"
+    why: "Supabase client with AsyncStorage"
+  - path: "`src/constants/Colors.ts`, `Typography.ts`, `Spacing.ts`"
+    why: "design tokens"
+inspect:
+  - "`src/app/(tabs)/index.tsx` — home screen, has placeholder lesson data to replace"
+  - "`src/app/lesson/[id].tsx` — lesson screen, PLACEHOLDER_LESSON needs real data fetch"
+  - "`src/types/index.ts` — Lesson type is the contract for both Sanity schema and Supabase"
+  - "`src/utils/supabase.ts` — Supabase client ready to use"
+  - "`.baton/todos.md` — full ordered task list"
+dont:
+  - "Do not change tech stack (React Native + Expo, not Next.js)"
+  - "Do not add categories beyond Health and Communication in V1"
+  - "Do not add paywall, coins, XP, or leaderboards"
+  - "Do not force account creation before first lesson is completed"
+  - "Do not edit ios/ or android/ directories — they don't exist, use app.json + config plugins"
+blockers:
+  - "Node 22 required: use `export PATH=\"$HOME/.nvm/versions/node/v22.22.2/bin:$PATH\"` before npm/expo commands"
+  - "Supabase tables not yet created — app uses placeholder data until tables exist"
+git:
+  branch: main
+  head: ad8f486
+  dirty: true
+  files_changed: 7
