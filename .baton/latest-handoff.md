@@ -1,40 +1,46 @@
 # Baton Pass
 
 ## Current Task
-Native Android build complete. Debug APK generated and ready for direct installation on physical Android devices.
+Flutter port complete on branch `feature/flutter`. Android APK compiled (`ahaday-flutter.apk`), 0 analyzer issues, 100% tests passing. Existing React Native Expo app remains safe on `main` branch.
 
 ## Completed
-- `ahaday.apk`: Standalone installable Android APK copied to project root (also at `android/app/build/outputs/apk/debug/app-debug.apk`).
-- Fixed Android icon assets in `app.json`: Corrected `adaptiveIcon.foregroundImage` and `monochromeImage` paths.
-- Built native Android bundle via `./gradlew assembleDebug` using Java 17 and Android SDK 36.
-- Full 40 lessons (20 Health + 20 Communication) bundled into native build.
-- `eas.json`: Configured for cloud APK/AAB builds whenever needed.
-- `npm run typecheck`: Passes with 0 errors.
+- Created and checked out `feature/flutter` branch (leaving `main` branch intact with working React Native version).
+- Initialized Flutter 3.38 project with Android, iOS, and Web platform support.
+- `lib/constants/colors.dart`: AhaDay design system and brand palette ported to Flutter.
+- `lib/models/lesson.dart`: Strongly-typed models for `Lesson`, `LessonSection`, `UserStreak`, `OnboardingData`.
+- `lib/data/`: Full 40 curated lessons (20 Health in `health_lessons.dart`, 20 Communication in `communication_lessons.dart`, interleaved in `lessons.dart`).
+- `lib/services/storage_service.dart`: Offline-first SharedPreferences persistence and daily streak calculation engine.
+- `lib/widgets/plant_visual.dart`: Multi-stage plant growth widget (Seed -> Sprout -> Seedling -> Sapling -> Tree -> Garden) scaling with streak count.
+- `lib/screens/onboarding_screen.dart`: 3-step tap-to-select onboarding flow (focus area, lesson time, optional name).
+- `lib/screens/home_screen.dart`: Personalized greeting, daily streak indicator, today's lesson card with completion status, quick explore links.
+- `lib/screens/lesson_screen.dart`: Reading progress bar, chunked lesson sections, real-world examples, reflection prompts, mark-as-done button, and native share sheet via `share_plus`.
+- `lib/screens/explore_screen.dart`: Topic browsing with category pills (All, Health, Communication), tag chips, and dynamic lesson cards.
+- `lib/screens/progress_screen.dart`: Growth dashboard with `PlantVisual`, streak metrics (current, best, completed count), and completed lesson history.
+- `lib/screens/main_tab_screen.dart`: 3-tab navigation (Today, Explore, Growth) using Material 3 `NavigationBar`.
+- `ahaday-flutter.apk`: Standalone debug APK built (145MB) and placed in project root (also at `build/app/outputs/flutter-apk/app-debug.apk`).
+- `flutter analyze`: Passes with 0 issues.
+- `flutter test`: Passes 100%.
 
 ## Next Steps
-1. Install APK on connected Android phone: `adb install ahaday.apk`.
-2. Deploy web export (`dist/`) to Cloudflare Pages.
-3. Apply `supabase/schema.sql` to production Supabase project.
+1. Install and test Flutter APK on physical device: `adb install ahaday-flutter.apk`.
+2. Compare UX, performance, and startup time between React Native APK (`ahaday.apk`) and Flutter APK (`ahaday-flutter.apk`).
+3. Build Flutter web if required: `flutter build web`.
 
 ## Files to Inspect
-- `ahaday.apk` — Ready-to-install Android application file.
-- `android/app/build/outputs/apk/debug/app-debug.apk` — Generated Gradle APK output.
-- `eas.json` — EAS cloud build configurations.
-- `app.json` — Android native configuration.
+- `ahaday-flutter.apk` — Compiled Flutter Android APK.
+- `lib/main.dart` — Application entry point.
+- `lib/screens/` — UI screens (home, lesson, explore, progress, onboarding).
+- `lib/data/` — 40 lesson curriculum in Dart.
+- `lib/widgets/plant_visual.dart` — Growth visual component.
 
 ## Changed Files
-- `ahaday.apk`: Copied compiled APK to project root.
-- `app.json`: Fixed adaptive icon paths.
-- `.gitignore`: Added `*.apk` and `*.aab`.
-- `eas.json`: Created EAS build configuration.
+- `lib/`: Full Flutter application source code.
+- `pubspec.yaml`: Added `shared_preferences` and `share_plus`.
+- `ahaday-flutter.apk`: Compiled Android APK copied to root.
 - `.baton/todos.md`: Updated checklist.
 - `.baton/current-task.md`: Updated active task state.
 
-## Do Not Touch
-- Do not edit files inside `android/` manually — configure native behavior in `app.json`.
-- Do not add paywalls, coins, or leaderboards.
-- Do not force account creation before user completes first lesson.
-
 ## Verification
-- Gradle build succeeded in 7m 8s with 489 tasks.
-- `ahaday.apk` verified on disk (212MB).
+- `flutter analyze` ran in 7.1s with 0 issues.
+- `flutter test` passed all widget tests.
+- `flutter build apk --debug` completed in 110.5s, producing `ahaday-flutter.apk` (145MB).
