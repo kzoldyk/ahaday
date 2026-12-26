@@ -27,14 +27,14 @@ const List<Lesson> communicationLessons = [
       ),
       LessonSection(
         heading: 'Why it works (plain psychology)',
-        body: 'Sudden social scrutiny triggers a brief threat response that narrows working memory. You rarely lack the knowledge — you lack 2 seconds for your prefrontal thinking circuits to catch up. Listeners also judge your pause far shorter and calmer than it feels inside your own head.',
+        body: 'Sudden social scrutiny triggers a brief stress response that makes working memory feel tight. A short 2-second pause is a practical reset that gives you time to pick your first sentence calmly. Listeners also tend to judge silent pauses as composed rather than awkward.',
       ),
     ],
     example: 'Before vs after in a team review:\n• Before: “Uh, well, yeah, I think maybe we can hit Friday if nothing breaks…”\n• After: [2-sec pause] “Short answer: Friday works if we lock scope today. One risk is the payment test — I’ll confirm that by noon.”',
     commonMistake: 'Speaking before your first sentence is formed, which forces you to ramble backward until you lose your own point.',
     reflection: 'Pick one bridge phrase above — say it aloud once right now so it is ready the next time someone catches you off guard.',
     takeaway: 'Pause two calm seconds, use a short bridge phrase, lead with your headline, and stop when done.',
-    source: 'Harvard Business Review (executive presence & pausing); peer-reviewed acute stress & working-memory research.',
+    source: 'Brennan & Williams (1995), Journal of Memory and Language; Brennan & Schober (2001), Journal of Memory and Language; Harvard Business Review (executive presence).',
     reviewDate: '2026-12-26',
     publishedAt: '2026-01-01T00:00:00.000Z',
   ),
@@ -96,8 +96,8 @@ const List<Lesson> communicationLessons = [
         body: '✓ Say (if someone actually noticed a spill/slip): “Well, that wakes me up — anyway, back to point two.”\n✕ Avoid: “Oh my god, I’m so embarrassing, I always mess this up, you probably noticed that whole thing…”',
       ),
       LessonSection(
-        heading: 'If rumination still sticks',
-        body: '• Write the worry in one line, then write the most boring, realistic alternative (“They checked their phone and forgot in 10 seconds”).\n• Take one small bold rep anyway (ask one question in the meeting) — action shrinks self-consciousness faster than overthinking.',
+        heading: 'If someone brings up or teases your slip',
+        body: '• Light teasing: smile briefly and keep it moving — “Ha, good catch — coffee hasn’t kicked in yet. Anyway, back to point two.”\n• Persistent rumination: write the worry in one line, then write the boring, realistic alternative (“They checked their phone and forgot in 10 seconds”).',
       ),
       LessonSection(
         heading: 'Why it works (plain psychology)',
@@ -107,7 +107,7 @@ const List<Lesson> communicationLessons = [
     example: 'Quick reality check:\n• Try naming 3 embarrassing tiny slips your coworkers made last week.\n• Notice how hard it is? That is roughly how clearly they remember yours.',
     commonMistake: 'Re-explaining or apologizing for a tiny slip an hour later — which actually forces people to notice what they missed the first time.',
     reflection: 'What small awkward moment from the past week are you still replaying that almost nobody else remembers?',
-    takeaway: 'Cut your estimate of how much people noticed in half — redirect attention back to the task and move on.',
+    takeaway: 'Assume others noticed far less than your anxious brain predicts — redirect attention back to the task and move on.',
     source: 'Gilovich, Medvec, & Savitsky (2000), Journal of Personality and Social Psychology.',
     reviewDate: '2026-12-26',
     publishedAt: '2026-01-03T00:00:00.000Z',
@@ -167,22 +167,22 @@ const List<Lesson> communicationLessons = [
       ),
       LessonSection(
         heading: 'Timing, tone & body cues',
-        body: '• Pair downward inflection with a relaxed exhale and slight nod — warmth comes from your face and phrasing, not rising pitch.\n• Speak ~10% slower on numbers, dates, and recommendations so people register them clearly.',
+        body: '• Pair downward inflection with a relaxed exhale and slight nod — warmth comes from your face and phrasing, not rising pitch.\n• Add a brief, deliberate pause right before and after key numbers, dates, and recommendations so listeners register them clearly.',
       ),
       LessonSection(
-        heading: 'If a downward tone feels stiff or bossy',
-        body: '• Keep the content collaborative instead of raising your pitch: “My recommendation is Tuesday. What risks do you see?”\n• That gives you clarity AND openness at the same time.',
+        heading: 'If someone questions your certainty or tone',
+        body: '• “Wait — are you asking me or recommending it?” → “Good check: I’m recommending Tuesday. Let me know what risks you see.”\n• If downward tone feels too blunt: keep the phrasing collaborative instead of raising your pitch (“My pick is Tuesday. What am I missing?”).',
       ),
       LessonSection(
         heading: 'Why it works (plain psychology)',
-        body: 'Sociolinguistic research shows listeners interpret rising final pitch differently depending on context and culture — sometimes as approachable check-ins, and sometimes in workplace pitches/decisions as uncertainty. Choosing your cadence intentionally keeps your message aligned with your intent.',
+        body: 'Sociolinguistic research (McLemore, 1991; Warren, 2016) shows rising final pitch serves many positive social functions like rapport and check-ins, while listeners in some workplace settings still read it as uncertainty. Choosing your cadence intentionally keeps your message aligned with your intent.',
       ),
     ],
     example: 'Salary or estimate pitch:\n• Uncertain: “I was thinking maybe around 20% higher?” (↗)\n• Grounded: “Based on the scope we discussed, my rate is 20% higher.” (↘) [pause]',
     commonMistake: 'Trying to sound polite by turning firm facts, dates, and prices into hesitant questions — or overcorrecting into a robotic monotone.',
     reflection: 'Say aloud right now with a gentle drop on the last word: “We are ready to move forward with this plan.”',
     takeaway: 'Save rising pitch for real questions; land your voice gently downward on facts, estimates, and decisions.',
-    source: 'Peer-reviewed sociolinguistics literature on high rising terminals (Journal of Sociolinguistics; Language Variation and Change).',
+    source: 'Warren (2016), Uptalk: The Phenomenon of Rising Intonation (Cambridge University Press); McLemore (1991), University of Texas sociolinguistic study.',
     reviewDate: '2026-12-26',
     publishedAt: '2026-01-05T00:00:00.000Z',
   ),
@@ -207,8 +207,8 @@ const List<Lesson> communicationLessons = [
         body: '• Genuine warmth over stiff formality — match their energy.\n• Avoid instantly bouncing a fake return compliment back (“No, YOU’RE way better!”) — it looks reflexive rather than sincere.',
       ),
       LessonSection(
-        heading: 'If receiving praise feels genuinely awkward',
-        body: '• Practice one neutral bridge: “Thanks for noticing that — it helps to know what worked.”\n• Think of it as validating their observation rather than bragging about yourself.',
+        heading: 'If praise gets awkward or compares you to others',
+        body: '• If they keep insisting (“No really, you carried the whole thing!”): “Thanks — it genuinely means a lot, and Maya’s prep saved us on slide 4.”\n• If praised at a teammate’s expense: “I appreciate that — though I’d rather we give the whole group credit, it took both teams.”',
       ),
       LessonSection(
         heading: 'Why it works (plain psychology)',
@@ -244,19 +244,19 @@ const List<Lesson> communicationLessons = [
         body: '1. Type your Slack/email draft normally.\n2. Before hitting Send, scan for “sorry,” “just,” and “maybe.”\n3. If nobody was harmed, replace “sorry” with “thank you” or a direct ask.\n4. State the exact ask + deadline in one clear sentence.',
       ),
       LessonSection(
-        heading: 'If you worry sounding blunt without “sorry”',
-        body: '• Warmth lives in “thanks,” “hope your week is going well,” or “appreciate your help” — not self-blame.\n• Adding a quick “no rush — anytime tomorrow works” softens urgency cleanly without apologizing for existing.',
+        heading: 'If someone pushes back on your request',
+        body: '• “Do you really need this today?” → “Fair question — if we don’t lock it by 3 PM, tomorrow’s release slips. Can you share an ETA that works?”\n• “You’re being pretty direct.” → “Thanks for flagging that — I want to be clear on timing and I really appreciate your help.”\n• Warmth lives in “thanks” and respect, not self-blame.',
       ),
       LessonSection(
         heading: 'Why it works (plain psychology)',
-        body: 'Constant needless apologies train colleagues to weigh your requests as lower priority and dilute the power of a genuine apology when something actually goes wrong.',
+        body: 'People apologize unnecessarily when they have a lower threshold for what counts as an offense (Schumann & Ross, 2010). Saving apologies for actual mistakes keeps them meaningful and keeps everyday requests clear.',
       ),
     ],
     example: 'Follow-up Slack message:\n• Before: “Hey sorry to bug you again! Just wondering if you maybe had a chance to glance at the PR? No worries if not!”\n• After: “Hi Rahul — quick bump on PR #42. A review by 3 PM keeps tomorrow’s release on schedule. Thanks!”',
     commonMistake: 'Apologizing in every sentence out of politeness — which drains credibility without adding actual kindness.',
     reflection: 'Search your last 5 sent emails or chats for “sorry” — how many were for real mistakes vs just asking a normal question?',
     takeaway: 'Swap unnecessary “sorry for…” openers with “thank you for…” or a direct ask; save apologies for real mistakes.',
-    source: 'Harvard Business Review (workplace communication & over-apologizing); sociolinguistic politeness research.',
+    source: 'Schumann & Ross (2010), Psychological Science; Harvard Business Review (workplace communication & over-apologizing).',
     reviewDate: '2026-12-26',
     publishedAt: '2026-01-07T00:00:00.000Z',
   ),
@@ -318,8 +318,8 @@ const List<Lesson> communicationLessons = [
         body: '• Eye-contact norms vary widely! In many South Asian, East Asian, and other cultures, prolonged direct eye contact with elders or senior authority figures can feel disrespectful.\n• Neurodivergent folks (e.g., autistic or ADHD listeners) often listen BETTER while glancing slightly off-axis — never equate gaze style alone with honesty or respect.',
       ),
       LessonSection(
-        heading: 'If intense staring makes you tense',
-        body: '• Look softly at the bridge of their nose or eyebrows during high-stakes talks — from normal conversation distance it looks identical to direct eye contact and lowers self-consciousness.\n• Never force eye contact while driving or walking on crowded stairs.',
+        heading: 'If intense eye contact feels tense (or they ask)',
+        body: '• Soften gaze toward the eyebrows or nose bridge — it can feel less intense while remaining attentive.\n• If someone says “Are you distracted?” when you glance aside: “I’m looking away to think, but I’m listening — you mentioned Friday’s rollout.”\n• Never force eye contact while driving or walking on crowded stairs.',
       ),
     ],
     example: 'Interview vs casual chat:\n• Awkward: locked unblinking stare for 20 seconds OR staring down at your notes nonstop.\n• Natural: hold eyes briefly on your key sentence, glance softly aside when recalling an example, return warmly as you finish.',
@@ -340,7 +340,7 @@ const List<Lesson> communicationLessons = [
     sections: [
       LessonSection(
         heading: 'Say this vs avoid this',
-        body: '✕ Jargon dump: “Our asynchronous webhook queue decouples ingestion from downstream latency with exponential backoff.”\n✓ Headline + Analogy: “Orders won’t drop during traffic spikes. Think of it like a restaurant ticket rail — the waiter hangs every order safely so the kitchen cooks them in order without losing a slip.”',
+        body: '✕ Jargon dump: “Our asynchronous webhook queue decouples ingestion from downstream latency with exponential backoff.”\n✓ Headline + Analogy: “The queue helps absorb temporary traffic spikes. Think of it like a restaurant ticket rail — the waiter hangs incoming orders so the kitchen works through them steadily without losing slips.”',
       ),
       LessonSection(
         heading: 'Do this (in order)',
@@ -462,19 +462,19 @@ const List<Lesson> communicationLessons = [
         body: '• Unhurried breathing and level shoulders tell the room “no crisis here.”\n• Only use light humor for tiny harmless slips — never joke about a major error affecting someone’s money, health, or trust.',
       ),
       LessonSection(
-        heading: 'If the slip caused real confusion',
-        body: '• Follow up cleanly in writing right after: “Quick recap from today — confirming the correct launch date is May 18 (not May 8).”\n• People respect fast transparent correction far more than hiding or pretending.',
+        heading: 'If someone teases you or challenges the error',
+        body: '• Light ribbing: smile once, don’t shrink — “Fair hit — glad I caught it early. Here’s the right figure: 14%.”\n• Sharp skepticism (“Wait, can we trust the other numbers?”): “Good question — let me double-check row 4 and confirm the full sheet in writing right after this call.”\n• Fast transparent correction protects trust far better than pretending.',
       ),
       LessonSection(
         heading: 'Why it works (plain psychology)',
-        body: 'Audiences take emotional cues from the speaker’s reaction. When you stay calm and fix a minor slip cleanly, observers categorize it as normal human flow instead of a competence red flag.',
+        body: 'Listeners take emotional cues from your recovery. Calm self-repairs help listeners track the corrected information smoothly instead of getting stuck on the error.',
       ),
     ],
     example: 'Live demo freezes mid-pitch:\n• Panicked: frantically clicking while muttering “Oh god, it worked yesterday, I’m so sorry!”\n• Composed: “Looks like live-demo gremlins hit — let me pull up the recorded backup clip so we keep your time moving.”',
     commonMistake: 'Re-apologizing two or three times across the rest of the meeting, reminding everyone of a 2-second blip they already forgot.',
     reflection: 'Pick the recovery line above you are most likely to need this week and say it once out loud.',
     takeaway: 'Pause one beat, fix the slip once plainly without drama, and resume your pace immediately.',
-    source: 'Peer-reviewed public speaking & communication-competence research; self-compassion & attribution literature.',
+    source: 'Brennan & Schober (2001), Journal of Memory and Language (listener comprehension of self-repairs); Neff (2003), Self and Identity.',
     reviewDate: '2026-12-26',
     publishedAt: '2026-01-13T00:00:00.000Z',
   ),
@@ -537,7 +537,7 @@ const List<Lesson> communicationLessons = [
       ),
       LessonSection(
         heading: 'If they guilt-trip or push back',
-        body: '• “So you don’t care about family?” → “I care about us a lot, which is why I’d rather show up rested on Sunday than stressed Saturday.”\n• Repeat calmly like a gentle broken record — let them sit with brief disappointment without instantly cave-ins.',
+        body: '• “So you don’t care about family?” → “I care about us a lot, which is why I’d rather show up rested on Sunday than stressed Saturday.”\n• Repeat calmly like a gentle broken record — let them sit with brief disappointment without immediately giving in.',
       ),
       LessonSection(
         heading: 'Why it works (plain psychology)',
@@ -578,7 +578,7 @@ const List<Lesson> communicationLessons = [
       ),
       LessonSection(
         heading: 'Why it works (plain psychology)',
-        body: 'In Kim Scott’s Radical Candor framework, high care + direct honesty builds trust fastest. Silence dressed up as politeness feels comfortable now — and erodes trust later when problems surprise everyone.',
+        body: 'In Kim Scott’s Radical Candor framework, high care + direct honesty can help build trust. Silence dressed up as politeness feels comfortable now — and erodes trust later when problems surprise everyone.',
       ),
     ],
     example: 'Quick comparison:\n• Nice: letting a teammate send a typo-filled proposal because correcting them feels awkward.\n• Kind: pinging privately in 10 seconds — “Quick catch: row 2 says 2025 instead of 2026 — great proposal otherwise!”',
@@ -599,7 +599,7 @@ const List<Lesson> communicationLessons = [
     sections: [
       LessonSection(
         heading: 'Say this vs avoid this',
-        body: '✓ Say (SBI + Ask): “In yesterday’s client review [Situation], checking your phone during the Q&A [Behavior] made it look like we weren’t engaged, and I had to jump in to reassure them [Impact]. What was going on on your end? [Ask]”\n✓ Say (positive SBI!): “In this morning’s incident call, posting clear 10-minute updates kept sales calm and stopped duplicate pings — keep doing that.”\n✕ Avoid: “You looked really unprofessional and don’t seem to care about clients.”',
+        body: '✓ Say (SBI + Ask): “In yesterday’s client review [Situation], checking your phone during the Q&A [Behavior] made it look like we weren’t engaged, and I had to jump in to reassure them [Impact]. What was happening on your side? [Ask]”\n✓ Say (positive SBI!): “In this morning’s incident call, posting clear 10-minute updates kept sales calm and stopped duplicate pings — keep doing that.”\n✕ Avoid: “You looked really unprofessional and don’t seem to care about clients.”',
       ),
       LessonSection(
         heading: 'Do this (in order)',
@@ -640,7 +640,7 @@ const List<Lesson> communicationLessons = [
       ),
       LessonSection(
         heading: 'Do this (in order)',
-        body: '1. Speak once in the first 10–15 minutes (even a brief observation or clarifying question) — waiting too long makes jumping in feel 10x harder.\n2. Prep 1–2 bullet notes before entering: one fact you know closely + one question worth asking.\n3. Label the feeling calmly: “Having imposter thoughts doesn’t mean I’m unqualified — it usually means I’m stretching into a bigger room.”\n4. Keep an “evidence folder” of solved problems, shipped work, and real positive feedback for rough weeks.',
+        body: '1. Speak once in the first 10–15 minutes (even a brief observation or clarifying question) — waiting too long can make jumping in feel harder.\n2. Prep 1–2 bullet notes before entering: one fact you know closely + one question worth asking.\n3. Label the feeling calmly: “Having imposter thoughts doesn’t mean I’m unqualified — it usually means I’m stretching into a bigger room.”\n4. Keep an “evidence folder” of solved problems, shipped work, and real positive feedback for rough weeks.',
       ),
       LessonSection(
         heading: 'Timing, tone & body cues',
@@ -680,8 +680,8 @@ const List<Lesson> communicationLessons = [
         body: '1. Stand or sit evenly on both feet / both sit-bones.\n2. Roll shoulders once back and drop them down.\n3. Take one quiet exhale longer than your inhale.\n4. Rest hands lightly on the table/lap OR hold one clear gesture on your opening sentence — then let hands settle.',
       ),
       LessonSection(
-        heading: 'Read the difference (seated & standing)',
-        body: '✕ Distracting habits: bouncing one leg rapidly, clicking a pen, rocking heel-to-toe, shrinking elbows tightly inward, darting eyes toward your phone.\n✓ Grounded habits: calm still base, angled slightly open toward listeners, clear intentional gestures only when emphasizing a point.',
+        heading: 'Say this (opening & interruption scripts)',
+        body: '✓ Opening line (posture + pace): [Both feet flat, 1 quiet exhale] “Thanks for making time — I’ll cover three points in ten minutes, starting with the recommendation.”\n✓ If interrupted mid-point: [Calm palm near chest, keep voice level] “Good point — let me finish this sentence in ten seconds, then I want to hear your take.”\n✕ Distracting habits: bouncing one leg rapidly, clicking a pen, rocking heel-to-toe, talking while still walking in.',
       ),
       LessonSection(
         heading: 'If you feel jittery hands or shaking voice',
@@ -689,14 +689,14 @@ const List<Lesson> communicationLessons = [
       ),
       LessonSection(
         heading: 'Why it works (plain psychology)',
-        body: 'No magic hormone spike required: slowing physical fidgeting reduces visual noise for listeners and helps cue your nervous system out of hurried restlessness. Observers focus on your message instead of tracking distracting motion.',
+        body: 'No magic hormone spike required: slowing physical fidgeting reduces visual noise for listeners and helps cue you out of hurried restlessness. Observers focus on your message instead of tracking distracting motion.',
       ),
     ],
     example: 'Starting a tough pitch:\n• Rushed: walking while already talking, clutching laptop to chest, breathless opening.\n• Grounded: pause 1 second on both feet, shoulders relaxed, clear eye contact, then deliver sentence 1 slowly.',
     commonMistake: 'Stiffening into a fake frozen statue — aim for relaxed, grounded stillness rather than rigid military posture.',
     reflection: 'Quick check right now: are your feet flat, shoulders dropped away from your ears, and jaw unclenched?',
     takeaway: 'Ground both feet, drop your shoulders, keep hands visible and calm, and exhale before your first word.',
-    source: 'Nonverbal communication & replication literature (Ranehill et al., 2015, Psychological Science; APA presentation-skills guidance).',
+    source: 'Ranehill et al. (2015), Psychological Science; American Psychological Association presentation-skills guidance.',
     reviewDate: '2026-12-26',
     publishedAt: '2026-01-19T00:00:00.000Z',
   ),
