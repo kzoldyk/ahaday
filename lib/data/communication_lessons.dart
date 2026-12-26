@@ -27,7 +27,7 @@ const List<Lesson> communicationLessons = [
       ),
       LessonSection(
         heading: 'Why it works (plain psychology)',
-        body: 'Sudden social scrutiny triggers a brief stress response that makes working memory feel tight. A short 2-second pause is a practical reset that gives you time to pick your first sentence calmly. Listeners also tend to judge silent pauses as composed rather than awkward.',
+        body: 'Sudden social scrutiny triggers a brief stress response that makes working memory feel tight. A short 2-second pause gives you time to organize your answer before speaking.',
       ),
     ],
     example: 'Before vs after in a team review:\n• Before: “Uh, well, yeah, I think maybe we can hit Friday if nothing breaks…”\n• After: [2-sec pause] “Short answer: Friday works if we lock scope today. One risk is the payment test — I’ll confirm that by noon.”',

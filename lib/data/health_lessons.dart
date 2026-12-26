@@ -27,7 +27,7 @@ const List<Lesson> healthLessons = [
       ),
       LessonSection(
         heading: 'Emergency vs routine care',
-        body: '• Seek emergency care now: chest pain, fainting, severe dizziness, shortness of breath at rest, black/tarry stools, or visible heavy bleeding.\n• Book a routine doctor visit: persistent fatigue lasting 2–3+ weeks despite adequate sleep, new numbness/tingling, unexplained weight change, or ongoing night fevers.',
+        body: '• Seek emergency care now: chest pain, fainting, severe dizziness, shortness of breath at rest, black/tarry stools, visible heavy bleeding, or sudden one-sided numbness, weakness, facial drooping, or speech difficulty.\n• Prompt medical assessment: persistent or progressive tingling.\n• Book a routine doctor visit: persistent fatigue lasting 2–3+ weeks despite adequate sleep, unexplained weight change, or ongoing night fevers.',
       ),
     ],
     example: 'Guesswork vs clinician-guided evaluation:\n• Guesswork: Spending months rotating hair serums and over-the-counter gummies without finding the cause.\n• Structured check: Doctor reviews sleep, medications, periods/bleeding, mood, and orders indicated labs — then sets a follow-up plan matched to your result.',
@@ -48,7 +48,7 @@ const List<Lesson> healthLessons = [
     sections: [
       LessonSection(
         heading: 'What drives afternoon sleepiness',
-        body: '• Normal circadian dip: most people experience a natural alertness trough in the early-to-mid afternoon, especially after short sleep.\n• Large or refined-carb lunches: can produce sharper post-meal glucose rises and drops (meal sequencing blunts glucose spikes, though it does not guarantee higher alertness for everyone).\n• Hypoglycemia alert: if you take glucose-lowering medication (such as insulin or sulfonylureas) and feel shaky, sweaty, or confused, check your blood glucose before walking. If below 70 mg/dL, take 15 g of fast-acting carbohydrate and recheck after 15 minutes; seek emergency help for severe symptoms or inability to swallow.',
+        body: '• Normal circadian dip: most people experience a natural alertness trough in the early-to-mid afternoon, especially after short sleep.\n• Large or refined-carb lunches: can produce sharper post-meal glucose rises and drops (meal sequencing blunts glucose spikes, though it does not guarantee higher alertness for everyone).\n• Hypoglycemia alert: if you take glucose-lowering medication (such as insulin or sulfonylureas) and feel shaky, sweaty, or confused, check your blood glucose before walking. If below 70 mg/dL, take 15 g of fast-acting carbohydrate and recheck after 15 minutes. Only give oral carbohydrates if awake and able to swallow safely. Repeat treatment after 15 minutes if still below 70 mg/dL. Postpone exercise until recovered. If unable to swallow, give nothing by mouth and call emergency services.',
       ),
       LessonSection(
         heading: 'Do this (in order)',
@@ -60,7 +60,7 @@ const List<Lesson> healthLessons = [
       ),
       LessonSection(
         heading: 'Why it works',
-        body: 'In a systematic review of meal-ordering trials (Ferguson & Wilson, 2023), eating vegetables and protein before carbohydrates reduced acute post-meal glucose excursions — though evidence linking meal order directly to subjective afternoon energy is limited. Light post-meal walking helps muscles clear glucose with less insulin demand (Buffey et al., 2022).',
+        body: 'In a systematic review of meal-ordering trials (Ferguson & Wilson, 2023), eating vegetables and protein before carbohydrates reduced acute post-meal glucose excursions — though evidence linking meal order directly to subjective afternoon energy is limited. Light walking helps muscles clear glucose after meals (Reynolds et al., 2016, in type 2 diabetes; Buffey et al., 2022, interrupting prolonged sitting).',
       ),
       LessonSection(
         heading: 'When to get checked',
@@ -71,7 +71,7 @@ const List<Lesson> healthLessons = [
     commonMistake: 'Assuming every 3 PM slump proves a blood-sugar crash while sleeping 5.5 hours a night — or withholding fast-acting carbs during true hypoglycemia.',
     reflection: 'Compare your usual lunch and last night’s sleep: which lever feels easier to test tomorrow — sleep duration, meal order, or a 10-minute walk?',
     takeaway: 'Expect a mild circadian dip after lunch; try fiber and protein before carbs plus a short walk — and always check glucose first if you use insulin or sulfonylureas.',
-    source: 'Ferguson & Wilson (2023), Journal of the American Nutrition Association; Buffey et al. (2022), Sports Medicine; CDC Hypoglycemia Treatment; ADA Exercise Guidance.',
+    source: 'Ferguson & Wilson (2023), Journal of the American Nutrition Association; Reynolds et al. (2016), Diabetologia (type 2 diabetes); Buffey et al. (2022), Sports Medicine; CDC Hypoglycemia Treatment; ADA Exercise Guidance.',
     reviewDate: '2026-12-26',
     publishedAt: '2026-01-02T00:00:00.000Z',
   ),
@@ -196,7 +196,7 @@ const List<Lesson> healthLessons = [
       ),
       LessonSection(
         heading: 'Do this (in order)',
-        body: '1. Finish dinner 2–3 hours before lying flat if you get acid reflux or feel heavy at night.\n2. Start an easy, conversational-pace walk (10–20 minutes) within 15–30 minutes after eating. If you take glucose-lowering medication (such as insulin or sulfonylureas) and feel shaky, sweaty, or confused, check your glucose before walking; if below 70 mg/dL, take 15 g fast-acting carbohydrate, recheck in 15 minutes, and seek emergency help for severe symptoms or trouble swallowing.\n3. If your only window for intense workouts is late evening, leave at least 60–90 minutes to cool down, shower, and dim lights before bed.\n4. On rainy nights, even gentle indoor pacing or light household tidying still beats sitting immediately.',
+        body: '1. Finish dinner 2–3 hours before lying flat if you get acid reflux or feel heavy at night.\n2. Start an easy, conversational-pace walk (10–20 minutes) within 15–30 minutes after eating. If you take glucose-lowering medication (such as insulin or sulfonylureas) and feel shaky, sweaty, or confused, check your glucose before walking. If below 70 mg/dL, take 15 g fast-acting carbohydrate and recheck after 15 minutes. Only give oral carbohydrates if awake and able to swallow safely. Repeat treatment after 15 minutes if still below 70 mg/dL. Postpone exercise until recovered. If unable to swallow, give nothing by mouth and call emergency services.\n3. If your only window for intense workouts is late evening, leave at least 60–90 minutes to cool down, shower, and dim lights before bed.\n4. On rainy nights, even gentle indoor pacing or light household tidying still beats sitting immediately.',
       ),
       LessonSection(
         heading: 'What to avoid',
@@ -204,14 +204,14 @@ const List<Lesson> healthLessons = [
       ),
       LessonSection(
         heading: 'Why it works',
-        body: 'Contracting leg muscles absorb glucose directly from the bloodstream during and after light movement, smoothing post-dinner sugar spikes (Buffey et al., 2022). Staying upright after eating also uses gravity to keep stomach contents from splashing back into the esophagus.',
+        body: 'Light walking after dinner helps working leg muscles lower post-meal glucose (Reynolds et al., 2016, in type 2 diabetes; Buffey et al., 2022, interrupting prolonged sitting). Staying upright after eating also uses gravity to keep stomach contents from splashing back into the esophagus.',
       ),
     ],
     example: 'Realistic weekday schedule (bedtime 11:00 PM):\n• 8:00 PM: Finish dinner.\n• 8:15–8:30 PM: Relaxed neighborhood walk (easy enough to talk on a call).\n• 8:30–11:00 PM: Unwind, dim screens, cool room — body temperature drops naturally before sleep.',
     commonMistake: 'Waiting until 10:30 PM to knock out a fast, sweaty power walk because you did not think a casual 10-minute stroll right after dinner “counted.”',
     reflection: 'What cue (clearing the plate, slipping on shoes by the door) can trigger a 10-minute stroll right after tonight’s dinner?',
     takeaway: 'Take an easy 10–15 minute walk shortly after dinner, and give intense workouts 60–90+ minutes to cool down before bed.',
-    source: 'Buffey et al. (2022), Sports Medicine; American Diabetes Association Exercise Guidance; CDC Hypoglycemia Treatment; National Sleep Foundation.',
+    source: 'Reynolds et al. (2016), Diabetologia (type 2 diabetes); Buffey et al. (2022), Sports Medicine; ADA Exercise Guidance; CDC Hypoglycemia Treatment; National Sleep Foundation.',
     reviewDate: '2026-12-26',
     publishedAt: '2026-01-06T00:00:00.000Z',
   ),
@@ -348,7 +348,7 @@ const List<Lesson> healthLessons = [
       ),
       LessonSection(
         heading: 'Why it works',
-        body: 'Even mild fluid loss can measurably impair attention, executive function, and mood (Wittbrodt & Millard-Stafford, 2018) — exact effects vary by task and person. Maintaining normal hydration supports blood flow and may help when dehydration contributes to headaches.',
+        body: 'Dehydration can impair attention and executive function, particularly with larger fluid losses (Wittbrodt & Millard-Stafford, 2018) — exact effects vary by task and person. Maintaining normal hydration supports blood flow and may help when dehydration contributes to headaches.',
       ),
       LessonSection(
         heading: 'When brain fog is not just water',
@@ -488,7 +488,7 @@ const List<Lesson> healthLessons = [
       ),
       LessonSection(
         heading: 'When to see an eye doctor',
-        body: '• Emergency care: sudden vision loss, new flashes of light, shower of floaters, severe eye pain, or sudden double vision accompanied by severe headache, weakness, speech difficulty, or head injury.\n• Urgent medical assessment: sudden double vision on its own — do NOT wait for a routine checkup.\n• Routine exam: persistent eye-strain headaches, squinting, or gradually blurry sight (an outdated prescription worsens screen strain).',
+        body: '• Emergency care: sudden vision loss, new flashes of light, shower of floaters, severe eye pain, red eye with pain when looking at light, or sudden double vision accompanied by severe headache, weakness, speech difficulty, or head injury.\n• Urgent medical assessment: sudden double vision on its own — do NOT wait for a routine checkup.\n• Routine exam: persistent eye-strain headaches, squinting, or gradually blurry sight (an outdated prescription worsens screen strain).',
       ),
     ],
     example: 'Fastest break test:\n• Pick one far landmark out your window (tree, building sign, far corner of the room).\n• Every time a meeting ends or a build finishes, look at it for 20 seconds and blink slowly 5 times.',
@@ -608,7 +608,7 @@ const List<Lesson> healthLessons = [
     category: 'health',
     tags: ['alcohol', 'sleep', 'recovery', 'heart-rate'],
     estimatedMinutes: 2,
-    hook: 'A nightcap can make you fall asleep faster, then quietly chop up the second half of your night — cutting deep/REM restoration and leaving your heart beating faster till morning.',
+    hook: 'A nightcap can make you fall asleep faster, then disturb the rest of the night. Alcohol can reduce REM sleep, disrupt later sleep, and raise overnight heart rate.',
     sections: [
       LessonSection(
         heading: 'What alcohol actually does overnight',
