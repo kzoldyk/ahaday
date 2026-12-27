@@ -2,18 +2,27 @@ import 'dart:math';
 import '../models/lesson.dart';
 import 'health_lessons.dart';
 import 'communication_lessons.dart';
+import 'money_lessons.dart';
+import 'life_lessons.dart';
 
-List<Lesson> _interleave(List<Lesson> a, List<Lesson> b) {
+List<Lesson> _interleaveAll(List<List<Lesson>> pillars) {
+  final int maxLen =
+      pillars.isEmpty ? 0 : pillars.map((p) => p.length).reduce(max);
   final List<Lesson> result = [];
-  final int maxLen = max(a.length, b.length);
   for (int i = 0; i < maxLen; i++) {
-    if (i < a.length) result.add(a[i]);
-    if (i < b.length) result.add(b[i]);
+    for (final pillar in pillars) {
+      if (i < pillar.length) result.add(pillar[i]);
+    }
   }
   return result;
 }
 
-final List<Lesson> allLessons = _interleave(healthLessons, communicationLessons);
+final List<Lesson> allLessons = _interleaveAll([
+  healthLessons,
+  communicationLessons,
+  moneyLessons,
+  lifeLessons,
+]);
 
 Lesson? getLessonById(String id) {
   try {
