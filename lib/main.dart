@@ -5,6 +5,28 @@ import 'screens/main_tab_screen.dart';
 import 'screens/onboarding_screen.dart';
 import 'services/storage_service.dart';
 
+/// Reads persisted onboarding status without letting a storage error or hung
+/// platform channel block [runApp] on the launch screen indefinitely.
+Future<bool> resolveInitialOnboarding({
+  Future<bool> Function()? loader,
+  Duration timeout = const Duration(seconds: 3),
+}) async {
+  try {
+    return await (loader ?? StorageService.isOnboardingCompleted)()
+        .timeout(timeout);
+  } catch (error, stackTrace) {
+    FlutterError.reportError(
+      FlutterErrorDetails(
+        exception: error,
+        stack: stackTrace,
+        library: 'ahaday startup',
+        context: ErrorDescription('reading initial onboarding state'),
+      ),
+    );
+    return false;
+  }
+}
+
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
   SystemChrome.setSystemUIOverlayStyle(
@@ -14,7 +36,7 @@ void main() async {
     ),
   );
 
-  final isOnboarded = await StorageService.isOnboardingCompleted();
+  final isOnboarded = await resolveInitialOnboarding();
 
   runApp(AhaDayApp(isOnboarded: isOnboarded));
 }
