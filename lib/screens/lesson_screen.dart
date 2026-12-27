@@ -2,6 +2,7 @@ import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:share_plus/share_plus.dart';
 import '../constants/colors.dart';
+import '../constants/motion.dart';
 import '../data/lessons.dart';
 import '../models/lesson.dart';
 import '../services/storage_service.dart';
@@ -20,6 +21,8 @@ class _LessonScreenState extends State<LessonScreen> {
   final ScrollController _scrollController = ScrollController();
   final ValueNotifier<double> _scrollProgress = ValueNotifier<double>(0);
   bool _isCompleted = false;
+  bool _isSaved = false;
+  bool _isPinned = false;
   bool _isSaving = false;
   Lesson? _nextLesson;
 
@@ -27,7 +30,7 @@ class _LessonScreenState extends State<LessonScreen> {
   void initState() {
     super.initState();
     _scrollController.addListener(_onScroll);
-    _checkCompletion();
+    _loadLessonState();
     WidgetsBinding.instance.addPostFrameCallback((_) => _onScroll());
   }
 
@@ -38,13 +41,82 @@ class _LessonScreenState extends State<LessonScreen> {
     super.dispose();
   }
 
-  Future<void> _checkCompletion() async {
-    final completed =
-        await StorageService.isLessonCompleted(widget.lesson.id);
+  Future<void> _loadLessonState() async {
+    final completed = await StorageService.isLessonCompleted(widget.lesson.id);
+    final saved = await StorageService.isLessonSaved(widget.lesson.id);
+    final pins = await StorageService.getActionPins();
+    final pinned = pins.any((p) => p.lessonId == widget.lesson.id);
     if (mounted) {
-      setState(() => _isCompleted = completed);
+      setState(() {
+        _isCompleted = completed;
+        _isSaved = saved;
+        _isPinned = pinned;
+      });
     }
     await _loadNextLesson();
+  }
+
+  Future<void> _handleToggleBookmark() async {
+    final nowSaved = await StorageService.toggleSavedLesson(widget.lesson.id);
+    if (!mounted) return;
+    final palette = context.palette;
+    setState(() => _isSaved = nowSaved);
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(
+        content: Text(
+          nowSaved ? 'Saved to Explore.' : 'Removed from Saved.',
+          style: TextStyle(color: palette.onPrimary),
+        ),
+        backgroundColor: palette.primary,
+        duration: const Duration(milliseconds: 1400),
+      ),
+    );
+  }
+
+  Future<void> _openPinActionSheet() async {
+    final palette = context.palette;
+    final reduce = shouldReduceMotion(context);
+    final suggestion = widget.lesson.takeaway.trim().isNotEmpty
+        ? widget.lesson.takeaway.trim()
+        : widget.lesson.reflection.trim();
+
+    final savedText = await showModalBottomSheet<String>(
+      context: context,
+      isScrollControlled: true,
+      backgroundColor: palette.surface,
+      sheetAnimationStyle: reduce
+          ? AnimationStyle.noAnimation
+          : const AnimationStyle(
+              duration: Duration(milliseconds: 260),
+              reverseDuration: Duration(milliseconds: 200),
+              curve: kSheetCurve,
+            ),
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
+      ),
+      builder: (_) => _PinActionSheet(
+        suggestion: suggestion,
+        reflection: widget.lesson.reflection.trim(),
+      ),
+    );
+
+    if (savedText == null || savedText.trim().isEmpty) return;
+    await StorageService.addActionPin(
+      savedText.trim(),
+      lessonId: widget.lesson.id,
+    );
+    if (!mounted) return;
+    setState(() => _isPinned = true);
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(
+        content: Text(
+          'Pinned to Try This Week on Today.',
+          style: TextStyle(color: palette.onPrimary),
+        ),
+        backgroundColor: palette.primary,
+        duration: const Duration(milliseconds: 1600),
+      ),
+    );
   }
 
   Future<void> _loadNextLesson() async {
@@ -112,7 +184,7 @@ class _LessonScreenState extends State<LessonScreen> {
     );
     if (!mounted) return;
     Navigator.of(context).pushReplacement(
-      MaterialPageRoute(builder: (_) => LessonScreen(lesson: next)),
+      CupertinoPageRoute(builder: (_) => LessonScreen(lesson: next)),
     );
   }
 
@@ -146,21 +218,25 @@ class _LessonScreenState extends State<LessonScreen> {
       body: SafeArea(
         child: Column(
           children: [
-            // Top Bar with progress
+            // Top Bar with progress, bookmark, and pin action
             Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+              padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
               child: Row(
                 children: [
-                  IconButton(
-                    tooltip: 'Close',
-                    icon: Icon(
-                      CupertinoIcons.xmark,
-                      size: 20,
-                      color: palette.textSecondary,
+                  SizedBox(
+                    width: 44,
+                    height: 44,
+                    child: IconButton(
+                      tooltip: 'Close',
+                      icon: Icon(
+                        CupertinoIcons.xmark,
+                        size: 20,
+                        color: palette.textSecondary,
+                      ),
+                      onPressed: () => Navigator.of(context).pop(),
                     ),
-                    onPressed: () => Navigator.of(context).pop(),
                   ),
-                  const SizedBox(width: 8),
+                  const SizedBox(width: 4),
                   Expanded(
                     child: ValueListenableBuilder<double>(
                       valueListenable: _scrollProgress,
@@ -179,7 +255,7 @@ class _LessonScreenState extends State<LessonScreen> {
                       },
                     ),
                   ),
-                  const SizedBox(width: 12),
+                  const SizedBox(width: 8),
                   ValueListenableBuilder<double>(
                     valueListenable: _scrollProgress,
                     builder: (context, progress, _) {
@@ -192,6 +268,37 @@ class _LessonScreenState extends State<LessonScreen> {
                         ),
                       );
                     },
+                  ),
+                  const SizedBox(width: 2),
+                  SizedBox(
+                    width: 44,
+                    height: 44,
+                    child: IconButton(
+                      tooltip: _isSaved ? 'Remove bookmark' : 'Bookmark lesson',
+                      icon: Icon(
+                        _isSaved
+                            ? CupertinoIcons.bookmark_fill
+                            : CupertinoIcons.bookmark,
+                        size: 20,
+                        color: _isSaved ? palette.primary : palette.textSecondary,
+                      ),
+                      onPressed: _handleToggleBookmark,
+                    ),
+                  ),
+                  SizedBox(
+                    width: 44,
+                    height: 44,
+                    child: IconButton(
+                      tooltip: 'Pin action',
+                      icon: Icon(
+                        _isPinned
+                            ? CupertinoIcons.pin_fill
+                            : CupertinoIcons.pin,
+                        size: 20,
+                        color: _isPinned ? palette.primary : palette.textSecondary,
+                      ),
+                      onPressed: _openPinActionSheet,
+                    ),
                   ),
                 ],
               ),
@@ -646,6 +753,192 @@ class _StructuredBody extends StatelessWidget {
           fontWeight: FontWeight.bold,
           color: palette.primary,
           fontFeatures: const [FontFeature.tabularFigures()],
+        ),
+      ),
+    );
+  }
+}
+
+class _PinActionSheet extends StatefulWidget {
+  final String suggestion;
+  final String reflection;
+
+  const _PinActionSheet({
+    required this.suggestion,
+    required this.reflection,
+  });
+
+  @override
+  State<_PinActionSheet> createState() => _PinActionSheetState();
+}
+
+class _PinActionSheetState extends State<_PinActionSheet> {
+  late final TextEditingController _controller;
+
+  @override
+  void initState() {
+    super.initState();
+    _controller = TextEditingController(text: widget.suggestion);
+  }
+
+  @override
+  void dispose() {
+    _controller.dispose();
+    super.dispose();
+  }
+
+  void _submit() {
+    final text = _controller.text.trim();
+    if (text.isEmpty) return;
+    Navigator.of(context).pop(text);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final palette = context.palette;
+    final bottomInset = MediaQuery.of(context).viewInsets.bottom;
+
+    return SafeArea(
+      child: Padding(
+        padding: EdgeInsets.fromLTRB(20, 12, 20, 20 + bottomInset),
+        child: SingleChildScrollView(
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Center(
+                child: Container(
+                  width: 36,
+                  height: 4,
+                  decoration: BoxDecoration(
+                    color: palette.border,
+                    borderRadius: BorderRadius.circular(2),
+                  ),
+                ),
+              ),
+              const SizedBox(height: 16),
+              Row(
+                children: [
+                  Icon(
+                    CupertinoIcons.pin_fill,
+                    size: 16,
+                    color: palette.primary,
+                  ),
+                  const SizedBox(width: 8),
+                  Text(
+                    'Try This Week',
+                    style: TextStyle(
+                      fontSize: 18,
+                      fontWeight: FontWeight.w700,
+                      color: palette.textPrimary,
+                    ),
+                  ),
+                ],
+              ),
+              const SizedBox(height: 6),
+              Text(
+                'Pin a 1-line action note to your Today tab.',
+                style: TextStyle(fontSize: 13, color: palette.textSecondary),
+              ),
+              const SizedBox(height: 14),
+              TextField(
+                controller: _controller,
+                maxLength: 100,
+                maxLines: 2,
+                textInputAction: TextInputAction.done,
+                onSubmitted: (_) => _submit(),
+                style: TextStyle(fontSize: 15, color: palette.textPrimary),
+                decoration: InputDecoration(
+                  hintText: 'e.g. Audit UPI AutoPay on Sunday',
+                  hintStyle: TextStyle(color: palette.textTertiary),
+                  filled: true,
+                  fillColor: palette.bg,
+                  counterStyle: TextStyle(color: palette.textTertiary),
+                  border: OutlineInputBorder(
+                    borderRadius: BorderRadius.circular(14),
+                    borderSide: BorderSide(color: palette.border, width: 0.5),
+                  ),
+                  enabledBorder: OutlineInputBorder(
+                    borderRadius: BorderRadius.circular(14),
+                    borderSide: BorderSide(color: palette.border, width: 0.5),
+                  ),
+                  focusedBorder: OutlineInputBorder(
+                    borderRadius: BorderRadius.circular(14),
+                    borderSide: BorderSide(color: palette.primary, width: 1.5),
+                  ),
+                ),
+              ),
+              if (widget.reflection.isNotEmpty &&
+                  widget.reflection != widget.suggestion) ...[
+                const SizedBox(height: 8),
+                PressableScale(
+                  onTap: () {
+                    _controller.text = widget.reflection.length > 100
+                        ? widget.reflection.substring(0, 100)
+                        : widget.reflection;
+                    setState(() {});
+                  },
+                  borderRadius: BorderRadius.circular(10),
+                  child: Container(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 10,
+                      vertical: 6,
+                    ),
+                    decoration: BoxDecoration(
+                      color: palette.accentLight,
+                      borderRadius: BorderRadius.circular(10),
+                    ),
+                    child: Text(
+                      'Use reflection prompt instead',
+                      style: TextStyle(
+                        fontSize: 12,
+                        fontWeight: FontWeight.w600,
+                        color: palette.accent,
+                      ),
+                    ),
+                  ),
+                ),
+              ],
+              const SizedBox(height: 16),
+              Row(
+                children: [
+                  Expanded(
+                    child: OutlinedButton(
+                      style: OutlinedButton.styleFrom(
+                        foregroundColor: palette.textSecondary,
+                        side: BorderSide(color: palette.border),
+                        minimumSize: const Size.fromHeight(46),
+                        shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(14),
+                        ),
+                      ),
+                      onPressed: () => Navigator.of(context).pop(),
+                      child: const Text('Cancel'),
+                    ),
+                  ),
+                  const SizedBox(width: 10),
+                  Expanded(
+                    child: ElevatedButton(
+                      style: ElevatedButton.styleFrom(
+                        backgroundColor: palette.primary,
+                        foregroundColor: palette.onPrimary,
+                        elevation: 0,
+                        minimumSize: const Size.fromHeight(46),
+                        shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(14),
+                        ),
+                      ),
+                      onPressed: _submit,
+                      child: const Text(
+                        'Pin action',
+                        style: TextStyle(fontWeight: FontWeight.w700),
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+            ],
+          ),
         ),
       ),
     );

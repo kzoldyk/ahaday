@@ -456,4 +456,39 @@ void main() {
       expect(StorageService.revision.value, start + 4);
     });
   });
+
+  group('resetProgress', () {
+    test('clears progress while keeping theme, daily goal, and onboarding',
+        () async {
+      await StorageService.saveOnboarding(
+        const OnboardingData(focusArea: 'money', name: 'Asha'),
+      );
+      await StorageService.setThemeMode('warm');
+      await StorageService.setDailyGoal(10);
+      await StorageService.markLessonCompleted('lesson-m01');
+      await StorageService.toggleSavedLesson('lesson-h01');
+      await StorageService.incrementFeedCountToday();
+      await StorageService.addActionPin('Check UPI AutoPay');
+      await StorageService.setLastTodayLesson('lesson-m01', '2026-12-27');
+
+      final before = StorageService.revision.value;
+      await StorageService.resetProgress();
+
+      expect(StorageService.revision.value, before + 1);
+      expect(await StorageService.getCompletedLessonIds(), isEmpty);
+      expect(await StorageService.getCompletedDates(), isEmpty);
+      expect(await StorageService.getSavedLessonIds(), isEmpty);
+      expect(await StorageService.getFeedCountToday(), 0);
+      expect(await StorageService.getActionPins(), isEmpty);
+      expect(await StorageService.getLastTodayLessonId(), isNull);
+      expect((await StorageService.getUserStreak()).currentStreak, 0);
+
+      // Profile & reading settings preserved.
+      expect(await StorageService.getThemeMode(), 'warm');
+      expect(await StorageService.getDailyGoal(), 10);
+      final profile = await StorageService.getOnboardingData();
+      expect(profile?.name, 'Asha');
+      expect(profile?.focusArea, 'money');
+    });
+  });
 }

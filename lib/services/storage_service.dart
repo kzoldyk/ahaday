@@ -339,6 +339,23 @@ class StorageService {
     revision.value++;
   }
 
+  /// Clears local learning progress while keeping theme and profile preferences.
+  static Future<void> resetProgress() async {
+    final prefs = await SharedPreferences.getInstance();
+    await Future.wait([
+      prefs.remove(_streakKey),
+      prefs.remove(_completedLessonsKey),
+      prefs.remove(_lastTodayLessonIdKey),
+      prefs.remove(_lastTodayDateKey),
+      prefs.remove(_savedLessonsKey),
+      prefs.remove(_feedCountDateKey),
+      prefs.remove(_feedCountTodayKey),
+      prefs.remove(_completedDatesKey),
+      prefs.remove(_actionPinsKey),
+    ]);
+    revision.value++;
+  }
+
   // ponytail: per-lesson completion dates are not stored individually yet;
   // _completedDatesKey tracks calendar days with at least one new completion
   // for the 7-day dots. Upgrade path: store Map<String, String> of

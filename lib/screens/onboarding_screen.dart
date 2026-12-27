@@ -1,6 +1,7 @@
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import '../constants/colors.dart';
+import '../constants/motion.dart';
 import '../models/lesson.dart';
 import '../services/storage_service.dart';
 import '../widgets/ios_components.dart';
@@ -37,7 +38,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
     await StorageService.saveOnboarding(data);
     if (!mounted) return;
     Navigator.of(context).pushReplacement(
-      MaterialPageRoute(builder: (_) => const MainTabScreen()),
+      CupertinoPageRoute(builder: (_) => const MainTabScreen()),
     );
   }
 
@@ -101,6 +102,14 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
               ],
             ),
           ),
+          const SizedBox(width: 8),
+          Icon(
+            isSelected
+                ? CupertinoIcons.checkmark_circle_fill
+                : CupertinoIcons.circle,
+            size: 20,
+            color: isSelected ? palette.primary : palette.border,
+          ),
         ],
       ),
     );
@@ -122,10 +131,15 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
                   _step > 1
-                      ? TextButton(
+                      ? TextButton.icon(
                           onPressed: () => setState(() => _step = 1),
-                          child: Text(
-                            '← Back',
+                          icon: Icon(
+                            CupertinoIcons.chevron_left,
+                            size: 16,
+                            color: palette.textSecondary,
+                          ),
+                          label: Text(
+                            'Back',
                             style: TextStyle(color: palette.textSecondary),
                           ),
                         )
@@ -134,7 +148,12 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                     children: [1, 2].map((s) {
                       final isActive = _step == s;
                       final isCompleted = _step > s;
-                      return Container(
+                      final reduce = shouldReduceMotion(context);
+                      return AnimatedContainer(
+                        duration: reduce
+                            ? Duration.zero
+                            : const Duration(milliseconds: 180),
+                        curve: kEaseOut,
                         margin: const EdgeInsets.symmetric(horizontal: 3),
                         width: isActive ? 24 : 8,
                         height: 8,
@@ -315,16 +334,8 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                     SizedBox(
                       width: double.infinity,
                       height: 52,
-                      child: ElevatedButton(
-                        style: ElevatedButton.styleFrom(
-                          backgroundColor: palette.primary,
-                          foregroundColor: palette.onPrimary,
-                          shape: RoundedRectangleBorder(
-                            borderRadius: BorderRadius.circular(14),
-                          ),
-                          elevation: 0,
-                        ),
-                        onPressed: _saving
+                      child: PressableScale(
+                        onTap: _saving
                             ? null
                             : () {
                                 if (_step < 2) {
@@ -333,13 +344,22 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                                   _finish();
                                 }
                               },
-                        child: Text(
-                          _step == 2
-                              ? "Start Today's Lesson →"
-                              : 'Continue →',
-                          style: const TextStyle(
-                            fontSize: 16,
-                            fontWeight: FontWeight.bold,
+                        borderRadius: BorderRadius.circular(14),
+                        child: Container(
+                          alignment: Alignment.center,
+                          decoration: BoxDecoration(
+                            color: palette.primary,
+                            borderRadius: BorderRadius.circular(14),
+                          ),
+                          child: Text(
+                            _step == 2
+                                ? "Start Today's Lesson →"
+                                : 'Continue →',
+                            style: TextStyle(
+                              fontSize: 16,
+                              fontWeight: FontWeight.bold,
+                              color: palette.onPrimary,
+                            ),
                           ),
                         ),
                       ),

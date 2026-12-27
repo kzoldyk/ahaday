@@ -83,7 +83,10 @@ class _MainTabScreenState extends State<MainTabScreen> {
       ),
       FeedScreen(onDoneForToday: () => _onTabSelected(0)),
       ExploreScreen(categoryFilter: _exploreCategory),
-      ProgressScreen(onNavigateTab: _onTabSelected),
+      ProgressScreen(
+        onNavigateTab: _onTabSelected,
+        onOpenSaved: () => _openCategory('saved'),
+      ),
     ];
 
     return Scaffold(
