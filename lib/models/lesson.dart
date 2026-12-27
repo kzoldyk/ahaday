@@ -1,3 +1,73 @@
+import 'package:flutter/material.dart';
+
+/// Shared display metadata for each lesson pillar.
+///
+/// Every accent color meets WCAG AA (>= 4.5:1) against its own [bg] tint.
+class CategoryMeta {
+  final String id;
+  final String label;
+  final String shortLabel;
+  final String emoji;
+  final Color accent;
+  final Color bg;
+
+  const CategoryMeta(
+    this.id,
+    this.label,
+    this.shortLabel,
+    this.emoji,
+    this.accent,
+    this.bg,
+  );
+}
+
+const Map<String, CategoryMeta> categoryMeta = {
+  'health': CategoryMeta(
+    'health',
+    'Health & Medicines',
+    'Health',
+    '❤️',
+    Color(0xFFB42318),
+    Color(0xFFFEE4E2),
+  ),
+  'communication': CategoryMeta(
+    'communication',
+    'People & Social Skills',
+    'People',
+    '💬',
+    Color(0xFF1D4ED8),
+    Color(0xFFDBEAFE),
+  ),
+  'money': CategoryMeta(
+    'money',
+    'Money & Hidden Perks',
+    'Money',
+    '💰',
+    Color(0xFF166534),
+    Color(0xFFDCFCE7),
+  ),
+  'life': CategoryMeta(
+    'life',
+    'Body, Clubs & Hacks',
+    'Life',
+    '🌿',
+    Color(0xFF9A3412),
+    Color(0xFFFFEDD5),
+  ),
+};
+
+const CategoryMeta _fallbackCategoryMeta = CategoryMeta(
+  'other',
+  'General',
+  'General',
+  '📘',
+  Color(0xFF374151),
+  Color(0xFFF3F4F6),
+);
+
+CategoryMeta metaFor(String category) =>
+    categoryMeta[category] ?? _fallbackCategoryMeta;
+
 class LessonSection {
   final String heading;
   final String body;
@@ -23,7 +93,7 @@ class LessonSection {
 class Lesson {
   final String id;
   final String title;
-  final String category; // 'health' | 'communication'
+  final String category; // key in categoryMeta, e.g. 'health' | 'communication' | 'money' | 'life'
   final List<String> tags;
   final int estimatedMinutes;
   final String hook;
@@ -85,27 +155,23 @@ class UserStreak {
 }
 
 class OnboardingData {
-  final String focusArea; // 'health' | 'communication' | 'both'
-  final String lessonTime; // 'morning' | 'evening' | 'surprise'
+  final String focusArea; // 'all' | 'health' | 'communication' | 'money' | 'life'
   final String? name;
 
   const OnboardingData({
     required this.focusArea,
-    required this.lessonTime,
     this.name,
   });
 
   factory OnboardingData.fromJson(Map<String, dynamic> json) {
     return OnboardingData(
-      focusArea: json['focusArea'] as String? ?? 'both',
-      lessonTime: json['lessonTime'] as String? ?? 'morning',
+      focusArea: json['focusArea'] as String? ?? 'all',
       name: json['name'] as String?,
     );
   }
 
   Map<String, dynamic> toJson() => {
     'focusArea': focusArea,
-    'lessonTime': lessonTime,
     if (name != null) 'name': name,
   };
 }

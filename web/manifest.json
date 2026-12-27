@@ -1,11 +1,11 @@
 {
-    "name": "ahaday",
-    "short_name": "ahaday",
+    "name": "AhaDay",
+    "short_name": "AhaDay",
     "start_url": ".",
     "display": "standalone",
-    "background_color": "#0175C2",
-    "theme_color": "#0175C2",
-    "description": "A new Flutter project.",
+    "background_color": "#FAFAF8",
+    "theme_color": "#2D6A4F",
+    "description": "One short, useful read a day on health, people, money, and everyday life.",
     "orientation": "portrait-primary",
     "prefer_related_applications": false,
     "icons": [

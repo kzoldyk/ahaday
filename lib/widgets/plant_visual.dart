@@ -1,4 +1,3 @@
-import 'dart:math';
 import 'package:flutter/material.dart';
 import '../constants/colors.dart';
 
@@ -72,6 +71,26 @@ PlantStage getPlantStage(int streak) {
   return plantStages.last;
 }
 
+/// Overall growth progress from 0.0 to 1.0.
+///
+/// Each stage owns an equal slice of the bar so progress starts at 0.0 on day
+/// zero and never drops backward as the streak moves into a new stage.
+double plantProgress(int streak) {
+  if (streak <= 0) return 0.0;
+  final stage = getPlantStage(streak);
+  final stageIndex = plantStages.indexOf(stage);
+  final nextIndex = stageIndex + 1;
+  if (nextIndex >= plantStages.length) return 1.0;
+  final nextStage = plantStages[nextIndex];
+  final span = nextStage.minStreak - stage.minStreak;
+  final within = span <= 0
+      ? 0.0
+      : ((streak - stage.minStreak) / span).clamp(0.0, 1.0).toDouble();
+  return ((stageIndex + within) / plantStages.length)
+      .clamp(0.0, 1.0)
+      .toDouble();
+}
+
 class PlantVisual extends StatelessWidget {
   final int streak;
 
@@ -87,16 +106,7 @@ class PlantVisual extends StatelessWidget {
     final daysToNext = nextStage != null ? nextStage.minStreak - streak : 0;
     final stageIndex = plantStages.indexOf(currentStage);
 
-    final double progress = nextStage != null
-        ? min(
-            1.0,
-            max(
-              0.1,
-              (streak - currentStage.minStreak + 1) /
-                  (nextStage.minStreak - currentStage.minStreak + 1),
-            ),
-          )
-        : 1.0;
+    final double progress = plantProgress(streak);
 
     return Container(
       padding: const EdgeInsets.all(20),

@@ -15,6 +15,7 @@ class MainTabScreen extends StatefulWidget {
 
 class _MainTabScreenState extends State<MainTabScreen> {
   late int _currentIndex;
+  final ValueNotifier<String> _exploreCategory = ValueNotifier<String>('all');
 
   @override
   void initState() {
@@ -22,15 +23,26 @@ class _MainTabScreenState extends State<MainTabScreen> {
     _currentIndex = widget.initialIndex;
   }
 
+  @override
+  void dispose() {
+    _exploreCategory.dispose();
+    super.dispose();
+  }
+
   void _onTabSelected(int index) {
     setState(() => _currentIndex = index);
+  }
+
+  void _openCategory(String category) {
+    _exploreCategory.value = category;
+    _onTabSelected(1);
   }
 
   @override
   Widget build(BuildContext context) {
     final screens = [
-      HomeScreen(onNavigateTab: _onTabSelected),
-      const ExploreScreen(),
+      HomeScreen(onSelectCategory: _openCategory),
+      ExploreScreen(categoryFilter: _exploreCategory),
       ProgressScreen(onNavigateTab: _onTabSelected),
     ];
 
@@ -47,8 +59,17 @@ class _MainTabScreenState extends State<MainTabScreen> {
           selectedIndex: _currentIndex,
           onDestinationSelected: _onTabSelected,
           backgroundColor: AppColors.surface,
+          surfaceTintColor: Colors.transparent,
           indicatorColor: AppColors.primaryPale,
           elevation: 0,
+          labelTextStyle: WidgetStateProperty.resolveWith((states) {
+            final selected = states.contains(WidgetState.selected);
+            return TextStyle(
+              fontSize: 12,
+              fontWeight: selected ? FontWeight.w600 : FontWeight.w500,
+              color: selected ? AppColors.primary : AppColors.textSecondary,
+            );
+          }),
           destinations: const [
             NavigationDestination(
               icon: Text('🌱', style: TextStyle(fontSize: 20)),
