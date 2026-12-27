@@ -1,5 +1,3 @@
-import 'dart:math' as math;
-
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import '../constants/colors.dart';
@@ -164,7 +162,7 @@ class _HomeScreenState extends State<HomeScreen> {
       context: context,
       backgroundColor: palette.surface,
       shape: const RoundedRectangleBorder(
-        borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
+        borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
       ),
       builder: (sheetContext) => SafeArea(
         child: Padding(
@@ -193,21 +191,24 @@ class _HomeScreenState extends State<HomeScreen> {
                   height: 1.45,
                 ),
               ),
-              const SizedBox(height: 18),
+              const SizedBox(height: 20),
               SizedBox(
                 width: double.infinity,
-                height: 46,
+                height: 48,
                 child: ElevatedButton(
                   style: ElevatedButton.styleFrom(
                     backgroundColor: palette.primary,
                     foregroundColor: palette.onPrimary,
                     elevation: 0,
                     shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(14),
+                      borderRadius: BorderRadius.circular(10),
                     ),
                   ),
                   onPressed: () => Navigator.of(sheetContext).pop(),
-                  child: const Text('Got it'),
+                  child: const Text(
+                    'Got it',
+                    style: TextStyle(fontWeight: FontWeight.w600),
+                  ),
                 ),
               ),
             ],
@@ -218,176 +219,121 @@ class _HomeScreenState extends State<HomeScreen> {
   }
 
   String _scrollCtaLabel() {
-    if (_dailyGoal <= 0) return 'Start scrolling';
+    if (_dailyGoal <= 0) return 'Start reading';
     final remaining = _dailyGoal - _feedCountToday;
-    if (remaining <= 0) return 'Continue scrolling';
-    return 'Start $remaining-card scroll';
+    if (_feedCountToday == 0 || remaining <= 0) return 'Start reading';
+    return 'Continue · $remaining left';
   }
 
-  Widget _heroCard(AppPalette palette) {
-    final stageProgress = plantProgress(_streak.currentStreak);
+  Widget _heroSection(AppPalette palette) {
     final dailyProgress = _dailyGoal > 0
         ? (_feedCountToday / _dailyGoal).clamp(0.0, 1.0).toDouble()
         : (_feedCountToday > 0 ? 1.0 : 0.0);
-    final dailyText = _dailyGoal > 0
-        ? '$_feedCountToday of $_dailyGoal cards today'
-        : '$_feedCountToday cards today';
-    final estMin = math.max(0, (_feedCountToday * 1.5).round());
+    final stageName = getPlantStage(_streak.currentStreak).name;
 
-    return InsetCard(
-      padding: const EdgeInsets.all(18),
-      borderRadius: 22,
-      child: Column(
-        children: [
-          Row(
-            children: [
-              GrowthRing(
-                stageProgress: stageProgress,
-                dailyProgress: dailyProgress,
-                size: 86,
-                strokeWidth: 6,
-                centerText: '$_feedCountToday',
-                centerSubtext: _dailyGoal > 0 ? '/$_dailyGoal' : 'today',
-              ),
-              const SizedBox(width: 16),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      dailyText,
-                      style: TextStyle(
-                        fontSize: 18,
-                        fontWeight: FontWeight.w700,
-                        letterSpacing: -0.3,
-                        color: palette.textPrimary,
-                        fontFeatures: const [FontFeature.tabularFigures()],
-                      ),
-                    ),
-                    const SizedBox(height: 6),
-                    Row(
-                      children: [
-                        Icon(
-                          _streak.currentStreak > 0
-                              ? CupertinoIcons.flame_fill
-                              : CupertinoIcons.sparkles,
-                          size: 14,
-                          color: palette.streakActive,
-                        ),
-                        const SizedBox(width: 4),
-                        Text(
-                          _streak.currentStreak > 0
-                              ? '${_streak.currentStreak}-day streak'
-                              : 'Start streak',
-                          style: TextStyle(
-                            fontSize: 13,
-                            fontWeight: FontWeight.w600,
-                            color: palette.streakActive,
-                            fontFeatures: const [FontFeature.tabularFigures()],
-                          ),
-                        ),
-                        if (_feedCountToday > 0) ...[
-                          Text(
-                            '  ·  ~${estMin}m est.',
-                            style: TextStyle(
-                              fontSize: 12,
-                              color: palette.textTertiary,
-                              fontFeatures: const [FontFeature.tabularFigures()],
-                            ),
-                          ),
-                        ],
-                      ],
-                    ),
-                    const SizedBox(height: 4),
-                    Text(
-                      getPlantStage(_streak.currentStreak).name,
-                      style: TextStyle(
-                        fontSize: 12,
-                        color: palette.textSecondary,
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-            ],
-          ),
-          const SizedBox(height: 16),
-          SizedBox(
-            width: double.infinity,
-            height: 48,
-            child: PressableScale(
-              onTap: widget.onStartFeed,
-              borderRadius: BorderRadius.circular(14),
-              child: Container(
-                alignment: Alignment.center,
-                decoration: BoxDecoration(
-                  color: palette.primary,
-                  borderRadius: BorderRadius.circular(14),
-                ),
-                child: Row(
-                  mainAxisAlignment: MainAxisAlignment.center,
-                  children: [
-                    Text(
-                      _scrollCtaLabel(),
-                      style: TextStyle(
-                        fontSize: 15,
-                        fontWeight: FontWeight.w700,
-                        color: palette.onPrimary,
-                      ),
-                    ),
-                    const SizedBox(width: 6),
-                    Icon(
-                      CupertinoIcons.chevron_right,
-                      size: 15,
-                      color: palette.onPrimary,
-                    ),
-                  ],
-                ),
-              ),
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-
-  Widget _quickResetPill(AppPalette palette) {
-    return PressableScale(
-      onTap: widget.onQuickReset,
-      borderRadius: BorderRadius.circular(20),
-      child: Container(
-        constraints: const BoxConstraints(minHeight: 44),
-        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
-        decoration: BoxDecoration(
-          color: palette.accentLight,
-          borderRadius: BorderRadius.circular(20),
-          border: Border.all(
-            color: palette.accent.withValues(alpha: 0.25),
-            width: 0.5,
-          ),
-        ),
-        child: Row(
-          mainAxisSize: MainAxisSize.min,
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Row(
           children: [
-            Icon(
-              CupertinoIcons.bolt_fill,
-              size: 14,
-              color: palette.accent,
+            GrowthRing(
+              progress: dailyProgress,
+              size: 72,
+              strokeWidth: 4.5,
+              centerText: '$_feedCountToday',
+              centerSubtext: _dailyGoal > 0 ? 'of $_dailyGoal' : 'read',
             ),
-            const SizedBox(width: 6),
-            Flexible(
-              child: Text(
-                'Urge to scroll? 2-min reset',
-                style: TextStyle(
-                  fontSize: 13,
-                  fontWeight: FontWeight.w600,
-                  color: palette.accent,
-                ),
+            const SizedBox(width: 20),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Row(
+                    children: [
+                      Container(
+                        width: 7,
+                        height: 7,
+                        decoration: BoxDecoration(
+                          color: _streak.currentStreak > 0
+                              ? palette.accent
+                              : palette.border,
+                          shape: BoxShape.circle,
+                        ),
+                      ),
+                      const SizedBox(width: 7),
+                      Text(
+                        _streak.currentStreak > 0
+                            ? '${_streak.currentStreak}-day streak'
+                            : 'No active streak',
+                        style: TextStyle(
+                          fontSize: 15,
+                          fontWeight: FontWeight.w600,
+                          color: palette.textPrimary,
+                          fontFeatures: const [FontFeature.tabularFigures()],
+                        ),
+                      ),
+                    ],
+                  ),
+                  const SizedBox(height: 4),
+                  Text(
+                    stageName,
+                    style: TextStyle(
+                      fontSize: 13,
+                      color: palette.textSecondary,
+                    ),
+                  ),
+                ],
               ),
             ),
           ],
         ),
-      ),
+        const SizedBox(height: 20),
+        SizedBox(
+          width: double.infinity,
+          height: 48,
+          child: PressableScale(
+            onTap: widget.onStartFeed,
+            borderRadius: BorderRadius.circular(10),
+            child: Container(
+              alignment: Alignment.center,
+              decoration: BoxDecoration(
+                color: palette.primary,
+                borderRadius: BorderRadius.circular(10),
+              ),
+              child: Text(
+                _scrollCtaLabel(),
+                style: TextStyle(
+                  fontSize: 15,
+                  fontWeight: FontWeight.w600,
+                  color: palette.onPrimary,
+                  fontFeatures: const [FontFeature.tabularFigures()],
+                ),
+              ),
+            ),
+          ),
+        ),
+        const SizedBox(height: 4),
+        Center(
+          child: TextButton(
+            onPressed: widget.onQuickReset,
+            style: TextButton.styleFrom(
+              foregroundColor: palette.textSecondary,
+              minimumSize: const Size(44, 44),
+              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+            ),
+            child: Text(
+              'Urge to scroll? Take a 2-min reset',
+              style: TextStyle(
+                fontSize: 13,
+                fontWeight: FontWeight.w500,
+                color: palette.textSecondary,
+                decoration: TextDecoration.underline,
+                decorationColor: palette.border,
+              ),
+            ),
+          ),
+        ),
+      ],
     );
   }
 
@@ -397,26 +343,13 @@ class _HomeScreenState extends State<HomeScreen> {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         const SizedBox(height: 24),
-        _sectionLabel(palette, 'TRY THIS WEEK'),
+        _sectionHeading(palette, 'Try this week'),
         const SizedBox(height: 8),
-        InsetCard(
-          padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
-          borderRadius: 18,
-          child: Column(
-            children: [
-              for (int i = 0; i < _actionPins.length; i++) ...[
-                if (i > 0)
-                  Divider(
-                    height: 1,
-                    thickness: 0.5,
-                    color: palette.border,
-                    indent: 44,
-                  ),
-                _pinRow(palette, _actionPins[i]),
-              ],
-            ],
-          ),
-        ),
+        Divider(height: 1, thickness: 0.5, color: palette.border),
+        for (int i = 0; i < _actionPins.length; i++) ...[
+          _pinRow(palette, _actionPins[i]),
+          Divider(height: 1, thickness: 0.5, color: palette.border),
+        ],
       ],
     );
   }
@@ -424,15 +357,20 @@ class _HomeScreenState extends State<HomeScreen> {
   Widget _pinRow(AppPalette palette, ActionPin pin) {
     return Row(
       children: [
-        IconButton(
-          tooltip: pin.done ? 'Mark undone' : 'Mark done',
-          onPressed: () => StorageService.toggleActionPin(pin.id),
-          icon: Icon(
-            pin.done
-                ? CupertinoIcons.checkmark_circle_fill
-                : CupertinoIcons.circle,
-            size: 20,
-            color: pin.done ? palette.primary : palette.textTertiary,
+        SizedBox(
+          width: 44,
+          height: 44,
+          child: IconButton(
+            tooltip: pin.done ? 'Mark undone' : 'Mark done',
+            padding: EdgeInsets.zero,
+            onPressed: () => StorageService.toggleActionPin(pin.id),
+            icon: Icon(
+              pin.done
+                  ? CupertinoIcons.checkmark_circle_fill
+                  : CupertinoIcons.circle,
+              size: 20,
+              color: pin.done ? palette.accent : palette.textTertiary,
+            ),
           ),
         ),
         Expanded(
@@ -440,7 +378,7 @@ class _HomeScreenState extends State<HomeScreen> {
             onTap: () => StorageService.toggleActionPin(pin.id),
             behavior: HitTestBehavior.opaque,
             child: Padding(
-              padding: const EdgeInsets.symmetric(vertical: 10),
+              padding: const EdgeInsets.symmetric(vertical: 12),
               child: Text(
                 pin.text,
                 style: TextStyle(
@@ -453,13 +391,18 @@ class _HomeScreenState extends State<HomeScreen> {
             ),
           ),
         ),
-        IconButton(
-          tooltip: 'Delete reminder',
-          onPressed: () => StorageService.deleteActionPin(pin.id),
-          icon: Icon(
-            CupertinoIcons.xmark,
-            size: 15,
-            color: palette.textTertiary,
+        SizedBox(
+          width: 44,
+          height: 44,
+          child: IconButton(
+            tooltip: 'Delete reminder',
+            padding: EdgeInsets.zero,
+            onPressed: () => StorageService.deleteActionPin(pin.id),
+            icon: Icon(
+              CupertinoIcons.xmark,
+              size: 14,
+              color: palette.textTertiary,
+            ),
           ),
         ),
       ],
@@ -473,27 +416,24 @@ class _HomeScreenState extends State<HomeScreen> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        const SizedBox(height: 24),
-        _sectionLabel(palette, 'QUICK FLASHBACK'),
-        const SizedBox(height: 8),
-        InsetCard(
-          padding: const EdgeInsets.all(16),
-          borderRadius: 18,
+        const SizedBox(height: 28),
+        _sectionHeading(palette, 'Quick flashback'),
+        const SizedBox(height: 10),
+        Divider(height: 1, thickness: 0.5, color: palette.border),
+        Padding(
+          padding: const EdgeInsets.symmetric(vertical: 16),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Row(
                 children: [
                   PillarChip(category: item.category, compact: true),
-                  const SizedBox(width: 8),
-                  Expanded(
-                    child: Text(
-                      'Still remember this?',
-                      style: TextStyle(
-                        fontSize: 12,
-                        fontWeight: FontWeight.w600,
-                        color: palette.textSecondary,
-                      ),
+                  const SizedBox(width: 10),
+                  Text(
+                    'Still remember this?',
+                    style: TextStyle(
+                      fontSize: 12,
+                      color: palette.textTertiary,
                     ),
                   ),
                 ],
@@ -511,32 +451,28 @@ class _HomeScreenState extends State<HomeScreen> {
               const SizedBox(height: 12),
               Row(
                 children: [
-                  Expanded(
-                    child: OutlinedButton(
-                      style: OutlinedButton.styleFrom(
-                        foregroundColor: palette.primary,
-                        side: BorderSide(color: palette.border),
-                        shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(12),
-                        ),
-                      ),
-                      onPressed: () => setState(() => _flashbackDone = true),
-                      child: const Text('Got it'),
+                  TextButton(
+                    onPressed: () => setState(() => _flashbackDone = true),
+                    style: TextButton.styleFrom(
+                      foregroundColor: palette.textSecondary,
+                      minimumSize: const Size(44, 44),
+                      padding: const EdgeInsets.only(right: 16),
+                    ),
+                    child: const Text(
+                      'Got it',
+                      style: TextStyle(fontWeight: FontWeight.w500),
                     ),
                   ),
-                  const SizedBox(width: 10),
-                  Expanded(
-                    child: ElevatedButton(
-                      style: ElevatedButton.styleFrom(
-                        backgroundColor: palette.primaryPale,
-                        foregroundColor: palette.primary,
-                        elevation: 0,
-                        shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(12),
-                        ),
-                      ),
-                      onPressed: () => _reviewFlashback(item),
-                      child: const Text('Review'),
+                  TextButton(
+                    onPressed: () => _reviewFlashback(item),
+                    style: TextButton.styleFrom(
+                      foregroundColor: palette.primary,
+                      minimumSize: const Size(44, 44),
+                      padding: const EdgeInsets.symmetric(horizontal: 12),
+                    ),
+                    child: const Text(
+                      'Review',
+                      style: TextStyle(fontWeight: FontWeight.w600),
                     ),
                   ),
                 ],
@@ -544,95 +480,95 @@ class _HomeScreenState extends State<HomeScreen> {
             ],
           ),
         ),
+        Divider(height: 1, thickness: 0.5, color: palette.border),
       ],
     );
   }
 
-  Widget _todayCard(AppPalette palette, Lesson lesson) {
-    return InsetCard(
+  Widget _todayDeepRead(AppPalette palette, Lesson lesson) {
+    return GestureDetector(
+      behavior: HitTestBehavior.opaque,
       onTap: () => _openLesson(lesson),
-      padding: const EdgeInsets.all(18),
-      borderRadius: 20,
-      borderColor: _isCompleted ? palette.primaryLight : palette.border,
-      borderWidth: _isCompleted ? 1 : 0.5,
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          PillarChip(category: lesson.category, compact: true),
-          const SizedBox(height: 10),
-          Text(
-            lesson.title,
-            style: TextStyle(
-              fontSize: 17,
-              fontWeight: FontWeight.w700,
-              color: palette.textPrimary,
-              height: 1.3,
-              letterSpacing: -0.2,
-            ),
-          ),
-          const SizedBox(height: 8),
-          Text(
-            lesson.hook,
-            maxLines: 2,
-            overflow: TextOverflow.ellipsis,
-            style: TextStyle(
-              fontSize: 13,
-              color: palette.textSecondary,
-              height: 1.4,
-            ),
-          ),
-          const SizedBox(height: 16),
-          Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-            children: [
-              Text(
-                '${lesson.estimatedMinutes} min read',
-                style: TextStyle(
-                  fontSize: 12,
-                  color: palette.textTertiary,
-                ),
-              ),
-              Text(
-                _isCompleted ? 'Review lesson →' : 'Start →',
-                style: TextStyle(
-                  fontSize: 14,
-                  fontWeight: FontWeight.bold,
-                  color: _isCompleted ? palette.primaryDark : palette.primary,
-                ),
-              ),
-            ],
-          ),
-        ],
-      ),
-    );
-  }
-
-  Widget _exploreCard(AppPalette palette, CategoryMeta meta) {
-    final bg = meta.bgFor(palette.isDark);
-    final accent = meta.accentFor(palette.isDark);
-    return PressableScale(
-      onTap: () => widget.onSelectCategory(meta.id),
-      borderRadius: BorderRadius.circular(16),
-      child: Container(
-        padding: const EdgeInsets.symmetric(vertical: 16, horizontal: 12),
-        decoration: BoxDecoration(
-          color: bg,
-          borderRadius: BorderRadius.circular(16),
-        ),
+      child: Padding(
+        padding: const EdgeInsets.symmetric(vertical: 16),
         child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Icon(meta.icon, size: 24, color: accent),
+            Row(
+              children: [
+                PillarChip(category: lesson.category, compact: true),
+                const SizedBox(width: 10),
+                Text(
+                  '${lesson.estimatedMinutes} min read',
+                  style: TextStyle(
+                    fontSize: 12,
+                    color: palette.textTertiary,
+                    fontFeatures: const [FontFeature.tabularFigures()],
+                  ),
+                ),
+                const Spacer(),
+                if (_isCompleted)
+                  Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Icon(
+                        CupertinoIcons.checkmark,
+                        size: 13,
+                        color: palette.accent,
+                      ),
+                      const SizedBox(width: 4),
+                      Text(
+                        'Completed',
+                        style: TextStyle(
+                          fontSize: 12,
+                          fontWeight: FontWeight.w600,
+                          color: palette.accent,
+                        ),
+                      ),
+                    ],
+                  ),
+              ],
+            ),
+            const SizedBox(height: 12),
+            Text(
+              lesson.title,
+              style: TextStyle(
+                fontSize: 19,
+                fontWeight: FontWeight.w700,
+                color: palette.textPrimary,
+                height: 1.28,
+                letterSpacing: -0.3,
+              ),
+            ),
             const SizedBox(height: 8),
             Text(
-              meta.label,
-              textAlign: TextAlign.center,
+              lesson.hook,
               maxLines: 2,
               overflow: TextOverflow.ellipsis,
               style: TextStyle(
-                fontSize: 12,
-                fontWeight: FontWeight.w600,
-                color: accent,
+                fontSize: 14,
+                color: palette.textSecondary,
+                height: 1.45,
               ),
+            ),
+            const SizedBox(height: 12),
+            Row(
+              children: [
+                Text(
+                  _isCompleted ? 'Review lesson' : 'Read lesson',
+                  style: TextStyle(
+                    fontSize: 14,
+                    fontWeight: FontWeight.w600,
+                    color: palette.primary,
+                  ),
+                ),
+                const SizedBox(width: 4),
+                Icon(
+                  CupertinoIcons.arrow_right,
+                  size: 14,
+                  color: palette.primary,
+                ),
+              ],
             ),
           ],
         ),
@@ -640,14 +576,53 @@ class _HomeScreenState extends State<HomeScreen> {
     );
   }
 
-  Widget _sectionLabel(AppPalette palette, String text) {
+  Widget _topicRow(AppPalette palette, CategoryMeta meta) {
+    final dotColor = meta.accentFor(palette.isDark);
+    return GestureDetector(
+      behavior: HitTestBehavior.opaque,
+      onTap: () => widget.onSelectCategory(meta.id),
+      child: ConstrainedBox(
+        constraints: const BoxConstraints(minHeight: 52),
+        child: Row(
+          children: [
+            Container(
+              width: 8,
+              height: 8,
+              decoration: BoxDecoration(
+                color: dotColor,
+                shape: BoxShape.circle,
+              ),
+            ),
+            const SizedBox(width: 12),
+            Expanded(
+              child: Text(
+                meta.label,
+                style: TextStyle(
+                  fontSize: 15,
+                  fontWeight: FontWeight.w500,
+                  color: palette.textPrimary,
+                ),
+              ),
+            ),
+            Icon(
+              CupertinoIcons.chevron_right,
+              size: 14,
+              color: palette.textTertiary,
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _sectionHeading(AppPalette palette, String text) {
     return Text(
       text,
       style: TextStyle(
-        fontSize: 11,
-        fontWeight: FontWeight.bold,
-        color: palette.textTertiary,
-        letterSpacing: 1,
+        fontSize: 15,
+        fontWeight: FontWeight.w600,
+        letterSpacing: -0.1,
+        color: palette.textPrimary,
       ),
     );
   }
@@ -666,11 +641,10 @@ class _HomeScreenState extends State<HomeScreen> {
           backgroundColor: palette.surface,
           child: SingleChildScrollView(
             physics: const AlwaysScrollableScrollPhysics(),
-            padding: const EdgeInsets.fromLTRB(20, 16, 20, 108),
+            padding: const EdgeInsets.fromLTRB(20, 16, 20, 32),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                // Modern iOS header with Settings/gear button
                 Row(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
@@ -713,67 +687,26 @@ class _HomeScreenState extends State<HomeScreen> {
                     ),
                   ],
                 ),
-                const SizedBox(height: 18),
-                // Hero card with GrowthRing + Start X-card scroll CTA
-                _heroCard(palette),
-                const SizedBox(height: 12),
-                // Secondary compact pill: 2-min reset
-                _quickResetPill(palette),
-                // Try This Week pinned action items
+                const SizedBox(height: 24),
+                _heroSection(palette),
                 _actionPinsSection(palette),
-                // Quick Flashback spaced recall card
                 _flashbackSection(palette),
-                // Today's Deep Read
                 if (_todaysLesson != null) ...[
                   const SizedBox(height: 28),
-                  Row(
-                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                    children: [
-                      _sectionLabel(palette, "TODAY'S DEEP READ"),
-                      if (_isCompleted)
-                        Container(
-                          padding: const EdgeInsets.symmetric(
-                            horizontal: 8,
-                            vertical: 2,
-                          ),
-                          decoration: BoxDecoration(
-                            color: palette.primaryPale,
-                            borderRadius: BorderRadius.circular(10),
-                          ),
-                          child: Text(
-                            '✓ Completed',
-                            style: TextStyle(
-                              fontSize: 11,
-                              fontWeight: FontWeight.bold,
-                              color: palette.primary,
-                            ),
-                          ),
-                        ),
-                    ],
-                  ),
+                  _sectionHeading(palette, "Today's deep read"),
                   const SizedBox(height: 8),
-                  _todayCard(palette, _todaysLesson!),
+                  Divider(height: 1, thickness: 0.5, color: palette.border),
+                  _todayDeepRead(palette, _todaysLesson!),
+                  Divider(height: 1, thickness: 0.5, color: palette.border),
                 ],
                 const SizedBox(height: 28),
-                // Explore Topics 2x2 grid
-                _sectionLabel(palette, 'EXPLORE TOPICS'),
-                const SizedBox(height: 12),
-                LayoutBuilder(
-                  builder: (context, constraints) {
-                    final cardWidth = (constraints.maxWidth - 12) / 2;
-                    return Wrap(
-                      spacing: 12,
-                      runSpacing: 12,
-                      children: [
-                        for (final meta in categoryMeta.values)
-                          SizedBox(
-                            width: cardWidth,
-                            child: _exploreCard(palette, meta),
-                          ),
-                      ],
-                    );
-                  },
-                ),
+                _sectionHeading(palette, 'Explore topics'),
+                const SizedBox(height: 8),
+                Divider(height: 1, thickness: 0.5, color: palette.border),
+                for (final meta in categoryMeta.values) ...[
+                  _topicRow(palette, meta),
+                  Divider(height: 1, thickness: 0.5, color: palette.border),
+                ],
               ],
             ),
           ),

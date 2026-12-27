@@ -248,7 +248,7 @@ class _LessonScreenState extends State<LessonScreen> {
                             minHeight: 4,
                             backgroundColor: palette.border,
                             valueColor: AlwaysStoppedAnimation<Color>(
-                              palette.primary,
+                              palette.accent,
                             ),
                           ),
                         );
@@ -335,24 +335,25 @@ class _LessonScreenState extends State<LessonScreen> {
                       ),
                     ),
                     const SizedBox(height: 16),
-                    // Hook Card
+                    // Hook pull-quote
                     Container(
-                      padding: const EdgeInsets.all(16),
+                      padding: const EdgeInsets.only(left: 14, top: 4, bottom: 4),
                       decoration: BoxDecoration(
-                        color: palette.primaryPale,
-                        borderRadius: BorderRadius.circular(14),
+                        border: Border(
+                          left: BorderSide(color: palette.primary, width: 2),
+                        ),
                       ),
                       child: Text(
                         lesson.hook,
                         style: TextStyle(
-                          fontSize: 15,
+                          fontSize: 16,
                           fontWeight: FontWeight.w500,
-                          color: palette.primary,
-                          height: 1.4,
+                          color: palette.textPrimary,
+                          height: 1.45,
                         ),
                       ),
                     ),
-                    const SizedBox(height: 20),
+                    const SizedBox(height: 24),
                     // Sections
                     ...lesson.sections.map((section) => Padding(
                           padding: const EdgeInsets.only(bottom: 20),
@@ -362,74 +363,70 @@ class _LessonScreenState extends State<LessonScreen> {
                               Text(
                                 section.heading,
                                 style: TextStyle(
-                                  fontSize: 16,
-                                  fontWeight: FontWeight.bold,
+                                  fontSize: 17,
+                                  fontWeight: FontWeight.w700,
+                                  letterSpacing: -0.2,
                                   color: palette.textPrimary,
                                 ),
                               ),
                               const SizedBox(height: 8),
                               _StructuredBody(section.body),
-                              const SizedBox(height: 16),
-                              Divider(color: palette.border, thickness: 0.5),
+                              const SizedBox(height: 20),
+                              Divider(height: 1, color: palette.border, thickness: 0.5),
                             ],
                           ),
                         )),
                     // Example
                     if (lesson.example != null) ...[
-                      InsetCard(
-                        padding: const EdgeInsets.all(16),
-                        margin: const EdgeInsets.only(bottom: 16),
-                        borderRadius: 14,
+                      Padding(
+                        padding: const EdgeInsets.only(bottom: 20),
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
                             Text(
-                              'REAL-WORLD EXAMPLE',
+                              'Real-world example',
                               style: TextStyle(
-                                fontSize: 11,
-                                fontWeight: FontWeight.bold,
+                                fontSize: 13,
+                                fontWeight: FontWeight.w600,
                                 color: palette.textSecondary,
-                                letterSpacing: 0.8,
                               ),
                             ),
-                            const SizedBox(height: 6),
+                            const SizedBox(height: 8),
                             _StructuredBody(lesson.example!),
                           ],
                         ),
                       ),
+                      Divider(height: 1, color: palette.border, thickness: 0.5),
+                      const SizedBox(height: 20),
                     ],
                     // Common Mistake
                     if (lesson.commonMistake != null) ...[
                       Container(
-                        padding: const EdgeInsets.all(16),
-                        margin: const EdgeInsets.only(bottom: 16),
+                        padding: const EdgeInsets.only(left: 14, top: 4, bottom: 4),
+                        margin: const EdgeInsets.only(bottom: 20),
                         decoration: BoxDecoration(
-                          color: palette.errorBg,
-                          borderRadius: BorderRadius.circular(14),
-                          border: Border.all(
-                            color: palette.errorBorder,
-                            width: 0.5,
+                          border: Border(
+                            left: BorderSide(color: palette.error, width: 2),
                           ),
                         ),
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
                             Text(
-                              'COMMON MISTAKE',
+                              'Common mistake',
                               style: TextStyle(
-                                fontSize: 11,
-                                fontWeight: FontWeight.bold,
+                                fontSize: 13,
+                                fontWeight: FontWeight.w600,
                                 color: palette.error,
-                                letterSpacing: 0.8,
                               ),
                             ),
                             const SizedBox(height: 6),
                             Text(
                               lesson.commonMistake!,
                               style: TextStyle(
-                                fontSize: 14,
+                                fontSize: 15,
                                 color: palette.textPrimary,
-                                height: 1.4,
+                                height: 1.45,
                               ),
                             ),
                           ],
@@ -438,73 +435,66 @@ class _LessonScreenState extends State<LessonScreen> {
                     ],
                     // Reflection
                     Container(
-                      padding: const EdgeInsets.all(16),
-                      margin: const EdgeInsets.only(bottom: 16),
+                      padding: const EdgeInsets.only(left: 14, top: 4, bottom: 4),
+                      margin: const EdgeInsets.only(bottom: 20),
                       decoration: BoxDecoration(
-                        color: palette.accentLight,
-                        borderRadius: BorderRadius.circular(14),
+                        border: Border(
+                          left: BorderSide(color: palette.border, width: 2),
+                        ),
                       ),
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
                           Text(
-                            'THINK ABOUT THIS',
+                            'Think about this',
                             style: TextStyle(
-                              fontSize: 11,
-                              fontWeight: FontWeight.bold,
-                              color: palette.accent,
-                              letterSpacing: 0.8,
+                              fontSize: 13,
+                              fontWeight: FontWeight.w600,
+                              color: palette.textSecondary,
                             ),
                           ),
                           const SizedBox(height: 6),
                           Text(
                             lesson.reflection,
                             style: TextStyle(
-                              fontSize: 14,
+                              fontSize: 15,
+                              fontStyle: FontStyle.italic,
                               color: palette.textPrimary,
-                              height: 1.4,
+                              height: 1.45,
                             ),
                           ),
                         ],
                       ),
                     ),
                     // Takeaway
-                    InsetCard(
-                      padding: const EdgeInsets.all(16),
-                      margin: const EdgeInsets.only(bottom: 16),
-                      borderRadius: 14,
-                      borderColor: palette.primaryLight,
-                      borderWidth: 1,
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Text(
-                            'KEY TAKEAWAY',
-                            style: TextStyle(
-                              fontSize: 11,
-                              fontWeight: FontWeight.bold,
-                              color: palette.primary,
-                              letterSpacing: 0.8,
-                            ),
-                          ),
-                          const SizedBox(height: 6),
-                          Text(
-                            lesson.takeaway,
-                            style: TextStyle(
-                              fontSize: 14,
-                              fontWeight: FontWeight.w600,
-                              color: palette.textPrimary,
-                              height: 1.4,
-                            ),
-                          ),
-                        ],
+                    Divider(height: 1, color: palette.border, thickness: 0.5),
+                    const SizedBox(height: 16),
+                    Text(
+                      'Key takeaway',
+                      style: TextStyle(
+                        fontSize: 13,
+                        fontWeight: FontWeight.w600,
+                        color: palette.accent,
                       ),
                     ),
+                    const SizedBox(height: 6),
+                    Text(
+                      lesson.takeaway,
+                      style: TextStyle(
+                        fontSize: 15,
+                        fontWeight: FontWeight.w600,
+                        color: palette.textPrimary,
+                        height: 1.45,
+                      ),
+                    ),
+                    const SizedBox(height: 16),
+                    Divider(height: 1, color: palette.border, thickness: 0.5),
+                    const SizedBox(height: 12),
                     // Source
                     Text(
                       'Source: ${lesson.source}',
                       style: TextStyle(
-                        fontSize: 11,
+                        fontSize: 12,
                         color: palette.textTertiary,
                       ),
                     ),
@@ -512,15 +502,15 @@ class _LessonScreenState extends State<LessonScreen> {
                     // Buttons
                     SizedBox(
                       width: double.infinity,
-                      height: 50,
+                      height: 48,
                       child: ElevatedButton(
                         style: ElevatedButton.styleFrom(
                           backgroundColor: palette.primary,
                           foregroundColor: palette.onPrimary,
-                          disabledBackgroundColor: palette.primaryDark,
-                          disabledForegroundColor: palette.onPrimary,
+                          disabledBackgroundColor: palette.primaryPale,
+                          disabledForegroundColor: palette.accent,
                           shape: RoundedRectangleBorder(
-                            borderRadius: BorderRadius.circular(14),
+                            borderRadius: BorderRadius.circular(10),
                           ),
                           elevation: 0,
                         ),
@@ -528,71 +518,52 @@ class _LessonScreenState extends State<LessonScreen> {
                             ? null
                             : _handleMarkAsDone,
                         child: Text(
-                          _isCompleted ? 'Completed ✓' : 'Mark as done ✓',
+                          _isCompleted ? 'Completed ✓' : 'Mark as done',
                           style: const TextStyle(
                             fontSize: 15,
-                            fontWeight: FontWeight.bold,
+                            fontWeight: FontWeight.w600,
                           ),
                         ),
                       ),
                     ),
                     const SizedBox(height: 10),
-                    if (_nextLesson != null) ...[
-                      Center(
-                        child: Text(
-                          'KEEP SCROLLING',
-                          style: TextStyle(
-                            fontSize: 11,
-                            fontWeight: FontWeight.bold,
-                            color: palette.textTertiary,
-                            letterSpacing: 1,
-                          ),
-                        ),
-                      ),
-                      const SizedBox(height: 8),
-                    ],
                     SizedBox(
                       width: double.infinity,
-                      height: 50,
-                      child: ElevatedButton(
-                        style: ElevatedButton.styleFrom(
-                          backgroundColor: palette.primaryPale,
-                          foregroundColor: palette.primary,
+                      height: 48,
+                      child: OutlinedButton(
+                        style: OutlinedButton.styleFrom(
+                          foregroundColor: palette.textPrimary,
+                          side: BorderSide(color: palette.border, width: 0.75),
                           shape: RoundedRectangleBorder(
-                            borderRadius: BorderRadius.circular(14),
+                            borderRadius: BorderRadius.circular(10),
                           ),
-                          elevation: 0,
                         ),
                         onPressed: _handleNextLesson,
                         child: Text(
                           _nextLesson != null
-                              ? 'Read next lesson →'
+                              ? 'Read next lesson'
                               : 'Back to Today',
                           style: const TextStyle(
                             fontSize: 15,
-                            fontWeight: FontWeight.bold,
+                            fontWeight: FontWeight.w600,
                           ),
                         ),
                       ),
                     ),
-                    const SizedBox(height: 10),
-                    SizedBox(
-                      width: double.infinity,
-                      height: 50,
-                      child: OutlinedButton(
-                        style: OutlinedButton.styleFrom(
-                          foregroundColor: palette.primary,
-                          side: BorderSide(color: palette.border),
-                          shape: RoundedRectangleBorder(
-                            borderRadius: BorderRadius.circular(14),
-                          ),
-                        ),
+                    const SizedBox(height: 8),
+                    Center(
+                      child: TextButton.icon(
                         onPressed: _handleShare,
-                        child: const Text(
-                          'Share insight ↗',
+                        style: TextButton.styleFrom(
+                          foregroundColor: palette.textSecondary,
+                          minimumSize: const Size(44, 44),
+                        ),
+                        icon: const Icon(CupertinoIcons.share, size: 15),
+                        label: const Text(
+                          'Share insight',
                           style: TextStyle(
-                            fontSize: 15,
-                            fontWeight: FontWeight.w600,
+                            fontSize: 14,
+                            fontWeight: FontWeight.w500,
                           ),
                         ),
                       ),
@@ -666,7 +637,7 @@ class _StructuredBody extends StatelessWidget {
       return _callout(
         icon: CupertinoIcons.checkmark,
         text: line.substring(2),
-        foreground: palette.primary,
+        foreground: palette.accent,
         background: palette.successBg,
         bodyStyle: bodyStyle,
       );

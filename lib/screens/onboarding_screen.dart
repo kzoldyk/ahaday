@@ -48,69 +48,64 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
     super.dispose();
   }
 
-  Widget _buildOptionCard({
+  Widget _buildOptionRow({
     required AppPalette palette,
-    required IconData icon,
-    required Color iconColor,
-    required Color iconBg,
+    required Color dotColor,
     required String title,
     required String desc,
     required bool isSelected,
     required VoidCallback onTap,
   }) {
-    return InsetCard(
+    return GestureDetector(
+      behavior: HitTestBehavior.opaque,
       onTap: onTap,
-      padding: const EdgeInsets.all(16),
-      borderRadius: 16,
-      backgroundColor: isSelected ? palette.primaryPale : palette.surface,
-      borderColor: isSelected ? palette.primary : palette.border,
-      borderWidth: isSelected ? 1.5 : 0.5,
-      child: Row(
-        children: [
-          Container(
-            width: 44,
-            height: 44,
-            alignment: Alignment.center,
-            decoration: BoxDecoration(
-              color: iconBg,
-              borderRadius: BorderRadius.circular(12),
+      child: Padding(
+        padding: const EdgeInsets.symmetric(vertical: 14),
+        child: Row(
+          children: [
+            Container(
+              width: 9,
+              height: 9,
+              decoration: BoxDecoration(
+                color: dotColor,
+                shape: BoxShape.circle,
+              ),
             ),
-            child: Icon(icon, size: 22, color: iconColor),
-          ),
-          const SizedBox(width: 14),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  title,
-                  style: TextStyle(
-                    fontSize: 15,
-                    fontWeight: FontWeight.w600,
-                    color: palette.textPrimary,
+            const SizedBox(width: 14),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    title,
+                    style: TextStyle(
+                      fontSize: 15,
+                      fontWeight: FontWeight.w600,
+                      color: palette.textPrimary,
+                    ),
                   ),
-                ),
-                const SizedBox(height: 2),
-                Text(
-                  desc,
-                  style: TextStyle(
-                    fontSize: 12,
-                    color: palette.textSecondary,
-                    height: 1.3,
+                  const SizedBox(height: 2),
+                  Text(
+                    desc,
+                    style: TextStyle(
+                      fontSize: 13,
+                      color: palette.textSecondary,
+                      height: 1.35,
+                    ),
                   ),
-                ),
-              ],
+                ],
+              ),
             ),
-          ),
-          const SizedBox(width: 8),
-          Icon(
-            isSelected
-                ? CupertinoIcons.checkmark_circle_fill
-                : CupertinoIcons.circle,
-            size: 20,
-            color: isSelected ? palette.primary : palette.border,
-          ),
-        ],
+            const SizedBox(width: 12),
+            Icon(
+              isSelected
+                  ? CupertinoIcons.checkmark_circle_fill
+                  : CupertinoIcons.circle,
+              size: 20,
+              color: isSelected ? palette.accent : palette.border,
+            ),
+          ],
+        ),
       ),
     );
   }
@@ -190,15 +185,14 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                   children: [
                     if (_step == 1) ...[
                       Text(
-                        'STEP 1 OF 2',
+                        'Step 1 of 2',
                         style: TextStyle(
-                          fontSize: 11,
-                          fontWeight: FontWeight.bold,
-                          color: palette.primary,
-                          letterSpacing: 1.2,
+                          fontSize: 13,
+                          fontWeight: FontWeight.w500,
+                          color: palette.textSecondary,
                         ),
                       ),
-                      const SizedBox(height: 4),
+                      const SizedBox(height: 6),
                       Text(
                         'What do you want to scroll?',
                         style: TextStyle(
@@ -216,39 +210,35 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                           color: palette.textSecondary,
                         ),
                       ),
-                      const SizedBox(height: 24),
-                      _buildOptionCard(
+                      const SizedBox(height: 20),
+                      Divider(height: 1, thickness: 0.5, color: palette.border),
+                      _buildOptionRow(
                         palette: palette,
-                        icon: CupertinoIcons.sparkles,
-                        iconColor: palette.primary,
-                        iconBg: palette.primaryPale,
+                        dotColor: palette.primary,
                         title: 'All topics',
                         desc: 'A mix from every pillar, rotated daily.',
                         isSelected: _focusArea == 'all',
                         onTap: () => setState(() => _focusArea = 'all'),
                       ),
-                      const SizedBox(height: 12),
+                      Divider(height: 1, thickness: 0.5, color: palette.border),
                       for (final meta in categoryMeta.values) ...[
-                        _buildOptionCard(
+                        _buildOptionRow(
                           palette: palette,
-                          icon: meta.icon,
-                          iconColor: meta.accentFor(palette.isDark),
-                          iconBg: meta.bgFor(palette.isDark),
+                          dotColor: meta.accentFor(palette.isDark),
                           title: meta.label,
                           desc: _categoryDescriptions[meta.id] ?? '',
                           isSelected: _focusArea == meta.id,
                           onTap: () => setState(() => _focusArea = meta.id),
                         ),
-                        const SizedBox(height: 12),
+                        Divider(height: 1, thickness: 0.5, color: palette.border),
                       ],
                     ] else ...[
                       Text(
-                        'STEP 2 OF 2',
+                        'Step 2 of 2',
                         style: TextStyle(
-                          fontSize: 11,
-                          fontWeight: FontWeight.bold,
-                          color: palette.primary,
-                          letterSpacing: 1.2,
+                          fontSize: 13,
+                          fontWeight: FontWeight.w500,
+                          color: palette.textSecondary,
                         ),
                       ),
                       const SizedBox(height: 4),
@@ -344,12 +334,12 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                                   _finish();
                                 }
                               },
-                        borderRadius: BorderRadius.circular(14),
+                        borderRadius: BorderRadius.circular(10),
                         child: Container(
                           alignment: Alignment.center,
                           decoration: BoxDecoration(
                             color: palette.primary,
-                            borderRadius: BorderRadius.circular(14),
+                            borderRadius: BorderRadius.circular(10),
                           ),
                           child: Text(
                             _step == 2

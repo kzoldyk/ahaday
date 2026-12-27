@@ -19,10 +19,10 @@ void main() {
     SharedPreferences.setMockInitialValues({});
   });
 
-  // Tapping bottom navigation by label; scoping to FrostedPillNavBar keeps the
+  // Tapping bottom navigation by label; scoping to DockedTabBar keeps the
   // match unambiguous even when a tab's body repeats a similar word.
   Finder navTab(String label) => find.descendant(
-        of: find.byType(FrostedPillNavBar),
+        of: find.byType(DockedTabBar),
         matching: find.text(label),
       );
 
@@ -38,7 +38,7 @@ void main() {
     await tester.pumpAndSettle();
 
     // Step 1: pick a focus area (default "All topics").
-    expect(find.text('STEP 1 OF 2'), findsOneWidget);
+    expect(find.text('Step 1 of 2'), findsOneWidget);
     expect(find.text('What do you want to scroll?'), findsOneWidget);
 
     await tester.ensureVisible(find.text('Continue →'));
@@ -47,7 +47,7 @@ void main() {
     await tester.pumpAndSettle();
 
     // Step 2: optional name, then finish.
-    expect(find.text('STEP 2 OF 2'), findsOneWidget);
+    expect(find.text('Step 2 of 2'), findsOneWidget);
     expect(find.text('What should we call you?'), findsOneWidget);
 
     await tester.ensureVisible(find.text("Start Today's Lesson →"));
@@ -65,22 +65,22 @@ void main() {
 
     // Home tab shows today's deep read and hero scroll CTA.
     final firstLesson = allLessons.first;
-    expect(find.text('Start 5-card scroll'), findsOneWidget);
-    expect(find.text('Urge to scroll? 2-min reset'), findsOneWidget);
-    expect(find.text('Start →'), findsOneWidget);
+    expect(find.text('Start reading'), findsOneWidget);
+    expect(find.text('Urge to scroll? Take a 2-min reset'), findsOneWidget);
+    expect(find.text('Read lesson'), findsOneWidget);
     expect(find.text(firstLesson.title), findsWidgets);
 
     // Open the lesson from the Today card.
-    await tester.ensureVisible(find.text('Start →'));
+    await tester.ensureVisible(find.text('Read lesson'));
     await tester.pumpAndSettle();
-    await tester.tap(find.text('Start →'));
+    await tester.tap(find.text('Read lesson'));
     await tester.pumpAndSettle();
 
     // Lesson screen: mark it done.
-    expect(find.text('Mark as done ✓'), findsOneWidget);
-    await tester.ensureVisible(find.text('Mark as done ✓'));
+    expect(find.text('Mark as done'), findsOneWidget);
+    await tester.ensureVisible(find.text('Mark as done'));
     await tester.pumpAndSettle();
-    await tester.tap(find.text('Mark as done ✓'));
+    await tester.tap(find.text('Mark as done'));
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 200));
     await tester.pumpAndSettle();
@@ -92,7 +92,7 @@ void main() {
     await tester.pumpAndSettle();
 
     // Today reflects the completion immediately.
-    expect(find.text('✓ Completed'), findsOneWidget);
+    expect(find.text('Completed'), findsOneWidget);
 
     // Growth tab updated immediately: empty state gone, lesson listed.
     await tester.tap(navTab('Growth'));
@@ -113,13 +113,13 @@ void main() {
     expect(
       find.descendant(
         of: find.byType(ExploreScreen),
-        matching: find.text('✓ Done'),
+        matching: find.text('Done'),
       ),
       findsOneWidget,
     );
   });
 
-  testWidgets('Start scroll switches to Feed tab and 2-min reset opens modal',
+  testWidgets('Start reading switches to Feed tab and 2-min reset opens modal',
       (WidgetTester tester) async {
     tester.view.physicalSize = const Size(1200, 2600);
     tester.view.devicePixelRatio = 1.0;
@@ -130,7 +130,7 @@ void main() {
     await tester.pumpAndSettle();
 
     // Primary CTA jumps to the Feed tab.
-    await tester.tap(find.text('Start 5-card scroll'));
+    await tester.tap(find.text('Start reading'));
     await tester.pumpAndSettle();
     expect(
       find.descendant(
@@ -143,7 +143,7 @@ void main() {
     // Return to Today and launch 2-min reset modal.
     await tester.tap(navTab('Today'));
     await tester.pumpAndSettle();
-    await tester.tap(find.text('Urge to scroll? 2-min reset'));
+    await tester.tap(find.text('Urge to scroll? Take a 2-min reset'));
     await tester.pumpAndSettle();
     expect(find.text('0 / 3 reset'), findsOneWidget);
 
@@ -197,11 +197,12 @@ void main() {
     );
     expect(find.text(firstMyth.title), findsOneWidget);
 
-    // Opening the myth card shows Myth/Fact reveal sheet.
+    // Opening the myth card shows Myth/Fact reveal sheet without spoiler.
     await tester.tap(find.text(firstMyth.title));
     await tester.pumpAndSettle();
     expect(find.text('Myth'), findsOneWidget);
     expect(find.text('Fact'), findsOneWidget);
+    expect(find.text('Key takeaway'), findsNothing);
     await tester.tap(find.text('Done'));
     await tester.pumpAndSettle();
 
@@ -271,18 +272,15 @@ void main() {
     await tester.tap(navTab('Growth'));
     await tester.pumpAndSettle();
 
-    // Honest 7-day row and Today's learning line.
-    expect(find.text('THIS WEEK'), findsOneWidget);
-    expect(find.text('1 / 7 days active'), findsOneWidget);
-    expect(
-      find.text("Today's learning: 2 of 5 cards read (~3 min est. reclaimed)"),
-      findsOneWidget,
-    );
+    // Honest 7-day row and single daily progress ring.
+    expect(find.text('This week'), findsOneWidget);
+    expect(find.text('1 / 7 days'), findsOneWidget);
+    expect(find.text('2 / 5'), findsOneWidget);
 
-    // Pillar mastery counts reflect real completion (Health 1/12, others 0/12).
-    expect(find.text('PILLAR MASTERY'), findsOneWidget);
-    expect(find.text('1/12'), findsOneWidget);
-    expect(find.text('0/12'), findsNWidgets(3));
+    // Pillar mastery counts reflect real completion (Health 1 / 12, others 0 / 12).
+    expect(find.text('Pillars'), findsOneWidget);
+    expect(find.text('1 / 12'), findsOneWidget);
+    expect(find.text('0 / 12'), findsNWidgets(3));
 
     // Switch Reading Theme: Light -> Warm -> Dark.
     await tester.tap(find.byTooltip('Settings'));

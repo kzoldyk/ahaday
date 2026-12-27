@@ -36,8 +36,8 @@ class _MainTabScreenState extends State<MainTabScreen> {
       label: 'Explore',
     ),
     PillNavItem(
-      icon: CupertinoIcons.leaf_arrow_circlepath,
-      activeIcon: CupertinoIcons.leaf_arrow_circlepath,
+      icon: CupertinoIcons.chart_bar,
+      activeIcon: CupertinoIcons.chart_bar_fill,
       label: 'Growth',
     ),
   ];
@@ -90,12 +90,11 @@ class _MainTabScreenState extends State<MainTabScreen> {
     ];
 
     return Scaffold(
-      extendBody: true,
       body: IndexedStack(
         index: _currentIndex,
         children: screens,
       ),
-      bottomNavigationBar: FrostedPillNavBar(
+      bottomNavigationBar: DockedTabBar(
         items: _navItems,
         currentIndex: _currentIndex,
         onTap: _onTabSelected,

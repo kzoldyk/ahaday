@@ -53,11 +53,11 @@ class _FeedScreenState extends State<FeedScreen> {
 
   static const List<({String id, String label, IconData icon})> _filters = [
     (id: 'all', label: 'For You', icon: CupertinoIcons.sparkles),
-    (id: 'saved', label: 'Saved', icon: CupertinoIcons.bookmark_fill),
-    (id: 'health', label: 'Health', icon: CupertinoIcons.heart_fill),
-    (id: 'communication', label: 'People', icon: CupertinoIcons.chat_bubble_2_fill),
-    (id: 'money', label: 'Money', icon: CupertinoIcons.creditcard_fill),
-    (id: 'life', label: 'Life', icon: CupertinoIcons.leaf_arrow_circlepath),
+    (id: 'saved', label: 'Saved', icon: CupertinoIcons.bookmark),
+    (id: 'health', label: 'Health', icon: CupertinoIcons.heart),
+    (id: 'communication', label: 'People', icon: CupertinoIcons.chat_bubble_2),
+    (id: 'money', label: 'Money', icon: CupertinoIcons.creditcard),
+    (id: 'life', label: 'Life', icon: CupertinoIcons.compass),
   ];
 
   @override
@@ -156,7 +156,6 @@ class _FeedScreenState extends State<FeedScreen> {
     if (!_capEnabled) return _pool.length;
     final remaining = _sessionCap - _progressCurrent;
     if (remaining <= 0) return 0;
-    // Allow viewing current card plus remaining session allowance.
     final desired = _currentPage + remaining;
     return desired.clamp(1, _pool.length).toInt();
   }
@@ -188,12 +187,12 @@ class _FeedScreenState extends State<FeedScreen> {
       context: context,
       backgroundColor: palette.surface,
       shape: const RoundedRectangleBorder(
-        borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
+        borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
       ),
       builder: (sheetContext) {
         return SafeArea(
           child: Padding(
-            padding: const EdgeInsets.fromLTRB(20, 14, 20, 16),
+            padding: const EdgeInsets.fromLTRB(20, 14, 20, 20),
             child: Column(
               mainAxisSize: MainAxisSize.min,
               crossAxisAlignment: CrossAxisAlignment.start,
@@ -217,7 +216,7 @@ class _FeedScreenState extends State<FeedScreen> {
                     color: palette.textPrimary,
                   ),
                 ),
-                const SizedBox(height: 12),
+                const SizedBox(height: 14),
                 Wrap(
                   spacing: 8,
                   runSpacing: 8,
@@ -225,7 +224,7 @@ class _FeedScreenState extends State<FeedScreen> {
                     for (final f in _filters)
                       PressableScale(
                         onTap: () => Navigator.of(sheetContext).pop(f.id),
-                        borderRadius: BorderRadius.circular(20),
+                        borderRadius: BorderRadius.circular(8),
                         child: Container(
                           padding: const EdgeInsets.symmetric(
                             horizontal: 14,
@@ -233,14 +232,14 @@ class _FeedScreenState extends State<FeedScreen> {
                           ),
                           decoration: BoxDecoration(
                             color: _categoryFilter == f.id
-                                ? palette.primaryPale
+                                ? palette.primary
                                 : palette.bg,
-                            borderRadius: BorderRadius.circular(20),
+                            borderRadius: BorderRadius.circular(8),
                             border: Border.all(
                               color: _categoryFilter == f.id
                                   ? palette.primary
                                   : palette.border,
-                              width: _categoryFilter == f.id ? 1 : 0.5,
+                              width: 0.5,
                             ),
                           ),
                           child: Row(
@@ -250,7 +249,7 @@ class _FeedScreenState extends State<FeedScreen> {
                                 f.icon,
                                 size: 14,
                                 color: _categoryFilter == f.id
-                                    ? palette.primary
+                                    ? palette.onPrimary
                                     : palette.textSecondary,
                               ),
                               const SizedBox(width: 6),
@@ -259,10 +258,10 @@ class _FeedScreenState extends State<FeedScreen> {
                                 style: TextStyle(
                                   fontSize: 13,
                                   fontWeight: _categoryFilter == f.id
-                                      ? FontWeight.w700
+                                      ? FontWeight.w600
                                       : FontWeight.w500,
                                   color: _categoryFilter == f.id
-                                      ? palette.primary
+                                      ? palette.onPrimary
                                       : palette.textPrimary,
                                 ),
                               ),
@@ -395,6 +394,7 @@ class _FeedScreenState extends State<FeedScreen> {
         child: Column(
           children: [
             _buildTopBar(palette, canClose),
+            Divider(height: 1, thickness: 0.5, color: palette.border),
             Expanded(
               child: _loading
                   ? Center(
@@ -424,29 +424,28 @@ class _FeedScreenState extends State<FeedScreen> {
             : '$current today';
 
     return Padding(
-      padding: const EdgeInsets.fromLTRB(20, 10, 16, 8),
+      padding: const EdgeInsets.fromLTRB(20, 10, 16, 10),
       child: Row(
         children: [
-          // Daily progress indicator + label
           Expanded(
             child: Row(
               children: [
                 if (_capEnabled) ...[
                   SizedBox(
-                    width: 56,
+                    width: 48,
                     child: ClipRRect(
-                      borderRadius: BorderRadius.circular(3),
+                      borderRadius: BorderRadius.circular(2),
                       child: LinearProgressIndicator(
                         value: progress,
-                        minHeight: 5,
+                        minHeight: 3.5,
                         backgroundColor: palette.border,
                         valueColor: AlwaysStoppedAnimation<Color>(
-                          palette.primary,
+                          palette.accent,
                         ),
                       ),
                     ),
                   ),
-                  const SizedBox(width: 8),
+                  const SizedBox(width: 10),
                 ],
                 Flexible(
                   child: Text(
@@ -465,17 +464,16 @@ class _FeedScreenState extends State<FeedScreen> {
             ),
           ),
           const SizedBox(width: 8),
-          // Filter pill
           if (!widget.quickReset)
             PressableScale(
               onTap: _openFilterSheet,
-              borderRadius: BorderRadius.circular(18),
+              borderRadius: BorderRadius.circular(8),
               child: Container(
                 constraints: const BoxConstraints(minHeight: 36),
-                padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+                padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
                 decoration: BoxDecoration(
                   color: palette.surface,
-                  borderRadius: BorderRadius.circular(18),
+                  borderRadius: BorderRadius.circular(8),
                   border: Border.all(color: palette.border, width: 0.5),
                 ),
                 child: Row(
@@ -492,7 +490,7 @@ class _FeedScreenState extends State<FeedScreen> {
                     const SizedBox(width: 4),
                     Icon(
                       CupertinoIcons.chevron_down,
-                      size: 12,
+                      size: 11,
                       color: palette.textSecondary,
                     ),
                   ],
@@ -522,7 +520,6 @@ class _FeedScreenState extends State<FeedScreen> {
 
   Widget _buildVerticalFeed(AppPalette palette) {
     final allowed = _cardsAllowedInView;
-    // Show checkpoint card as the page immediately after the allowed slice.
     final itemCount = _capEnabled ? allowed + 1 : _pool.length;
 
     return PageView.builder(
@@ -548,258 +545,285 @@ class _FeedScreenState extends State<FeedScreen> {
   Widget _buildFeedCard(AppPalette palette, FeedItem item, bool showSwipeHint) {
     final isSaved = _savedIds.contains(item.id);
     final isDone = _completedIds.contains(item.id);
-    final bottomPad = widget.quickReset ? 24.0 : 100.0;
+    final isMyth = item.kind == FeedItemKind.mythFact && item.isTrue != null;
+    final mythAnswered = _mythGuesses.containsKey(item.id);
+    final hasScript = item.scriptText != null && item.scriptText!.isNotEmpty;
+    final copied = _copiedItemId == item.id;
 
-    return Padding(
-      padding: EdgeInsets.fromLTRB(20, 4, 8, bottomPad),
-      child: Row(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          // Main card content
-          Expanded(
-            child: LayoutBuilder(
-              builder: (context, constraints) {
-                return SingleChildScrollView(
-                  physics: const BouncingScrollPhysics(),
-                  child: ConstrainedBox(
-                    constraints: BoxConstraints(minHeight: constraints.maxHeight),
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      mainAxisAlignment: MainAxisAlignment.center,
-                      children: [
-                        // Category + kind + read time
-                        Wrap(
-                          spacing: 8,
-                          runSpacing: 6,
-                          crossAxisAlignment: WrapCrossAlignment.center,
-                          children: [
-                            PillarChip(category: item.category, compact: true),
-                            if (item.kind == FeedItemKind.mythFact)
-                              _metaBadge(palette, 'Myth or Fact'),
-                            if (item.kind == FeedItemKind.lesson)
-                              _metaBadge(palette, 'Deep Read'),
+    return Column(
+      children: [
+        // Optically centered editorial reading region
+        Expanded(
+          child: LayoutBuilder(
+            builder: (context, constraints) {
+              return SingleChildScrollView(
+                physics: const BouncingScrollPhysics(),
+                padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 20),
+                child: ConstrainedBox(
+                  constraints: BoxConstraints(
+                    minHeight: (constraints.maxHeight - 40).clamp(0.0, double.infinity),
+                  ),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    children: [
+                      // Quiet metadata row
+                      Wrap(
+                        spacing: 10,
+                        runSpacing: 6,
+                        crossAxisAlignment: WrapCrossAlignment.center,
+                        children: [
+                          PillarChip(category: item.category, compact: true),
+                          if (isMyth)
                             Text(
-                              '${item.estimatedSeconds} sec read',
+                              'Myth or Fact',
+                              style: TextStyle(
+                                fontSize: 12,
+                                fontWeight: FontWeight.w500,
+                                color: palette.textSecondary,
+                              ),
+                            )
+                          else if (item.kind == FeedItemKind.lesson)
+                            Text(
+                              'Deep read',
+                              style: TextStyle(
+                                fontSize: 12,
+                                fontWeight: FontWeight.w500,
+                                color: palette.textSecondary,
+                              ),
+                            ),
+                          Text(
+                            '${item.estimatedSeconds} sec',
+                            style: TextStyle(
+                              fontSize: 12,
+                              color: palette.textTertiary,
+                              fontFeatures: const [FontFeature.tabularFigures()],
+                            ),
+                          ),
+                        ],
+                      ),
+                      const SizedBox(height: 20),
+                      // Headline
+                      Text(
+                        item.hook,
+                        style: TextStyle(
+                          fontSize: 25,
+                          fontWeight: FontWeight.w700,
+                          letterSpacing: -0.5,
+                          height: 1.24,
+                          color: palette.textPrimary,
+                        ),
+                      ),
+                      const SizedBox(height: 24),
+                      // Myth/Fact interactive block OR bullet lines
+                      if (isMyth)
+                        _buildMythFactBlock(palette, item)
+                      else if (item.bullets.isNotEmpty)
+                        _buildBulletsBlock(palette, item),
+                      // Optional copyable script block (hidden for unanswered myths)
+                      if (hasScript && (!isMyth || mythAnswered)) ...[
+                        const SizedBox(height: 20),
+                        _buildScriptBlock(palette, item),
+                      ],
+                      // Takeaway: ALWAYS hidden until after tap on Myth/Fact cards!
+                      if (!isMyth || mythAnswered) ...[
+                        const SizedBox(height: 24),
+                        Divider(height: 1, thickness: 0.5, color: palette.border),
+                        const SizedBox(height: 16),
+                        Text(
+                          'Key takeaway',
+                          style: TextStyle(
+                            fontSize: 12,
+                            fontWeight: FontWeight.w600,
+                            color: palette.textSecondary,
+                          ),
+                        ),
+                        const SizedBox(height: 6),
+                        Text(
+                          item.takeaway,
+                          style: TextStyle(
+                            fontSize: 15,
+                            fontWeight: FontWeight.w600,
+                            height: 1.42,
+                            color: palette.textPrimary,
+                          ),
+                        ),
+                        if (item.lessonId != null) ...[
+                          const SizedBox(height: 16),
+                          GestureDetector(
+                            behavior: HitTestBehavior.opaque,
+                            onTap: () => _openFullLesson(item),
+                            child: ConstrainedBox(
+                              constraints: const BoxConstraints(minHeight: 44),
+                              child: Row(
+                                mainAxisSize: MainAxisSize.min,
+                                children: [
+                                  Text(
+                                    'Read full lesson',
+                                    style: TextStyle(
+                                      fontSize: 14,
+                                      fontWeight: FontWeight.w600,
+                                      color: palette.primary,
+                                    ),
+                                  ),
+                                  const SizedBox(width: 4),
+                                  Icon(
+                                    CupertinoIcons.arrow_right,
+                                    size: 14,
+                                    color: palette.primary,
+                                  ),
+                                ],
+                              ),
+                            ),
+                          ),
+                        ],
+                      ],
+                      if (showSwipeHint) ...[
+                        const SizedBox(height: 28),
+                        Row(
+                          mainAxisAlignment: MainAxisAlignment.center,
+                          children: [
+                            Icon(
+                              CupertinoIcons.chevron_up,
+                              size: 12,
+                              color: palette.textTertiary,
+                            ),
+                            const SizedBox(width: 5),
+                            Text(
+                              'Swipe up for next',
                               style: TextStyle(
                                 fontSize: 12,
                                 fontWeight: FontWeight.w500,
                                 color: palette.textTertiary,
-                                fontFeatures: const [FontFeature.tabularFigures()],
                               ),
                             ),
                           ],
                         ),
-                        const SizedBox(height: 18),
-                        // Hook headline
-                        Text(
-                          item.hook,
-                          style: TextStyle(
-                            fontSize: 24,
-                            fontWeight: FontWeight.w700,
-                            letterSpacing: -0.4,
-                            height: 1.22,
-                            color: palette.textPrimary,
-                          ),
-                        ),
-                        const SizedBox(height: 20),
-                        // Myth/Fact interactive block OR bullet lines
-                        if (item.kind == FeedItemKind.mythFact &&
-                            item.isTrue != null)
-                          _buildMythFactBlock(palette, item)
-                        else if (item.bullets.isNotEmpty)
-                          _buildBulletsBlock(palette, item),
-                        // Optional copyable script block
-                        if (item.scriptText != null &&
-                            item.scriptText!.isNotEmpty) ...[
-                          const SizedBox(height: 16),
-                          _buildScriptBlock(palette, item),
-                        ],
-                        const SizedBox(height: 20),
-                        // Bottom Key Takeaway strip
-                        InsetCard(
-                          padding: const EdgeInsets.all(14),
-                          borderRadius: 16,
-                          backgroundColor: palette.primaryPale,
-                          borderColor: palette.primaryLight.withValues(alpha: 0.45),
-                          borderWidth: 0.5,
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              Text(
-                                'KEY TAKEAWAY',
-                                style: TextStyle(
-                                  fontSize: 11,
-                                  fontWeight: FontWeight.w700,
-                                  letterSpacing: 0.8,
-                                  color: palette.primary,
-                                ),
-                              ),
-                              const SizedBox(height: 4),
-                              Text(
-                                item.takeaway,
-                                style: TextStyle(
-                                  fontSize: 14,
-                                  fontWeight: FontWeight.w600,
-                                  height: 1.38,
-                                  color: palette.textPrimary,
-                                ),
-                              ),
-                            ],
-                          ),
-                        ),
-                        const SizedBox(height: 12),
-                        // Bottom action row: Read full lesson + Source hint
-                        Row(
-                          children: [
-                            if (item.lessonId != null)
-                              PressableScale(
-                                onTap: () => _openFullLesson(item),
-                                borderRadius: BorderRadius.circular(20),
-                                child: Container(
-                                  constraints: const BoxConstraints(minHeight: 40),
-                                  padding: const EdgeInsets.symmetric(
-                                    horizontal: 14,
-                                    vertical: 8,
-                                  ),
-                                  decoration: BoxDecoration(
-                                    color: palette.surface,
-                                    borderRadius: BorderRadius.circular(20),
-                                    border: Border.all(
-                                      color: palette.border,
-                                      width: 0.5,
-                                    ),
-                                  ),
-                                  child: Row(
-                                    mainAxisSize: MainAxisSize.min,
-                                    children: [
-                                      Text(
-                                        'Read full lesson',
-                                        style: TextStyle(
-                                          fontSize: 13,
-                                          fontWeight: FontWeight.w600,
-                                          color: palette.primary,
-                                        ),
-                                      ),
-                                      const SizedBox(width: 4),
-                                      Icon(
-                                        CupertinoIcons.chevron_right,
-                                        size: 13,
-                                        color: palette.primary,
-                                      ),
-                                    ],
-                                  ),
-                                ),
-                              ),
-                          ],
-                        ),
-                        if (showSwipeHint) ...[
-                          const SizedBox(height: 14),
-                          Row(
-                            children: [
-                              Icon(
-                                CupertinoIcons.chevron_up,
-                                size: 13,
-                                color: palette.textTertiary,
-                              ),
-                              const SizedBox(width: 4),
-                              Text(
-                                'Swipe up for next',
-                                style: TextStyle(
-                                  fontSize: 12,
-                                  fontWeight: FontWeight.w500,
-                                  color: palette.textTertiary,
-                                ),
-                              ),
-                            ],
-                          ),
-                        ],
                       ],
-                    ),
+                    ],
                   ),
-                );
-              },
-            ),
+                ),
+              );
+            },
           ),
-          const SizedBox(width: 6),
-          // Right-side minimal vertical action rail (44x44pt+ targets)
-          Column(
-            mainAxisAlignment: MainAxisAlignment.end,
+        ),
+        // Spacious horizontal bottom action bar (no cramped side rail)
+        Divider(height: 1, thickness: 0.5, color: palette.border),
+        Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+          child: Row(
             children: [
-              _railButton(
-                palette: palette,
-                tooltip: isSaved ? 'Remove bookmark' : 'Bookmark',
-                icon: isSaved
-                    ? CupertinoIcons.bookmark_fill
-                    : CupertinoIcons.bookmark,
-                active: isSaved,
-                label: isSaved ? 'Saved' : 'Save',
-                onTap: () => _toggleBookmark(item),
+              Expanded(
+                child: _bottomAction(
+                  palette: palette,
+                  tooltip: isSaved ? 'Remove bookmark' : 'Bookmark',
+                  icon: isSaved
+                      ? CupertinoIcons.bookmark_fill
+                      : CupertinoIcons.bookmark,
+                  label: isSaved ? 'Saved' : 'Save',
+                  color: isSaved ? palette.primary : palette.textSecondary,
+                  onTap: () => _toggleBookmark(item),
+                ),
               ),
-              const SizedBox(height: 10),
-              _railButton(
-                palette: palette,
-                tooltip: isDone ? 'Completed' : 'Got it',
-                icon: isDone
-                    ? CupertinoIcons.checkmark_circle_fill
-                    : CupertinoIcons.checkmark_circle,
-                active: isDone,
-                label: isDone ? 'Done' : 'Got it',
-                onTap: () => _markGotIt(item),
+              Expanded(
+                child: _bottomAction(
+                  palette: palette,
+                  tooltip: isDone ? 'Completed' : 'Got it',
+                  icon: isDone
+                      ? CupertinoIcons.checkmark_circle_fill
+                      : CupertinoIcons.checkmark_circle,
+                  label: isDone ? 'Done' : 'Got it',
+                  color: isDone ? palette.accent : palette.textSecondary,
+                  onTap: () => _markGotIt(item),
+                ),
               ),
-              const SizedBox(height: 10),
-              _railButton(
-                palette: palette,
-                tooltip: 'Share',
-                icon: CupertinoIcons.share,
-                active: false,
-                label: 'Share',
-                onTap: () => _shareItem(item),
+              if (hasScript && (!isMyth || mythAnswered))
+                Expanded(
+                  child: _bottomAction(
+                    palette: palette,
+                    tooltip: copied ? 'Copied script' : 'Copy script',
+                    icon: copied
+                        ? CupertinoIcons.checkmark
+                        : CupertinoIcons.doc_on_doc,
+                    label: copied ? 'Copied' : 'Copy',
+                    color: copied ? palette.accent : palette.textSecondary,
+                    onTap: () => _copyScript(item),
+                  ),
+                ),
+              Expanded(
+                child: _bottomAction(
+                  palette: palette,
+                  tooltip: 'Share',
+                  icon: CupertinoIcons.share,
+                  label: 'Share',
+                  color: palette.textSecondary,
+                  onTap: () => _shareItem(item),
+                ),
               ),
-              const SizedBox(height: 18),
             ],
           ),
-        ],
-      ),
+        ),
+      ],
     );
   }
 
-  Widget _metaBadge(AppPalette palette, String text) {
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
-      decoration: BoxDecoration(
-        color: palette.surface,
-        borderRadius: BorderRadius.circular(14),
-        border: Border.all(color: palette.border, width: 0.5),
-      ),
-      child: Text(
-        text,
-        style: TextStyle(
-          fontSize: 11,
-          fontWeight: FontWeight.w600,
-          color: palette.textSecondary,
+  Widget _bottomAction({
+    required AppPalette palette,
+    required String tooltip,
+    required IconData icon,
+    required String label,
+    required Color color,
+    required VoidCallback onTap,
+  }) {
+    return Semantics(
+      button: true,
+      excludeSemantics: true,
+      label: tooltip,
+      child: PressableScale(
+        onTap: onTap,
+        borderRadius: BorderRadius.circular(10),
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(minWidth: 44, minHeight: 48),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              Icon(icon, size: 19, color: color),
+              const SizedBox(height: 3),
+              Text(
+                label,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: TextStyle(
+                  fontSize: 11,
+                  fontWeight: FontWeight.w500,
+                  color: color,
+                ),
+              ),
+            ],
+          ),
         ),
       ),
     );
   }
 
   Widget _buildBulletsBlock(AppPalette palette, FeedItem item) {
-    final accent = metaFor(item.category).accentFor(palette.isDark);
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         for (final bullet in item.bullets)
           Padding(
-            padding: const EdgeInsets.only(bottom: 12),
+            padding: const EdgeInsets.only(bottom: 14),
             child: Row(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Padding(
-                  padding: const EdgeInsets.only(top: 8),
+                  padding: const EdgeInsets.only(top: 9),
                   child: Container(
-                    width: 6,
-                    height: 6,
+                    width: 4,
+                    height: 4,
                     decoration: BoxDecoration(
-                      color: accent,
+                      color: palette.textTertiary,
                       shape: BoxShape.circle,
                     ),
                   ),
@@ -810,7 +834,7 @@ class _FeedScreenState extends State<FeedScreen> {
                     bullet,
                     style: TextStyle(
                       fontSize: 16,
-                      height: 1.45,
+                      height: 1.5,
                       color: palette.textSecondary,
                     ),
                   ),
@@ -842,8 +866,8 @@ class _FeedScreenState extends State<FeedScreen> {
 
       if (answered && isRightChoice) {
         bg = palette.successBg;
-        border = palette.primary;
-        fg = palette.primary;
+        border = palette.accent;
+        fg = palette.accent;
       } else if (isChosen && !isRightChoice) {
         bg = palette.errorBg;
         border = palette.error;
@@ -856,24 +880,24 @@ class _FeedScreenState extends State<FeedScreen> {
             HapticFeedback.selectionClick();
             setState(() => _mythGuesses[item.id] = representsTrue);
           },
-          borderRadius: BorderRadius.circular(14),
+          borderRadius: BorderRadius.circular(10),
           child: Container(
-            constraints: const BoxConstraints(minHeight: 48),
+            constraints: const BoxConstraints(minHeight: 50),
             alignment: Alignment.center,
             padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 12),
             decoration: BoxDecoration(
               color: bg,
-              borderRadius: BorderRadius.circular(14),
+              borderRadius: BorderRadius.circular(10),
               border: Border.all(
                 color: border,
-                width: (isChosen || isRightChoice) ? 1.2 : 0.5,
+                width: (isChosen || isRightChoice) ? 1.2 : 0.75,
               ),
             ),
             child: Text(
               label,
               style: TextStyle(
                 fontSize: 15,
-                fontWeight: FontWeight.w700,
+                fontWeight: FontWeight.w600,
                 color: fg,
               ),
             ),
@@ -888,62 +912,52 @@ class _FeedScreenState extends State<FeedScreen> {
         Row(
           children: [
             choiceButton(label: 'Myth', representsTrue: false),
-            const SizedBox(width: 10),
+            const SizedBox(width: 12),
             choiceButton(label: 'Fact', representsTrue: true),
           ],
         ),
         AnimatedSize(
-          duration: reduce ? Duration.zero : const Duration(milliseconds: 220),
+          duration: reduce ? Duration.zero : const Duration(milliseconds: 200),
           curve: kEaseOut,
           alignment: Alignment.topCenter,
           child: answered
               ? Padding(
-                  padding: const EdgeInsets.only(top: 14),
-                  child: InsetCard(
-                    padding: const EdgeInsets.all(14),
-                    borderRadius: 16,
-                    backgroundColor:
-                        gotRight ? palette.successBg : palette.surface,
-                    borderColor: gotRight ? palette.primaryLight : palette.border,
-                    borderWidth: 0.75,
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Row(
-                          children: [
-                            Icon(
-                              gotRight
-                                  ? CupertinoIcons.checkmark_circle_fill
-                                  : CupertinoIcons.info_circle_fill,
-                              size: 16,
-                              color: gotRight ? palette.primary : palette.accent,
-                            ),
-                            const SizedBox(width: 6),
-                            Text(
-                              gotRight ? 'Good call' : 'Quick correction',
-                              style: TextStyle(
-                                fontSize: 12,
-                                fontWeight: FontWeight.w700,
-                                color: gotRight
-                                    ? palette.primary
-                                    : palette.accent,
-                              ),
-                            ),
-                          ],
-                        ),
-                        if (item.verdict != null) ...[
-                          const SizedBox(height: 6),
+                  padding: const EdgeInsets.only(top: 18),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Row(
+                        children: [
+                          Icon(
+                            gotRight
+                                ? CupertinoIcons.checkmark_circle_fill
+                                : CupertinoIcons.info_circle_fill,
+                            size: 16,
+                            color: gotRight ? palette.accent : palette.error,
+                          ),
+                          const SizedBox(width: 6),
                           Text(
-                            item.verdict!,
+                            gotRight ? 'Correct' : 'Not quite',
                             style: TextStyle(
-                              fontSize: 15,
-                              height: 1.42,
-                              color: palette.textPrimary,
+                              fontSize: 13,
+                              fontWeight: FontWeight.w700,
+                              color: gotRight ? palette.accent : palette.error,
                             ),
                           ),
                         ],
+                      ),
+                      if (item.verdict != null) ...[
+                        const SizedBox(height: 8),
+                        Text(
+                          item.verdict!,
+                          style: TextStyle(
+                            fontSize: 15,
+                            height: 1.48,
+                            color: palette.textSecondary,
+                          ),
+                        ),
                       ],
-                    ),
+                    ],
                   ),
                 )
               : const SizedBox.shrink(),
@@ -953,130 +967,36 @@ class _FeedScreenState extends State<FeedScreen> {
   }
 
   Widget _buildScriptBlock(AppPalette palette, FeedItem item) {
-    final copied = _copiedItemId == item.id;
-    return InsetCard(
-      padding: const EdgeInsets.all(14),
-      borderRadius: 16,
+    return Container(
+      width: double.infinity,
+      padding: const EdgeInsets.only(left: 14, top: 4, bottom: 4),
+      decoration: BoxDecoration(
+        border: Border(
+          left: BorderSide(color: palette.primary, width: 2),
+        ),
+      ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Row(
-            children: [
-              Text(
-                'SAY THIS',
-                style: TextStyle(
-                  fontSize: 11,
-                  fontWeight: FontWeight.w700,
-                  letterSpacing: 0.8,
-                  color: palette.textTertiary,
-                ),
-              ),
-              const Spacer(),
-              PressableScale(
-                onTap: () => _copyScript(item),
-                borderRadius: BorderRadius.circular(14),
-                child: Container(
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: 10,
-                    vertical: 5,
-                  ),
-                  decoration: BoxDecoration(
-                    color: copied ? palette.primaryPale : palette.bg,
-                    borderRadius: BorderRadius.circular(14),
-                    border: Border.all(
-                      color: copied ? palette.primary : palette.border,
-                      width: 0.5,
-                    ),
-                  ),
-                  child: Row(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      Icon(
-                        copied
-                            ? CupertinoIcons.checkmark
-                            : CupertinoIcons.doc_on_doc,
-                        size: 13,
-                        color: copied ? palette.primary : palette.textSecondary,
-                      ),
-                      const SizedBox(width: 4),
-                      Text(
-                        copied ? 'Copied' : 'Copy',
-                        style: TextStyle(
-                          fontSize: 12,
-                          fontWeight: FontWeight.w600,
-                          color:
-                              copied ? palette.primary : palette.textSecondary,
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-              ),
-            ],
+          Text(
+            'Say this',
+            style: TextStyle(
+              fontSize: 12,
+              fontWeight: FontWeight.w600,
+              color: palette.textTertiary,
+            ),
           ),
-          const SizedBox(height: 8),
+          const SizedBox(height: 6),
           Text(
             '"${item.scriptText!}"',
             style: TextStyle(
-              fontSize: 15,
+              fontSize: 16,
               fontStyle: FontStyle.italic,
-              height: 1.42,
+              height: 1.45,
               color: palette.textPrimary,
             ),
           ),
         ],
-      ),
-    );
-  }
-
-  Widget _railButton({
-    required AppPalette palette,
-    required String tooltip,
-    required IconData icon,
-    required bool active,
-    required String label,
-    required VoidCallback onTap,
-  }) {
-    final fg = active ? palette.primary : palette.textSecondary;
-    return Semantics(
-      button: true,
-      excludeSemantics: true,
-      label: tooltip,
-      child: PressableScale(
-        onTap: onTap,
-        borderRadius: BorderRadius.circular(14),
-        child: ConstrainedBox(
-          constraints: const BoxConstraints(minWidth: 48, minHeight: 52),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            mainAxisAlignment: MainAxisAlignment.center,
-            children: [
-              Container(
-                width: 44,
-                height: 44,
-                alignment: Alignment.center,
-                decoration: BoxDecoration(
-                  color: active ? palette.primaryPale : palette.surface,
-                  shape: BoxShape.circle,
-                  border: Border.all(
-                    color: active ? palette.primaryLight : palette.border,
-                    width: 0.5,
-                  ),
-                ),
-                child: Icon(icon, size: 20, color: fg),
-              ),
-              const SizedBox(height: 3),
-              Text(
-                label,
-                style: TextStyle(
-                  fontSize: 11,
-                  fontWeight: FontWeight.w600,
-                  color: fg,
-                ),
-              ),
-            ],
-          ),
-        ),
       ),
     );
   }
@@ -1087,102 +1007,84 @@ class _FeedScreenState extends State<FeedScreen> {
     final estMin = (learned * 1.5).round();
 
     return Padding(
-      padding: EdgeInsets.fromLTRB(
-        24,
-        16,
-        24,
-        widget.quickReset ? 28 : 112,
-      ),
+      padding: const EdgeInsets.symmetric(horizontal: 28, vertical: 24),
       child: Center(
-        child: InsetCard(
-          padding: const EdgeInsets.all(24),
-          borderRadius: 24,
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Container(
-                width: 56,
-                height: 56,
-                alignment: Alignment.center,
-                decoration: BoxDecoration(
-                  color: palette.primaryPale,
-                  shape: BoxShape.circle,
-                ),
-                child: Icon(
-                  CupertinoIcons.checkmark_seal_fill,
-                  size: 28,
-                  color: palette.primary,
-                ),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Icon(
+              CupertinoIcons.checkmark_circle_fill,
+              size: 40,
+              color: palette.accent,
+            ),
+            const SizedBox(height: 18),
+            Text(
+              'You learned $learned useful ${learned == 1 ? 'thing' : 'things'} today.',
+              textAlign: TextAlign.center,
+              style: TextStyle(
+                fontSize: 22,
+                fontWeight: FontWeight.w700,
+                letterSpacing: -0.4,
+                height: 1.25,
+                color: palette.textPrimary,
               ),
-              const SizedBox(height: 16),
-              Text(
-                'You learned $learned useful ${learned == 1 ? 'thing' : 'things'} today.',
-                textAlign: TextAlign.center,
-                style: TextStyle(
-                  fontSize: 22,
-                  fontWeight: FontWeight.w700,
-                  letterSpacing: -0.4,
-                  height: 1.25,
-                  color: palette.textPrimary,
-                ),
+            ),
+            const SizedBox(height: 8),
+            Text(
+              '~$estMin min est. reclaimed from doomscrolling.',
+              textAlign: TextAlign.center,
+              style: TextStyle(
+                fontSize: 14,
+                color: palette.textSecondary,
+                fontFeatures: const [FontFeature.tabularFigures()],
               ),
-              const SizedBox(height: 8),
-              Text(
-                '~$estMin min est. reclaimed from doomscrolling.',
-                textAlign: TextAlign.center,
-                style: TextStyle(
-                  fontSize: 14,
-                  color: palette.textSecondary,
-                  fontFeatures: const [FontFeature.tabularFigures()],
-                ),
-              ),
-              const SizedBox(height: 24),
-              SizedBox(
-                width: double.infinity,
-                height: 48,
-                child: ElevatedButton(
-                  style: ElevatedButton.styleFrom(
-                    backgroundColor: palette.primary,
-                    foregroundColor: palette.onPrimary,
-                    elevation: 0,
-                    shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(14),
-                    ),
+            ),
+            const SizedBox(height: 28),
+            SizedBox(
+              width: double.infinity,
+              height: 48,
+              child: ElevatedButton(
+                style: ElevatedButton.styleFrom(
+                  backgroundColor: palette.primary,
+                  foregroundColor: palette.onPrimary,
+                  elevation: 0,
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(10),
                   ),
-                  onPressed: _handleDoneForToday,
-                  child: const Text(
-                    'Done for today',
-                    style: TextStyle(
-                      fontSize: 15,
-                      fontWeight: FontWeight.w700,
-                    ),
+                ),
+                onPressed: _handleDoneForToday,
+                child: const Text(
+                  'Done for today',
+                  style: TextStyle(
+                    fontSize: 15,
+                    fontWeight: FontWeight.w600,
                   ),
                 ),
               ),
-              const SizedBox(height: 10),
-              SizedBox(
-                width: double.infinity,
-                height: 46,
-                child: OutlinedButton(
-                  style: OutlinedButton.styleFrom(
-                    foregroundColor: palette.primary,
-                    side: BorderSide(color: palette.border),
-                    shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(14),
-                    ),
+            ),
+            const SizedBox(height: 10),
+            SizedBox(
+              width: double.infinity,
+              height: 48,
+              child: OutlinedButton(
+                style: OutlinedButton.styleFrom(
+                  foregroundColor: palette.textPrimary,
+                  side: BorderSide(color: palette.border, width: 0.75),
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(10),
                   ),
-                  onPressed: _extendSessionCap,
-                  child: const Text(
-                    '+3 more',
-                    style: TextStyle(
-                      fontSize: 15,
-                      fontWeight: FontWeight.w600,
-                    ),
+                ),
+                onPressed: _extendSessionCap,
+                child: const Text(
+                  '+3 more',
+                  style: TextStyle(
+                    fontSize: 15,
+                    fontWeight: FontWeight.w600,
                   ),
                 ),
               ),
-            ],
-          ),
+            ),
+          ],
         ),
       ),
     );
@@ -1198,7 +1100,7 @@ class _FeedScreenState extends State<FeedScreen> {
           children: [
             Icon(
               isSaved ? CupertinoIcons.bookmark : CupertinoIcons.rectangle_stack,
-              size: 40,
+              size: 36,
               color: palette.textTertiary,
             ),
             const SizedBox(height: 12),
@@ -1213,8 +1115,8 @@ class _FeedScreenState extends State<FeedScreen> {
             const SizedBox(height: 6),
             Text(
               isSaved
-                  ? 'Tap Bookmark on any card in the feed to keep it handy.'
-                  : 'Switch back to For You to keep scrolling.',
+                  ? 'Tap Save on any card in the feed to keep it handy.'
+                  : 'Switch back to For You to keep reading.',
               textAlign: TextAlign.center,
               style: TextStyle(
                 fontSize: 14,
@@ -1228,7 +1130,7 @@ class _FeedScreenState extends State<FeedScreen> {
                 foregroundColor: palette.onPrimary,
                 elevation: 0,
                 shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(14),
+                  borderRadius: BorderRadius.circular(10),
                 ),
               ),
               onPressed: () => _selectFilter('all'),

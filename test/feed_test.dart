@@ -204,7 +204,7 @@ void main() {
       expect(find.text('0 / 5 today'), findsOneWidget);
       expect(find.text('Swipe up for next'), findsOneWidget);
 
-      // Copy Script button feedback.
+      // Copy Script button feedback (now in horizontal bottom action bar).
       expect(find.text('Copy'), findsOneWidget);
       await tester.tap(find.text('Copy'));
       await tester.pump();
@@ -223,7 +223,8 @@ void main() {
       await tester.pump(const Duration(seconds: 3));
     });
 
-    testWidgets('Myth/Fact tap reveals inline verdict', (tester) async {
+    testWidgets('Myth/Fact hides verdict and takeaway until tapped',
+        (tester) async {
       tester.view.physicalSize = const Size(1080, 2200);
       tester.view.devicePixelRatio = 2.0;
       addTearDown(tester.view.resetPhysicalSize);
@@ -235,15 +236,17 @@ void main() {
 
       expect(find.text('Myth'), findsOneWidget);
       expect(find.text('Fact'), findsOneWidget);
-      expect(find.text('Quick correction'), findsNothing);
-      expect(find.text('Good call'), findsNothing);
+      expect(find.text('Correct'), findsNothing);
+      expect(find.text('Not quite'), findsNothing);
+      expect(find.text('Key takeaway'), findsNothing);
 
       await tester.tap(find.text('Myth'));
       await tester.pumpAndSettle();
 
-      final revealed = find.text('Good call').evaluate().isNotEmpty ||
-          find.text('Quick correction').evaluate().isNotEmpty;
+      final revealed = find.text('Correct').evaluate().isNotEmpty ||
+          find.text('Not quite').evaluate().isNotEmpty;
       expect(revealed, isTrue);
+      expect(find.text('Key takeaway'), findsOneWidget);
     });
 
     testWidgets('session cap checkpoint card appears and +3 more extends cap',

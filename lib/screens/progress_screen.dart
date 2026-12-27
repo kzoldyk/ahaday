@@ -85,12 +85,12 @@ class _ProgressScreenState extends State<ProgressScreen> {
       sheetAnimationStyle: reduce
           ? AnimationStyle.noAnimation
           : const AnimationStyle(
-              duration: Duration(milliseconds: 260),
-              reverseDuration: Duration(milliseconds: 200),
+              duration: Duration(milliseconds: 240),
+              reverseDuration: Duration(milliseconds: 180),
               curve: kSheetCurve,
             ),
       shape: const RoundedRectangleBorder(
-        borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
+        borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
       ),
       builder: (_) => _SettingsSheet(
         initialProfile: _profile,
@@ -114,7 +114,7 @@ class _ProgressScreenState extends State<ProgressScreen> {
     return _completedIds.where(lessonIds.contains).toList();
   }
 
-  Widget _growthHeaderCard(AppPalette palette) {
+  Widget _heroSummary(AppPalette palette) {
     final stage = getPlantStage(_streak.currentStreak);
     final stageIndex = plantStages.indexOf(stage);
     final nextStage =
@@ -125,177 +125,94 @@ class _ProgressScreenState extends State<ProgressScreen> {
     final dailyProgress = _dailyGoal > 0
         ? (_feedCountToday / _dailyGoal).clamp(0.0, 1.0).toDouble()
         : (_feedCountToday > 0 ? 1.0 : 0.0);
-    final estMin = (_feedCountToday * 1.5).round();
-    final todayLine = _dailyGoal > 0
-        ? '$_feedCountToday of $_dailyGoal cards read (~$estMin min est. reclaimed)'
-        : '$_feedCountToday cards read (~$estMin min est. reclaimed)';
 
-    return InsetCard(
-      padding: const EdgeInsets.all(20),
-      borderRadius: 22,
-      child: Column(
-        children: [
-          Row(
-            children: [
-              Container(
-                padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
-                decoration: BoxDecoration(
-                  color: palette.primaryPale,
-                  borderRadius: BorderRadius.circular(10),
-                ),
-                child: Text(
-                  'STAGE ${stageIndex + 1} OF ${plantStages.length}',
-                  style: TextStyle(
-                    fontSize: 11,
-                    fontWeight: FontWeight.w700,
-                    color: palette.primary,
-                    letterSpacing: 0.7,
-                    fontFeatures: const [FontFeature.tabularFigures()],
-                  ),
-                ),
-              ),
-              const Spacer(),
-              Row(
-                mainAxisSize: MainAxisSize.min,
+    final stageLine = nextStage != null
+        ? '${stage.name} · $daysToNext ${daysToNext == 1 ? 'day' : 'days'} to ${nextStage.name}'
+        : stage.name;
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Row(
+          children: [
+            GrowthRing(
+              progress: dailyProgress,
+              size: 96,
+              strokeWidth: 5.5,
+              centerText: _dailyGoal > 0
+                  ? '$_feedCountToday / $_dailyGoal'
+                  : '$_feedCountToday',
+              centerSubtext: 'today',
+            ),
+            const SizedBox(width: 22),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Icon(
-                    _streak.currentStreak > 0
-                        ? CupertinoIcons.flame_fill
-                        : CupertinoIcons.sparkles,
-                    size: 14,
-                    color: palette.streakActive,
+                  Row(
+                    children: [
+                      Container(
+                        width: 7,
+                        height: 7,
+                        decoration: BoxDecoration(
+                          color: _streak.currentStreak > 0
+                              ? palette.accent
+                              : palette.border,
+                          shape: BoxShape.circle,
+                        ),
+                      ),
+                      const SizedBox(width: 7),
+                      Text(
+                        '${_streak.currentStreak}-day streak',
+                        style: TextStyle(
+                          fontSize: 18,
+                          fontWeight: FontWeight.w700,
+                          letterSpacing: -0.3,
+                          color: palette.textPrimary,
+                          fontFeatures: const [FontFeature.tabularFigures()],
+                        ),
+                      ),
+                    ],
                   ),
-                  const SizedBox(width: 4),
+                  const SizedBox(height: 6),
                   Text(
-                    '${_streak.currentStreak} ${_streak.currentStreak == 1 ? 'day' : 'days'}',
+                    stage.quote,
                     style: TextStyle(
                       fontSize: 13,
-                      fontWeight: FontWeight.w700,
-                      color: palette.streakActive,
-                      fontFeatures: const [FontFeature.tabularFigures()],
+                      color: palette.textSecondary,
+                      height: 1.4,
                     ),
                   ),
                 ],
               ),
-            ],
-          ),
-          const SizedBox(height: 18),
-          GrowthRing(
-            stageProgress: stageProgress,
-            dailyProgress: dailyProgress,
-            size: 136,
-            strokeWidth: 9,
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                Icon(
-                  CupertinoIcons.leaf_arrow_circlepath,
-                  size: 28,
-                  color: palette.primary,
-                ),
-                const SizedBox(height: 4),
-                Text(
-                  '${_streak.currentStreak}d',
-                  style: TextStyle(
-                    fontSize: 22,
-                    fontWeight: FontWeight.w700,
-                    color: palette.textPrimary,
-                    height: 1.05,
-                    fontFeatures: const [FontFeature.tabularFigures()],
-                  ),
-                ),
-              ],
-            ),
-          ),
-          const SizedBox(height: 14),
-          Text(
-            stage.name,
-            style: TextStyle(
-              fontSize: 20,
-              fontWeight: FontWeight.w700,
-              letterSpacing: -0.3,
-              color: palette.textPrimary,
-            ),
-          ),
-          const SizedBox(height: 4),
-          Text(
-            stage.quote,
-            textAlign: TextAlign.center,
-            style: TextStyle(
-              fontSize: 13,
-              color: palette.textSecondary,
-              height: 1.4,
-            ),
-          ),
-          if (nextStage != null) ...[
-            const SizedBox(height: 8),
-            Text(
-              'Next: ${nextStage.name} in $daysToNext ${daysToNext == 1 ? 'day' : 'days'}',
-              style: TextStyle(
-                fontSize: 12,
-                fontWeight: FontWeight.w600,
-                color: palette.primary,
-                fontFeatures: const [FontFeature.tabularFigures()],
-              ),
             ),
           ],
-          const SizedBox(height: 16),
-          Divider(height: 1, thickness: 0.5, color: palette.border),
-          const SizedBox(height: 12),
-          Row(
-            children: [
-              Icon(
-                CupertinoIcons.clock,
-                size: 14,
-                color: palette.textTertiary,
-              ),
-              const SizedBox(width: 6),
-              Expanded(
-                child: Text(
-                  "Today's learning: $todayLine",
-                  style: TextStyle(
-                    fontSize: 12,
-                    fontWeight: FontWeight.w500,
-                    color: palette.textSecondary,
-                    fontFeatures: const [FontFeature.tabularFigures()],
-                  ),
-                ),
-              ),
-            ],
-          ),
-          const SizedBox(height: 8),
-          Row(
-            mainAxisAlignment: MainAxisAlignment.center,
-            children: [
-              _ringLegend(palette, palette.primary, 'Stage'),
-              const SizedBox(width: 16),
-              _ringLegend(palette, palette.primaryLight, 'Daily goal'),
-            ],
-          ),
-        ],
-      ),
-    );
-  }
-
-  Widget _ringLegend(AppPalette palette, Color color, String label) {
-    return Row(
-      mainAxisSize: MainAxisSize.min,
-      children: [
-        Container(
-          width: 8,
-          height: 8,
-          decoration: BoxDecoration(color: color, shape: BoxShape.circle),
         ),
-        const SizedBox(width: 5),
+        const SizedBox(height: 22),
         Text(
-          label,
-          style: TextStyle(fontSize: 11, color: palette.textTertiary),
+          stageLine,
+          style: TextStyle(
+            fontSize: 13,
+            fontWeight: FontWeight.w500,
+            color: palette.textSecondary,
+            fontFeatures: const [FontFeature.tabularFigures()],
+          ),
+        ),
+        const SizedBox(height: 8),
+        ClipRRect(
+          borderRadius: BorderRadius.circular(3),
+          child: LinearProgressIndicator(
+            value: stageProgress,
+            minHeight: 5,
+            backgroundColor: palette.border,
+            valueColor: AlwaysStoppedAnimation<Color>(palette.accent),
+          ),
         ),
       ],
     );
   }
 
-  Widget _weeklyActivityCard(AppPalette palette) {
+  Widget _weeklyActivitySection(AppPalette palette) {
     const labels = ['M', 'T', 'W', 'T', 'F', 'S', 'S'];
     final now = DateTime.now();
     final today = DateTime(now.year, now.month, now.day);
@@ -316,167 +233,152 @@ class _ProgressScreenState extends State<ProgressScreen> {
       ));
     }
 
-    return InsetCard(
-      padding: const EdgeInsets.all(16),
-      borderRadius: 20,
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Row(
-            children: [
-              Text(
-                'THIS WEEK',
-                style: TextStyle(
-                  fontSize: 11,
-                  fontWeight: FontWeight.w700,
-                  color: palette.textTertiary,
-                  letterSpacing: 0.9,
-                ),
-              ),
-              const Spacer(),
-              Text(
-                '$activeCount / 7 days active',
-                style: TextStyle(
-                  fontSize: 12,
-                  fontWeight: FontWeight.w600,
-                  color: activeCount > 0 ? palette.primary : palette.textSecondary,
-                  fontFeatures: const [FontFeature.tabularFigures()],
-                ),
-              ),
-            ],
-          ),
-          const SizedBox(height: 14),
-          Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-            children: [
-              for (final day in days)
-                Semantics(
-                  label:
-                      '${day.label}, ${day.active ? 'completed' : 'not completed'}',
-                  child: Column(
-                    children: [
-                      Container(
-                        width: 34,
-                        height: 34,
-                        alignment: Alignment.center,
-                        decoration: BoxDecoration(
-                          shape: BoxShape.circle,
-                          color: day.active
-                              ? palette.primary
-                              : day.isFuture
-                                  ? palette.bg
-                                  : palette.border.withValues(alpha: 0.45),
-                          border: day.isToday && !day.active
-                              ? Border.all(color: palette.primary, width: 1.5)
-                              : null,
-                        ),
-                        child: day.active
-                            ? Icon(
-                                CupertinoIcons.checkmark,
-                                size: 15,
-                                color: palette.onPrimary,
-                              )
-                            : day.isToday
-                                ? Container(
-                                    width: 6,
-                                    height: 6,
-                                    decoration: BoxDecoration(
-                                      color: palette.primary,
-                                      shape: BoxShape.circle,
-                                    ),
-                                  )
-                                : null,
-                      ),
-                      const SizedBox(height: 6),
-                      Text(
-                        day.label,
-                        style: TextStyle(
-                          fontSize: 11,
-                          fontWeight:
-                              day.isToday ? FontWeight.w700 : FontWeight.w500,
-                          color: day.isToday
-                              ? palette.primary
-                              : palette.textTertiary,
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-            ],
-          ),
-        ],
-      ),
-    );
-  }
-
-  Widget _buildStatBox(
-    AppPalette palette,
-    String number,
-    String label, {
-    IconData? icon,
-    VoidCallback? onTap,
-  }) {
-    return Expanded(
-      child: InsetCard(
-        onTap: onTap,
-        padding: const EdgeInsets.symmetric(vertical: 14, horizontal: 12),
-        borderRadius: 16,
-        child: Row(
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Row(
           children: [
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    number,
-                    style: TextStyle(
-                      fontSize: 22,
-                      fontWeight: FontWeight.w700,
-                      color: palette.primary,
-                      fontFeatures: const [FontFeature.tabularFigures()],
-                    ),
-                  ),
-                  const SizedBox(height: 2),
-                  Text(
-                    label,
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: TextStyle(
-                      fontSize: 12,
-                      fontWeight: FontWeight.w500,
-                      color: palette.textSecondary,
-                    ),
-                  ),
-                ],
+            _sectionHeading(palette, 'This week'),
+            const Spacer(),
+            Text(
+              '$activeCount / 7 days',
+              style: TextStyle(
+                fontSize: 13,
+                fontWeight: FontWeight.w500,
+                color: palette.textSecondary,
+                fontFeatures: const [FontFeature.tabularFigures()],
               ),
             ),
-            if (icon != null)
-              Icon(
-                icon,
-                size: 16,
-                color: onTap != null ? palette.primary : palette.textTertiary,
+          ],
+        ),
+        const SizedBox(height: 16),
+        Row(
+          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+          children: [
+            for (final day in days)
+              Semantics(
+                label:
+                    '${day.label}, ${day.active ? 'completed' : 'not completed'}',
+                child: Column(
+                  children: [
+                    Container(
+                      width: 32,
+                      height: 32,
+                      alignment: Alignment.center,
+                      decoration: BoxDecoration(
+                        shape: BoxShape.circle,
+                        color: day.active
+                            ? palette.accent
+                            : Colors.transparent,
+                        border: day.active
+                            ? null
+                            : Border.all(
+                                color: day.isToday
+                                    ? palette.primary
+                                    : palette.border,
+                                width: day.isToday ? 1.5 : 0.75,
+                              ),
+                      ),
+                      child: day.active
+                          ? const Icon(
+                              CupertinoIcons.checkmark,
+                              size: 14,
+                              color: Colors.white,
+                            )
+                          : day.isToday
+                              ? Container(
+                                  width: 5,
+                                  height: 5,
+                                  decoration: BoxDecoration(
+                                    color: palette.primary,
+                                    shape: BoxShape.circle,
+                                  ),
+                                )
+                              : null,
+                    ),
+                    const SizedBox(height: 8),
+                    Text(
+                      day.label,
+                      style: TextStyle(
+                        fontSize: 11,
+                        fontWeight:
+                            day.isToday ? FontWeight.w700 : FontWeight.w500,
+                        color: day.isToday
+                            ? palette.textPrimary
+                            : palette.textTertiary,
+                      ),
+                    ),
+                  ],
+                ),
               ),
           ],
         ),
-      ),
+      ],
     );
   }
 
-  Widget _pillarMasteryCard(AppPalette palette) {
-    final completedSet = _completedIds.toSet();
-    final entries = categoryMeta.values.toList();
-
-    return InsetCard(
-      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
-      borderRadius: 20,
-      child: Column(
+  Widget _statRow(
+    AppPalette palette,
+    String label,
+    String value, {
+    VoidCallback? onTap,
+  }) {
+    final row = ConstrainedBox(
+      constraints: const BoxConstraints(minHeight: 50),
+      child: Row(
         children: [
-          for (int i = 0; i < entries.length; i++) ...[
-            if (i > 0) const SizedBox(height: 14),
-            _pillarMasteryRow(palette, entries[i], completedSet),
+          Expanded(
+            child: Text(
+              label,
+              style: TextStyle(
+                fontSize: 15,
+                fontWeight: FontWeight.w400,
+                color: palette.textPrimary,
+              ),
+            ),
+          ),
+          Text(
+            value,
+            style: TextStyle(
+              fontSize: 15,
+              fontWeight: FontWeight.w600,
+              color: palette.textPrimary,
+              fontFeatures: const [FontFeature.tabularFigures()],
+            ),
+          ),
+          if (onTap != null) ...[
+            const SizedBox(width: 6),
+            Icon(
+              CupertinoIcons.chevron_right,
+              size: 14,
+              color: palette.textTertiary,
+            ),
           ],
         ],
       ),
+    );
+    if (onTap == null) return row;
+    return GestureDetector(
+      behavior: HitTestBehavior.opaque,
+      onTap: onTap,
+      child: row,
+    );
+  }
+
+  Widget _pillarMasterySection(AppPalette palette) {
+    final completedSet = _completedIds.toSet();
+    final entries = categoryMeta.values.toList();
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        _sectionHeading(palette, 'Pillars'),
+        const SizedBox(height: 12),
+        for (int i = 0; i < entries.length; i++) ...[
+          if (i > 0) const SizedBox(height: 16),
+          _pillarMasteryRow(palette, entries[i], completedSet),
+        ],
+      ],
     );
   }
 
@@ -490,22 +392,19 @@ class _ProgressScreenState extends State<ProgressScreen> {
     final total = pillarLessons.length;
     final done = pillarLessons.where((l) => completedSet.contains(l.id)).length;
     final ratio = total == 0 ? 0.0 : (done / total).clamp(0.0, 1.0).toDouble();
-    final accent = meta.accentFor(palette.isDark);
-    final bg = meta.bgFor(palette.isDark);
+    final dotColor = meta.accentFor(palette.isDark);
 
     return Column(
       children: [
         Row(
           children: [
             Container(
-              width: 26,
-              height: 26,
-              alignment: Alignment.center,
+              width: 7,
+              height: 7,
               decoration: BoxDecoration(
-                color: bg,
-                borderRadius: BorderRadius.circular(8),
+                color: dotColor,
+                shape: BoxShape.circle,
               ),
-              child: Icon(meta.icon, size: 13, color: accent),
             ),
             const SizedBox(width: 10),
             Expanded(
@@ -513,16 +412,16 @@ class _ProgressScreenState extends State<ProgressScreen> {
                 meta.shortLabel,
                 style: TextStyle(
                   fontSize: 14,
-                  fontWeight: FontWeight.w600,
+                  fontWeight: FontWeight.w500,
                   color: palette.textPrimary,
                 ),
               ),
             ),
             Text(
-              '$done/$total',
+              '$done / $total',
               style: TextStyle(
                 fontSize: 13,
-                fontWeight: FontWeight.w700,
+                fontWeight: FontWeight.w500,
                 color: palette.textSecondary,
                 fontFeatures: const [FontFeature.tabularFigures()],
               ),
@@ -531,26 +430,26 @@ class _ProgressScreenState extends State<ProgressScreen> {
         ),
         const SizedBox(height: 8),
         ClipRRect(
-          borderRadius: BorderRadius.circular(4),
+          borderRadius: BorderRadius.circular(2),
           child: LinearProgressIndicator(
             value: ratio,
-            minHeight: 6,
+            minHeight: 4,
             backgroundColor: palette.border,
-            valueColor: AlwaysStoppedAnimation<Color>(accent),
+            valueColor: AlwaysStoppedAnimation<Color>(dotColor),
           ),
         ),
       ],
     );
   }
 
-  Widget _sectionLabel(AppPalette palette, String text) {
+  Widget _sectionHeading(AppPalette palette, String text) {
     return Text(
       text,
       style: TextStyle(
-        fontSize: 11,
-        fontWeight: FontWeight.bold,
-        color: palette.textTertiary,
-        letterSpacing: 1,
+        fontSize: 15,
+        fontWeight: FontWeight.w600,
+        letterSpacing: -0.1,
+        color: palette.textPrimary,
       ),
     );
   }
@@ -571,7 +470,7 @@ class _ProgressScreenState extends State<ProgressScreen> {
           backgroundColor: palette.surface,
           child: SingleChildScrollView(
             physics: const AlwaysScrollableScrollPhysics(),
-            padding: const EdgeInsets.fromLTRB(20, 16, 20, 108),
+            padding: const EdgeInsets.fromLTRB(20, 16, 20, 32),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
@@ -609,97 +508,70 @@ class _ProgressScreenState extends State<ProgressScreen> {
                         tooltip: 'Settings',
                         icon: Icon(
                           CupertinoIcons.gear,
-                          color: palette.textPrimary,
+                          color: palette.textSecondary,
                         ),
                         onPressed: _openPreferences,
                       ),
                     ),
                   ],
                 ),
-                const SizedBox(height: 18),
-                // Large GrowthRing Header + Today's learning line
-                _growthHeaderCard(palette),
-                const SizedBox(height: 14),
-                // Honest 7-day activity row
-                _weeklyActivityCard(palette),
-                const SizedBox(height: 14),
-                // Stats 2x2 grid including tappable Saved for later
-                Row(
-                  children: [
-                    _buildStatBox(
-                      palette,
-                      '${_streak.currentStreak}',
-                      'Streak',
-                      icon: CupertinoIcons.flame_fill,
-                    ),
-                    const SizedBox(width: 10),
-                    _buildStatBox(
-                      palette,
-                      '${_streak.longestStreak}',
-                      'Longest',
-                      icon: CupertinoIcons.star_fill,
-                    ),
-                  ],
-                ),
-                const SizedBox(height: 10),
-                Row(
-                  children: [
-                    _buildStatBox(
-                      palette,
-                      '${_completedIds.length}',
-                      'Done',
-                      icon: CupertinoIcons.checkmark_circle_fill,
-                    ),
-                    const SizedBox(width: 10),
-                    _buildStatBox(
-                      palette,
-                      '$savedCount',
-                      'Saved for later',
-                      icon: CupertinoIcons.chevron_right,
-                      onTap: () {
-                        if (widget.onOpenSaved != null) {
-                          widget.onOpenSaved!();
-                        } else {
-                          widget.onNavigateTab(2);
-                        }
-                      },
-                    ),
-                  ],
-                ),
                 const SizedBox(height: 24),
-                // Pillar mastery bars
-                _sectionLabel(palette, 'PILLAR MASTERY'),
-                const SizedBox(height: 10),
-                _pillarMasteryCard(palette),
+                _heroSummary(palette),
+                const SizedBox(height: 28),
+                Divider(height: 1, thickness: 0.5, color: palette.border),
                 const SizedBox(height: 24),
-                // Completed lessons history
-                _sectionLabel(palette, 'LESSONS COMPLETED'),
-                const SizedBox(height: 10),
+                _weeklyActivitySection(palette),
+                const SizedBox(height: 28),
+                _sectionHeading(palette, 'Progress'),
+                const SizedBox(height: 8),
+                Divider(height: 1, thickness: 0.5, color: palette.border),
+                _statRow(palette, 'Longest streak', '${_streak.longestStreak} days'),
+                Divider(height: 1, thickness: 0.5, color: palette.border),
+                _statRow(palette, 'Cards completed', '${_completedIds.length}'),
+                Divider(height: 1, thickness: 0.5, color: palette.border),
+                _statRow(
+                  palette,
+                  'Saved for later',
+                  '$savedCount',
+                  onTap: () {
+                    if (widget.onOpenSaved != null) {
+                      widget.onOpenSaved!();
+                    } else {
+                      widget.onNavigateTab(2);
+                    }
+                  },
+                ),
+                Divider(height: 1, thickness: 0.5, color: palette.border),
+                const SizedBox(height: 28),
+                _pillarMasterySection(palette),
+                const SizedBox(height: 28),
+                _sectionHeading(palette, 'Completed lessons'),
+                const SizedBox(height: 8),
+                Divider(height: 1, thickness: 0.5, color: palette.border),
                 if (completedLessons.isEmpty)
-                  InsetCard(
-                    padding: const EdgeInsets.all(24),
-                    borderRadius: 20,
+                  Padding(
+                    padding: const EdgeInsets.symmetric(vertical: 28),
                     child: SizedBox(
                       width: double.infinity,
                       child: Column(
                         children: [
                           Icon(
-                            CupertinoIcons.leaf_arrow_circlepath,
-                            size: 36,
-                            color: palette.primary,
+                            CupertinoIcons.book,
+                            size: 28,
+                            color: palette.textTertiary,
                           ),
                           const SizedBox(height: 10),
                           Text(
                             'No lessons completed yet',
                             style: TextStyle(
                               fontSize: 15,
-                              fontWeight: FontWeight.bold,
+                              fontWeight: FontWeight.w600,
                               color: palette.textPrimary,
                             ),
                           ),
                           const SizedBox(height: 4),
                           Text(
-                            'Take a minute today to complete your first lesson and plant your seed.',
+                            'Take a minute today to finish your first read.',
                             textAlign: TextAlign.center,
                             style: TextStyle(
                               fontSize: 13,
@@ -707,19 +579,14 @@ class _ProgressScreenState extends State<ProgressScreen> {
                             ),
                           ),
                           const SizedBox(height: 16),
-                          ElevatedButton(
-                            style: ElevatedButton.styleFrom(
-                              backgroundColor: palette.primaryPale,
-                              foregroundColor: palette.primary,
-                              elevation: 0,
-                              shape: RoundedRectangleBorder(
-                                borderRadius: BorderRadius.circular(12),
-                              ),
-                            ),
+                          TextButton(
                             onPressed: () => widget.onNavigateTab(0),
+                            style: TextButton.styleFrom(
+                              foregroundColor: palette.primary,
+                            ),
                             child: const Text(
-                              "Start Today's Lesson →",
-                              style: TextStyle(fontWeight: FontWeight.bold),
+                              'Go to Today',
+                              style: TextStyle(fontWeight: FontWeight.w600),
                             ),
                           ),
                         ],
@@ -727,73 +594,67 @@ class _ProgressScreenState extends State<ProgressScreen> {
                     ),
                   )
                 else
-                  ListView.separated(
-                    shrinkWrap: true,
-                    physics: const NeverScrollableScrollPhysics(),
-                    itemCount: completedLessons.length,
-                    separatorBuilder: (_, _) => const SizedBox(height: 8),
-                    itemBuilder: (context, index) {
-                      final id = completedLessons[index];
-                      final lesson = getLessonById(id);
-                      final category = lesson?.category ?? 'other';
-
-                      return InsetCard(
-                        onTap: () async {
-                          if (lesson != null) {
-                            await Navigator.of(context).push(
-                              CupertinoPageRoute(
-                                builder: (_) => LessonScreen(lesson: lesson),
-                              ),
-                            );
-                            _loadProgress();
-                          }
-                        },
-                        padding: const EdgeInsets.all(14),
-                        borderRadius: 16,
-                        child: Row(
-                          children: [
-                            Container(
-                              width: 24,
-                              height: 24,
-                              alignment: Alignment.center,
-                              decoration: BoxDecoration(
-                                shape: BoxShape.circle,
-                                color: palette.primaryPale,
-                              ),
-                              child: Icon(
-                                CupertinoIcons.checkmark,
-                                size: 13,
-                                color: palette.primary,
-                              ),
-                            ),
-                            const SizedBox(width: 12),
-                            Expanded(
-                              child: Column(
-                                crossAxisAlignment: CrossAxisAlignment.start,
-                                children: [
-                                  Text(
-                                    lesson?.title ?? id,
-                                    maxLines: 1,
-                                    overflow: TextOverflow.ellipsis,
-                                    style: TextStyle(
-                                      fontSize: 14,
-                                      fontWeight: FontWeight.w600,
-                                      color: palette.textPrimary,
-                                    ),
-                                  ),
-                                  const SizedBox(height: 4),
-                                  PillarChip(category: category, compact: true),
-                                ],
-                              ),
-                            ),
-                          ],
-                        ),
-                      );
-                    },
-                  ),
+                  for (final id in completedLessons) ...[
+                    _completedLessonRow(palette, id),
+                    Divider(height: 1, thickness: 0.5, color: palette.border),
+                  ],
               ],
             ),
           ),
+        ),
+      ),
+    );
+  }
+
+  Widget _completedLessonRow(AppPalette palette, String id) {
+    final lesson = getLessonById(id);
+    final category = lesson?.category ?? 'other';
+
+    return GestureDetector(
+      behavior: HitTestBehavior.opaque,
+      onTap: () async {
+        if (lesson != null) {
+          await Navigator.of(context).push(
+            CupertinoPageRoute(builder: (_) => LessonScreen(lesson: lesson)),
+          );
+          _loadProgress();
+        }
+      },
+      child: Padding(
+        padding: const EdgeInsets.symmetric(vertical: 14),
+        child: Row(
+          children: [
+            Icon(
+              CupertinoIcons.checkmark,
+              size: 15,
+              color: palette.accent,
+            ),
+            const SizedBox(width: 12),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    lesson?.title ?? id,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: TextStyle(
+                      fontSize: 14,
+                      fontWeight: FontWeight.w500,
+                      color: palette.textPrimary,
+                    ),
+                  ),
+                  const SizedBox(height: 4),
+                  PillarChip(category: category, compact: true),
+                ],
+              ),
+            ),
+            Icon(
+              CupertinoIcons.chevron_right,
+              size: 14,
+              color: palette.textTertiary,
+            ),
+          ],
         ),
       ),
     );
@@ -868,7 +729,7 @@ class _SettingsSheetState extends State<_SettingsSheet> {
       context: context,
       builder: (dialogContext) => AlertDialog(
         backgroundColor: palette.surface,
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
         title: Text(
           'Reset local progress?',
           style: TextStyle(
@@ -939,14 +800,13 @@ class _SettingsSheetState extends State<_SettingsSheet> {
 
   Widget _groupLabel(AppPalette palette, String text) {
     return Padding(
-      padding: const EdgeInsets.only(left: 4, bottom: 6),
+      padding: const EdgeInsets.only(bottom: 8),
       child: Text(
         text,
         style: TextStyle(
-          fontSize: 11,
-          fontWeight: FontWeight.w700,
-          letterSpacing: 0.8,
-          color: palette.textTertiary,
+          fontSize: 13,
+          fontWeight: FontWeight.w600,
+          color: palette.textSecondary,
         ),
       ),
     );
@@ -958,11 +818,12 @@ class _SettingsSheetState extends State<_SettingsSheet> {
     required T selected,
     required ValueChanged<T> onSelect,
   }) {
+    // Outer radius 10, padding 3 -> inner radius 7.
     return Container(
       padding: const EdgeInsets.all(3),
       decoration: BoxDecoration(
-        color: palette.bg,
-        borderRadius: BorderRadius.circular(12),
+        color: palette.primaryPale,
+        borderRadius: BorderRadius.circular(10),
         border: Border.all(color: palette.border, width: 0.5),
       ),
       child: Row(
@@ -971,7 +832,7 @@ class _SettingsSheetState extends State<_SettingsSheet> {
             Expanded(
               child: PressableScale(
                 onTap: () => onSelect(opt.value),
-                borderRadius: BorderRadius.circular(9),
+                borderRadius: BorderRadius.circular(7),
                 child: Container(
                   constraints: const BoxConstraints(minHeight: 36),
                   alignment: Alignment.center,
@@ -979,7 +840,7 @@ class _SettingsSheetState extends State<_SettingsSheet> {
                     color: opt.value == selected
                         ? palette.surface
                         : Colors.transparent,
-                    borderRadius: BorderRadius.circular(9),
+                    borderRadius: BorderRadius.circular(7),
                     border: opt.value == selected
                         ? Border.all(color: palette.border, width: 0.5)
                         : null,
@@ -992,7 +853,7 @@ class _SettingsSheetState extends State<_SettingsSheet> {
                           ? FontWeight.w700
                           : FontWeight.w500,
                       color: opt.value == selected
-                          ? palette.primary
+                          ? palette.textPrimary
                           : palette.textSecondary,
                       fontFeatures: const [FontFeature.tabularFigures()],
                     ),
@@ -1012,39 +873,42 @@ class _SettingsSheetState extends State<_SettingsSheet> {
     CategoryMeta? meta,
   ) {
     final isSelected = _focusArea == value;
-    final selectedBg = meta?.bgFor(palette.isDark) ?? palette.primaryPale;
-    final selectedFg = meta?.accentFor(palette.isDark) ?? palette.primary;
 
     return PressableScale(
       onTap: () => setState(() => _focusArea = value),
-      borderRadius: BorderRadius.circular(20),
+      borderRadius: BorderRadius.circular(8),
       child: Container(
         padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
         decoration: BoxDecoration(
-          color: isSelected ? selectedBg : palette.bg,
-          borderRadius: BorderRadius.circular(20),
+          color: isSelected ? palette.primary : palette.surface,
+          borderRadius: BorderRadius.circular(8),
           border: Border.all(
-            color: isSelected ? selectedFg : palette.border,
-            width: isSelected ? 1 : 0.5,
+            color: isSelected ? palette.primary : palette.border,
+            width: 0.5,
           ),
         ),
         child: Row(
           mainAxisSize: MainAxisSize.min,
           children: [
             if (meta != null) ...[
-              Icon(
-                meta.icon,
-                size: 12,
-                color: isSelected ? selectedFg : palette.textSecondary,
+              Container(
+                width: 6,
+                height: 6,
+                decoration: BoxDecoration(
+                  color: isSelected
+                      ? palette.onPrimary
+                      : meta.accentFor(palette.isDark),
+                  shape: BoxShape.circle,
+                ),
               ),
-              const SizedBox(width: 5),
+              const SizedBox(width: 6),
             ],
             Text(
               label,
               style: TextStyle(
                 fontSize: 12,
-                fontWeight: isSelected ? FontWeight.bold : FontWeight.w500,
-                color: isSelected ? selectedFg : palette.textSecondary,
+                fontWeight: isSelected ? FontWeight.w600 : FontWeight.w500,
+                color: isSelected ? palette.onPrimary : palette.textSecondary,
               ),
             ),
           ],
@@ -1060,7 +924,7 @@ class _SettingsSheetState extends State<_SettingsSheet> {
 
     return SafeArea(
       child: Padding(
-        padding: EdgeInsets.fromLTRB(16, 12, 16, 16 + bottomInset),
+        padding: EdgeInsets.fromLTRB(20, 12, 20, 16 + bottomInset),
         child: SingleChildScrollView(
           child: Column(
             mainAxisSize: MainAxisSize.min,
@@ -1103,160 +967,98 @@ class _SettingsSheetState extends State<_SettingsSheet> {
                   ),
                 ],
               ),
-              const SizedBox(height: 8),
-              // Grouped Reading preferences
-              _groupLabel(palette, 'READING'),
-              InsetCard(
-                padding: const EdgeInsets.all(14),
-                borderRadius: 16,
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      'Daily Scroll Goal',
-                      style: TextStyle(
-                        fontSize: 13,
-                        fontWeight: FontWeight.w600,
-                        color: palette.textPrimary,
-                      ),
-                    ),
-                    const SizedBox(height: 8),
-                    _segmentedRow<int>(
-                      palette: palette,
-                      options: _goalOptions,
-                      selected: _dailyGoal,
-                      onSelect: _selectDailyGoal,
-                    ),
-                    const SizedBox(height: 14),
-                    Divider(height: 1, thickness: 0.5, color: palette.border),
-                    const SizedBox(height: 14),
-                    Text(
-                      'Reading Theme',
-                      style: TextStyle(
-                        fontSize: 13,
-                        fontWeight: FontWeight.w600,
-                        color: palette.textPrimary,
-                      ),
-                    ),
-                    const SizedBox(height: 8),
-                    _segmentedRow<String>(
-                      palette: palette,
-                      options: _themeOptions,
-                      selected: _themeMode,
-                      onSelect: _selectThemeMode,
-                    ),
-                    const SizedBox(height: 14),
-                    Divider(height: 1, thickness: 0.5, color: palette.border),
-                    const SizedBox(height: 14),
-                    Text(
-                      'Focus Pillar',
-                      style: TextStyle(
-                        fontSize: 13,
-                        fontWeight: FontWeight.w600,
-                        color: palette.textPrimary,
-                      ),
-                    ),
-                    const SizedBox(height: 8),
-                    Wrap(
-                      spacing: 8,
-                      runSpacing: 8,
-                      children: [
-                        _focusPill(palette, 'All', 'all', null),
-                        for (final meta in categoryMeta.values)
-                          _focusPill(palette, meta.shortLabel, meta.id, meta),
-                      ],
-                    ),
-                  ],
+              const SizedBox(height: 12),
+              _groupLabel(palette, 'Daily scroll goal'),
+              _segmentedRow<int>(
+                palette: palette,
+                options: _goalOptions,
+                selected: _dailyGoal,
+                onSelect: _selectDailyGoal,
+              ),
+              const SizedBox(height: 18),
+              _groupLabel(palette, 'Reading theme'),
+              _segmentedRow<String>(
+                palette: palette,
+                options: _themeOptions,
+                selected: _themeMode,
+                onSelect: _selectThemeMode,
+              ),
+              const SizedBox(height: 18),
+              _groupLabel(palette, 'Focus pillar'),
+              Wrap(
+                spacing: 8,
+                runSpacing: 8,
+                children: [
+                  _focusPill(palette, 'All', 'all', null),
+                  for (final meta in categoryMeta.values)
+                    _focusPill(palette, meta.shortLabel, meta.id, meta),
+                ],
+              ),
+              const SizedBox(height: 18),
+              _groupLabel(palette, 'Display name'),
+              TextField(
+                controller: _nameController,
+                maxLength: 32,
+                style: TextStyle(fontSize: 14, color: palette.textPrimary),
+                decoration: InputDecoration(
+                  hintText: 'Your first name (optional)',
+                  hintStyle: TextStyle(color: palette.textTertiary),
+                  filled: true,
+                  fillColor: palette.surface,
+                  counterText: '',
+                  contentPadding: const EdgeInsets.symmetric(
+                    horizontal: 12,
+                    vertical: 12,
+                  ),
+                  border: OutlineInputBorder(
+                    borderRadius: BorderRadius.circular(10),
+                    borderSide: BorderSide(color: palette.border, width: 0.5),
+                  ),
+                  enabledBorder: OutlineInputBorder(
+                    borderRadius: BorderRadius.circular(10),
+                    borderSide: BorderSide(color: palette.border, width: 0.5),
+                  ),
+                  focusedBorder: OutlineInputBorder(
+                    borderRadius: BorderRadius.circular(10),
+                    borderSide: BorderSide(color: palette.primary, width: 1.5),
+                  ),
                 ),
               ),
               const SizedBox(height: 16),
-              // Grouped Profile
-              _groupLabel(palette, 'PROFILE'),
-              InsetCard(
-                padding: const EdgeInsets.all(14),
-                borderRadius: 16,
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      'Display Name',
-                      style: TextStyle(
-                        fontSize: 13,
-                        fontWeight: FontWeight.w600,
-                        color: palette.textPrimary,
-                      ),
-                    ),
-                    const SizedBox(height: 8),
-                    TextField(
-                      controller: _nameController,
-                      maxLength: 32,
-                      style: TextStyle(fontSize: 14, color: palette.textPrimary),
-                      decoration: InputDecoration(
-                        hintText: 'Your first name (optional)',
-                        hintStyle: TextStyle(color: palette.textTertiary),
-                        filled: true,
-                        fillColor: palette.bg,
-                        counterText: '',
-                        contentPadding: const EdgeInsets.symmetric(
-                          horizontal: 12,
-                          vertical: 12,
-                        ),
-                        border: OutlineInputBorder(
-                          borderRadius: BorderRadius.circular(12),
-                          borderSide:
-                              BorderSide(color: palette.border, width: 0.5),
-                        ),
-                        enabledBorder: OutlineInputBorder(
-                          borderRadius: BorderRadius.circular(12),
-                          borderSide:
-                              BorderSide(color: palette.border, width: 0.5),
-                        ),
-                        focusedBorder: OutlineInputBorder(
-                          borderRadius: BorderRadius.circular(12),
-                          borderSide:
-                              BorderSide(color: palette.primary, width: 1.5),
-                        ),
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-              const SizedBox(height: 16),
-              // Grouped Data actions
-              _groupLabel(palette, 'DATA'),
-              InsetCard(
+              Divider(height: 1, thickness: 0.5, color: palette.border),
+              GestureDetector(
+                behavior: HitTestBehavior.opaque,
                 onTap: _confirmResetProgress,
-                padding: const EdgeInsets.symmetric(
-                  horizontal: 14,
-                  vertical: 14,
-                ),
-                borderRadius: 16,
-                child: Row(
-                  children: [
-                    Icon(
-                      CupertinoIcons.trash,
-                      size: 18,
-                      color: palette.error,
-                    ),
-                    const SizedBox(width: 10),
-                    Expanded(
-                      child: Text(
-                        'Reset Local Progress',
-                        style: TextStyle(
-                          fontSize: 14,
-                          fontWeight: FontWeight.w600,
-                          color: palette.error,
+                child: ConstrainedBox(
+                  constraints: const BoxConstraints(minHeight: 50),
+                  child: Row(
+                    children: [
+                      Icon(
+                        CupertinoIcons.trash,
+                        size: 17,
+                        color: palette.error,
+                      ),
+                      const SizedBox(width: 10),
+                      Expanded(
+                        child: Text(
+                          'Reset local progress',
+                          style: TextStyle(
+                            fontSize: 14,
+                            fontWeight: FontWeight.w500,
+                            color: palette.error,
+                          ),
                         ),
                       ),
-                    ),
-                    Icon(
-                      CupertinoIcons.chevron_right,
-                      size: 14,
-                      color: palette.textTertiary,
-                    ),
-                  ],
+                      Icon(
+                        CupertinoIcons.chevron_right,
+                        size: 14,
+                        color: palette.textTertiary,
+                      ),
+                    ],
+                  ),
                 ),
               ),
+              Divider(height: 1, thickness: 0.5, color: palette.border),
               const SizedBox(height: 18),
               SizedBox(
                 width: double.infinity,
@@ -1267,13 +1069,13 @@ class _SettingsSheetState extends State<_SettingsSheet> {
                     foregroundColor: palette.onPrimary,
                     elevation: 0,
                     shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(14),
+                      borderRadius: BorderRadius.circular(10),
                     ),
                   ),
                   onPressed: _saving ? null : _save,
                   child: const Text(
                     'Save',
-                    style: TextStyle(fontSize: 15, fontWeight: FontWeight.w700),
+                    style: TextStyle(fontSize: 15, fontWeight: FontWeight.w600),
                   ),
                 ),
               ),

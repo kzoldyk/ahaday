@@ -139,7 +139,7 @@ class InsetCard extends StatelessWidget {
   }
 }
 
-/// Category pill using CupertinoIcons and theme-aware WCAG AA tint pairs.
+/// Quiet editorial category label: muted dot + small neutral text.
 class PillarChip extends StatelessWidget {
   final String category;
   final bool compact;
@@ -154,33 +154,35 @@ class PillarChip extends StatelessWidget {
   Widget build(BuildContext context) {
     final palette = context.palette;
     final meta = metaFor(category);
-    final accent = meta.accentFor(palette.isDark);
-    final bg = meta.bgFor(palette.isDark);
+    final dotColor = meta.accentFor(palette.isDark);
 
     return Container(
       padding: EdgeInsets.symmetric(
         horizontal: compact ? 8 : 10,
-        vertical: compact ? 3 : 4,
+        vertical: compact ? 4 : 5,
       ),
       decoration: BoxDecoration(
-        color: bg,
-        borderRadius: BorderRadius.circular(20),
+        color: palette.primaryPale,
+        borderRadius: BorderRadius.circular(6),
       ),
       child: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
-          Icon(
-            meta.icon,
-            size: compact ? 11 : 12,
-            color: accent,
+          Container(
+            width: compact ? 6 : 7,
+            height: compact ? 6 : 7,
+            decoration: BoxDecoration(
+              color: dotColor,
+              shape: BoxShape.circle,
+            ),
           ),
-          const SizedBox(width: 4),
+          const SizedBox(width: 6),
           Text(
             meta.shortLabel,
             style: TextStyle(
               fontSize: compact ? 11 : 12,
               fontWeight: FontWeight.w600,
-              color: accent,
+              color: palette.textSecondary,
               height: 1.1,
             ),
           ),
@@ -190,7 +192,7 @@ class PillarChip extends StatelessWidget {
   }
 }
 
-/// Descriptor for a single item inside [FrostedPillNavBar].
+/// Descriptor for a single item inside [DockedTabBar].
 class PillNavItem {
   final IconData icon;
   final IconData activeIcon;
@@ -203,14 +205,15 @@ class PillNavItem {
   });
 }
 
-/// Floating translucent pill tab bar with 0.5px hairline border,
-/// BackdropFilter blur (sigma 18), and solid fallback under reduced motion.
-class FrostedPillNavBar extends StatelessWidget {
+/// Crisp docked iOS-style bottom tab bar with translucent BackdropFilter
+/// (solid fallback for reduced motion), 0.5px top hairline border, and
+/// SafeArea padding. Active item uses sharp filled icon + primary ink.
+class DockedTabBar extends StatelessWidget {
   final List<PillNavItem> items;
   final int currentIndex;
   final ValueChanged<int> onTap;
 
-  const FrostedPillNavBar({
+  const DockedTabBar({
     super.key,
     required this.items,
     required this.currentIndex,
@@ -221,67 +224,53 @@ class FrostedPillNavBar extends StatelessWidget {
   Widget build(BuildContext context) {
     final palette = context.palette;
     final reduce = shouldReduceMotion(context);
-    final radius = BorderRadius.circular(32);
-
     final fillColor = reduce
-        ? palette.surface
-        : palette.surface.withValues(alpha: palette.isDark ? 0.78 : 0.84);
+        ? palette.bg
+        : palette.bg.withValues(alpha: palette.isDark ? 0.88 : 0.90);
 
-    final barContent = Container(
-      padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 6),
+    final bar = DecoratedBox(
       decoration: BoxDecoration(
         color: fillColor,
-        borderRadius: radius,
-        border: Border.all(color: palette.border, width: 0.5),
-        boxShadow: [
-          BoxShadow(
-            color: Colors.black.withValues(alpha: palette.isDark ? 0.35 : 0.08),
-            blurRadius: 18,
-            offset: const Offset(0, 6),
+        border: Border(
+          top: BorderSide(color: palette.border, width: 0.5),
+        ),
+      ),
+      child: SafeArea(
+        top: false,
+        child: SizedBox(
+          height: 58,
+          child: Row(
+            children: [
+              for (int i = 0; i < items.length; i++)
+                Expanded(
+                  child: _DockedTabButton(
+                    item: items[i],
+                    selected: i == currentIndex,
+                    onTap: () => onTap(i),
+                  ),
+                ),
+            ],
           ),
-        ],
-      ),
-      child: Row(
-        mainAxisSize: MainAxisSize.max,
-        children: [
-          for (int i = 0; i < items.length; i++)
-            Expanded(
-              child: _PillNavButton(
-                item: items[i],
-                selected: i == currentIndex,
-                onTap: () => onTap(i),
-              ),
-            ),
-        ],
+        ),
       ),
     );
 
-    final clipped = ClipRRect(
-      borderRadius: radius,
-      child: reduce
-          ? barContent
-          : BackdropFilter(
-              filter: ImageFilter.blur(sigmaX: 18, sigmaY: 18),
-              child: barContent,
-            ),
-    );
-
-    return SafeArea(
-      top: false,
-      child: Padding(
-        padding: const EdgeInsets.fromLTRB(20, 0, 20, 12),
-        child: clipped,
+    if (reduce) return bar;
+    return ClipRect(
+      child: BackdropFilter(
+        filter: ImageFilter.blur(sigmaX: 18, sigmaY: 18),
+        child: bar,
       ),
     );
   }
 }
 
-class _PillNavButton extends StatelessWidget {
+class _DockedTabButton extends StatelessWidget {
   final PillNavItem item;
   final bool selected;
   final VoidCallback onTap;
 
-  const _PillNavButton({
+  const _DockedTabButton({
     required this.item,
     required this.selected,
     required this.onTap,
@@ -290,7 +279,7 @@ class _PillNavButton extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final palette = context.palette;
-    final color = selected ? palette.primary : palette.textSecondary;
+    final color = selected ? palette.primary : palette.textTertiary;
 
     return Semantics(
       button: true,
@@ -301,35 +290,28 @@ class _PillNavButton extends StatelessWidget {
         onTap: onTap,
         child: ConstrainedBox(
           constraints: const BoxConstraints(minWidth: 44, minHeight: 48),
-          child: Container(
-            padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
-            decoration: BoxDecoration(
-              color: selected ? palette.primaryPale : Colors.transparent,
-              borderRadius: BorderRadius.circular(26),
-            ),
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              mainAxisAlignment: MainAxisAlignment.center,
-              children: [
-                Icon(
-                  selected ? item.activeIcon : item.icon,
-                  size: 20,
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              Icon(
+                selected ? item.activeIcon : item.icon,
+                size: 22,
+                color: color,
+              ),
+              const SizedBox(height: 3),
+              Text(
+                item.label,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: TextStyle(
+                  fontSize: 11,
+                  fontWeight: selected ? FontWeight.w600 : FontWeight.w500,
                   color: color,
+                  height: 1.1,
                 ),
-                const SizedBox(height: 2),
-                Text(
-                  item.label,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: TextStyle(
-                    fontSize: 11,
-                    fontWeight: selected ? FontWeight.w600 : FontWeight.w500,
-                    color: color,
-                    height: 1.1,
-                  ),
-                ),
-              ],
-            ),
+              ),
+            ],
           ),
         ),
       ),
@@ -337,11 +319,10 @@ class _PillNavButton extends StatelessWidget {
   }
 }
 
-/// Crisp concentric botanical progress ring:
-/// outer arc tracks stage progress, inner arc tracks daily goal progress.
+/// Clean single-arc progress ring for daily goal tracking.
+/// Uses the quiet [AppPalette.accent] emerald stroke on a hairline track.
 class GrowthRing extends StatelessWidget {
-  final double stageProgress;
-  final double dailyProgress;
+  final double progress;
   final double size;
   final double strokeWidth;
   final String? centerText;
@@ -350,10 +331,9 @@ class GrowthRing extends StatelessWidget {
 
   const GrowthRing({
     super.key,
-    required this.stageProgress,
-    required this.dailyProgress,
-    this.size = 92,
-    this.strokeWidth = 6,
+    required this.progress,
+    this.size = 84,
+    this.strokeWidth = 5,
     this.centerText,
     this.centerSubtext,
     this.child,
@@ -364,9 +344,7 @@ class GrowthRing extends StatelessWidget {
     final palette = context.palette;
     final reduce = shouldReduceMotion(context);
     final duration = reduce ? Duration.zero : const Duration(milliseconds: 220);
-
-    final targetStage = stageProgress.clamp(0.0, 1.0).toDouble();
-    final targetDaily = dailyProgress.clamp(0.0, 1.0).toDouble();
+    final target = progress.clamp(0.0, 1.0).toDouble();
 
     Widget centerContent() {
       if (child != null) return child!;
@@ -377,7 +355,7 @@ class GrowthRing extends StatelessWidget {
           Text(
             centerText!,
             style: TextStyle(
-              fontSize: size * 0.22,
+              fontSize: size * 0.24,
               fontWeight: FontWeight.w700,
               color: palette.textPrimary,
               height: 1.05,
@@ -385,14 +363,15 @@ class GrowthRing extends StatelessWidget {
             ),
           ),
           if (centerSubtext != null) ...[
-            const SizedBox(height: 1),
+            const SizedBox(height: 2),
             Text(
               centerSubtext!,
               style: TextStyle(
                 fontSize: 11,
                 fontWeight: FontWeight.w500,
-                color: palette.textSecondary,
+                color: palette.textTertiary,
                 height: 1.05,
+                fontFeatures: const [FontFeature.tabularFigures()],
               ),
             ),
           ],
@@ -404,59 +383,43 @@ class GrowthRing extends StatelessWidget {
       width: size,
       height: size,
       child: TweenAnimationBuilder<double>(
-        tween: Tween<double>(begin: 0, end: targetStage),
+        tween: Tween<double>(begin: 0, end: target),
         duration: duration,
         curve: kEaseOut,
-        builder: (context, animatedStage, _) {
-          return TweenAnimationBuilder<double>(
-            tween: Tween<double>(begin: 0, end: targetDaily),
-            duration: duration,
-            curve: kEaseOut,
-            builder: (context, animatedDaily, staticChild) {
-              return CustomPaint(
-                painter: _GrowthRingPainter(
-                  stageProgress: animatedStage,
-                  dailyProgress: animatedDaily,
-                  strokeWidth: strokeWidth,
-                  outerColor: palette.primary,
-                  innerColor: palette.primaryLight,
-                  trackColor: palette.border,
-                ),
-                child: Center(child: staticChild),
-              );
-            },
-            child: centerContent(),
+        builder: (context, animatedProgress, staticChild) {
+          return CustomPaint(
+            painter: _GrowthRingPainter(
+              progress: animatedProgress,
+              strokeWidth: strokeWidth,
+              arcColor: palette.accent,
+              trackColor: palette.border,
+            ),
+            child: Center(child: staticChild),
           );
         },
+        child: centerContent(),
       ),
     );
   }
 }
 
 class _GrowthRingPainter extends CustomPainter {
-  final double stageProgress;
-  final double dailyProgress;
+  final double progress;
   final double strokeWidth;
-  final Color outerColor;
-  final Color innerColor;
+  final Color arcColor;
   final Color trackColor;
 
   _GrowthRingPainter({
-    required this.stageProgress,
-    required this.dailyProgress,
+    required this.progress,
     required this.strokeWidth,
-    required this.outerColor,
-    required this.innerColor,
+    required this.arcColor,
     required this.trackColor,
   });
 
   @override
   void paint(Canvas canvas, Size size) {
     final center = Offset(size.width / 2, size.height / 2);
-    final outerRadius = (math.min(size.width, size.height) - strokeWidth) / 2;
-    final gap = strokeWidth * 0.65;
-    final innerRadius = math.max(0.0, outerRadius - strokeWidth - gap);
-
+    final radius = (math.min(size.width, size.height) - strokeWidth) / 2;
     const startAngle = -math.pi / 2;
 
     Paint strokePaint(Color color) => Paint()
@@ -466,44 +429,23 @@ class _GrowthRingPainter extends CustomPainter {
       ..strokeCap = StrokeCap.round
       ..isAntiAlias = true;
 
-    // Outer track + arc (stage progress)
-    canvas.drawCircle(center, outerRadius, strokePaint(trackColor));
-    if (stageProgress > 0) {
+    canvas.drawCircle(center, radius, strokePaint(trackColor));
+    if (progress > 0) {
       canvas.drawArc(
-        Rect.fromCircle(center: center, radius: outerRadius),
+        Rect.fromCircle(center: center, radius: radius),
         startAngle,
-        2 * math.pi * stageProgress,
+        2 * math.pi * progress,
         false,
-        strokePaint(outerColor),
+        strokePaint(arcColor),
       );
-    }
-
-    // Inner track + arc (daily goal progress)
-    if (innerRadius > strokeWidth) {
-      canvas.drawCircle(
-        center,
-        innerRadius,
-        strokePaint(trackColor.withValues(alpha: 0.65)),
-      );
-      if (dailyProgress > 0) {
-        canvas.drawArc(
-          Rect.fromCircle(center: center, radius: innerRadius),
-          startAngle,
-          2 * math.pi * dailyProgress,
-          false,
-          strokePaint(innerColor),
-        );
-      }
     }
   }
 
   @override
   bool shouldRepaint(_GrowthRingPainter oldDelegate) {
-    return oldDelegate.stageProgress != stageProgress ||
-        oldDelegate.dailyProgress != dailyProgress ||
+    return oldDelegate.progress != progress ||
         oldDelegate.strokeWidth != strokeWidth ||
-        oldDelegate.outerColor != outerColor ||
-        oldDelegate.innerColor != innerColor ||
+        oldDelegate.arcColor != arcColor ||
         oldDelegate.trackColor != trackColor;
   }
 }

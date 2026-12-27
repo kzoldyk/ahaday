@@ -234,12 +234,12 @@ class _ExploreScreenState extends State<ExploreScreen> {
       sheetAnimationStyle: reduce
           ? AnimationStyle.noAnimation
           : const AnimationStyle(
-              duration: Duration(milliseconds: 260),
-              reverseDuration: Duration(milliseconds: 200),
+              duration: Duration(milliseconds: 240),
+              reverseDuration: Duration(milliseconds: 180),
               curve: kSheetCurve,
             ),
       shape: const RoundedRectangleBorder(
-        borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
+        borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
       ),
       builder: (_) => _FeedItemDetailSheet(
         item: item,
@@ -255,43 +255,45 @@ class _ExploreScreenState extends State<ExploreScreen> {
     String label,
     String value, {
     CategoryMeta? meta,
-    IconData? icon,
   }) {
     final isSelected = _selectedCategory == value;
-    final Color background = isSelected
-        ? (meta?.bgFor(palette.isDark) ?? palette.primaryPale)
-        : palette.surface;
-    final Color borderColor = isSelected
-        ? (meta?.accentFor(palette.isDark) ?? palette.primary)
-        : palette.border;
-    final Color textColor = isSelected
-        ? (meta?.accentFor(palette.isDark) ?? palette.primary)
-        : palette.textSecondary;
-    final IconData? resolvedIcon = meta?.icon ?? icon;
+    final Color background = isSelected ? palette.primary : palette.surface;
+    final Color borderColor = isSelected ? palette.primary : palette.border;
+    final Color textColor =
+        isSelected ? palette.onPrimary : palette.textSecondary;
 
     return PressableScale(
       onTap: () => _selectCategory(value),
-      borderRadius: BorderRadius.circular(20),
+      borderRadius: BorderRadius.circular(8),
       child: Container(
         constraints: const BoxConstraints(minHeight: 36),
-        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
+        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
         decoration: BoxDecoration(
           color: background,
-          borderRadius: BorderRadius.circular(20),
-          border: Border.all(color: borderColor, width: isSelected ? 1 : 0.5),
+          borderRadius: BorderRadius.circular(8),
+          border: Border.all(color: borderColor, width: 0.5),
         ),
         child: Row(
           mainAxisSize: MainAxisSize.min,
           children: [
-            if (resolvedIcon != null) ...[
-              Icon(resolvedIcon, size: 12, color: textColor),
-              const SizedBox(width: 5),
+            if (meta != null) ...[
+              Container(
+                width: 6,
+                height: 6,
+                decoration: BoxDecoration(
+                  color: isSelected
+                      ? palette.onPrimary
+                      : meta.accentFor(palette.isDark),
+                  shape: BoxShape.circle,
+                ),
+              ),
+              const SizedBox(width: 6),
             ],
             Text(
               label,
               style: TextStyle(
                 fontSize: 12,
-                fontWeight: isSelected ? FontWeight.bold : FontWeight.w500,
+                fontWeight: isSelected ? FontWeight.w600 : FontWeight.w500,
                 color: textColor,
                 fontFeatures: const [FontFeature.tabularFigures()],
               ),
@@ -306,23 +308,23 @@ class _ExploreScreenState extends State<ExploreScreen> {
     final isSelected = _selectedTag == tag;
     return PressableScale(
       onTap: () => setState(() => _selectedTag = tag),
-      borderRadius: BorderRadius.circular(8),
+      borderRadius: BorderRadius.circular(6),
       child: Container(
-        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
         decoration: BoxDecoration(
-          color: isSelected ? palette.primaryPale : palette.surface,
-          borderRadius: BorderRadius.circular(8),
+          color: isSelected ? palette.primaryPale : Colors.transparent,
+          borderRadius: BorderRadius.circular(6),
           border: Border.all(
             color: isSelected ? palette.primary : palette.border,
-            width: isSelected ? 1 : 0.5,
+            width: 0.5,
           ),
         ),
         child: Text(
-          tag == 'all' ? 'All Tags' : '#$tag',
+          tag == 'all' ? 'All tags' : '#$tag',
           style: TextStyle(
             fontSize: 11,
-            fontWeight: isSelected ? FontWeight.bold : FontWeight.normal,
-            color: isSelected ? palette.primary : palette.textSecondary,
+            fontWeight: isSelected ? FontWeight.w600 : FontWeight.normal,
+            color: isSelected ? palette.textPrimary : palette.textTertiary,
           ),
         ),
       ),
@@ -343,8 +345,8 @@ class _ExploreScreenState extends State<ExploreScreen> {
         ),
         prefixIcon: Icon(
           CupertinoIcons.search,
-          size: 18,
-          color: palette.textSecondary,
+          size: 17,
+          color: palette.textTertiary,
         ),
         suffixIcon: _searchQuery.isEmpty
             ? null
@@ -352,8 +354,8 @@ class _ExploreScreenState extends State<ExploreScreen> {
                 tooltip: 'Clear search',
                 icon: Icon(
                   CupertinoIcons.xmark_circle_fill,
-                  size: 18,
-                  color: palette.textSecondary,
+                  size: 17,
+                  color: palette.textTertiary,
                 ),
                 onPressed: () {
                   _searchController.clear();
@@ -364,19 +366,19 @@ class _ExploreScreenState extends State<ExploreScreen> {
         fillColor: palette.surface,
         contentPadding: const EdgeInsets.symmetric(
           horizontal: 12,
-          vertical: 12,
+          vertical: 11,
         ),
         border: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(14),
+          borderRadius: BorderRadius.circular(10),
           borderSide: BorderSide(color: palette.border, width: 0.5),
         ),
         enabledBorder: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(14),
+          borderRadius: BorderRadius.circular(10),
           borderSide: BorderSide(color: palette.border, width: 0.5),
         ),
         focusedBorder: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(14),
-          borderSide: BorderSide(color: palette.primary, width: 1.5),
+          borderRadius: BorderRadius.circular(10),
+          borderSide: BorderSide(color: palette.primary, width: 1.2),
         ),
       ),
     );
@@ -405,20 +407,19 @@ class _ExploreScreenState extends State<ExploreScreen> {
       subtitle = 'Try a different word, pillar or tag.';
     }
 
-    return InsetCard(
-      padding: const EdgeInsets.all(24),
-      borderRadius: 20,
+    return Padding(
+      padding: const EdgeInsets.symmetric(vertical: 48, horizontal: 16),
       child: SizedBox(
         width: double.infinity,
         child: Column(
           children: [
-            Icon(icon, size: 32, color: palette.textTertiary),
-            const SizedBox(height: 10),
+            Icon(icon, size: 30, color: palette.textTertiary),
+            const SizedBox(height: 12),
             Text(
               title,
               style: TextStyle(
-                fontSize: 15,
-                fontWeight: FontWeight.bold,
+                fontSize: 16,
+                fontWeight: FontWeight.w600,
                 color: palette.textPrimary,
               ),
             ),
@@ -436,7 +437,7 @@ class _ExploreScreenState extends State<ExploreScreen> {
                     ? 'Browse all topics'
                     : 'Clear filters',
                 style: TextStyle(
-                  fontWeight: FontWeight.bold,
+                  fontWeight: FontWeight.w600,
                   color: palette.primary,
                 ),
               ),
@@ -457,240 +458,159 @@ class _ExploreScreenState extends State<ExploreScreen> {
         onPressed: () => _toggleBookmark(id),
         icon: Icon(
           isSaved ? CupertinoIcons.bookmark_fill : CupertinoIcons.bookmark,
-          size: 19,
+          size: 18,
           color: isSaved ? palette.primary : palette.textTertiary,
         ),
       ),
     );
   }
 
-  Widget _kindBadge(AppPalette palette, String label, IconData icon) {
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
-      decoration: BoxDecoration(
-        color: palette.bg,
-        borderRadius: BorderRadius.circular(14),
-        border: Border.all(color: palette.border, width: 0.5),
-      ),
-      child: Row(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          Icon(icon, size: 11, color: palette.textSecondary),
-          const SizedBox(width: 4),
-          Text(
-            label,
-            style: TextStyle(
-              fontSize: 11,
-              fontWeight: FontWeight.w600,
-              color: palette.textSecondary,
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-
-  Widget _feedItemCard(AppPalette palette, FeedItem item) {
+  Widget _feedItemRow(AppPalette palette, FeedItem item) {
     final isSaved = _savedIds.contains(item.id);
     final isMyth = item.kind == FeedItemKind.mythFact;
     final hasScript = item.scriptText != null && item.scriptText!.isNotEmpty;
+    final kindLabel = isMyth
+        ? 'Myth or Fact'
+        : hasScript
+            ? 'Script'
+            : 'Quick bite';
 
-    return InsetCard(
+    return GestureDetector(
+      behavior: HitTestBehavior.opaque,
       onTap: () => _openFeedItemSheet(item),
-      padding: const EdgeInsets.fromLTRB(16, 8, 6, 14),
-      borderRadius: 20,
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Row(
-            children: [
-              Expanded(
-                child: Wrap(
-                  spacing: 6,
-                  runSpacing: 4,
-                  crossAxisAlignment: WrapCrossAlignment.center,
-                  children: [
-                    PillarChip(category: item.category, compact: true),
-                    if (isMyth)
-                      _kindBadge(
-                        palette,
-                        'Myth or Fact',
-                        CupertinoIcons.question_circle,
-                      )
-                    else if (hasScript)
-                      _kindBadge(
-                        palette,
-                        'Script',
-                        CupertinoIcons.doc_on_doc,
-                      )
-                    else
-                      _kindBadge(
-                        palette,
-                        'Quick Bite',
-                        CupertinoIcons.bolt_fill,
+      child: Padding(
+        padding: const EdgeInsets.symmetric(vertical: 14),
+        child: Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Row(
+                    children: [
+                      PillarChip(category: item.category, compact: true),
+                      const SizedBox(width: 8),
+                      Text(
+                        '$kindLabel · ${item.estimatedSeconds}s',
+                        style: TextStyle(
+                          fontSize: 11,
+                          color: palette.textTertiary,
+                          fontFeatures: const [FontFeature.tabularFigures()],
+                        ),
                       ),
-                  ],
-                ),
+                    ],
+                  ),
+                  const SizedBox(height: 8),
+                  Text(
+                    item.title,
+                    style: TextStyle(
+                      fontSize: 16,
+                      fontWeight: FontWeight.w600,
+                      color: palette.textPrimary,
+                      height: 1.28,
+                    ),
+                  ),
+                  const SizedBox(height: 4),
+                  Text(
+                    item.hook,
+                    maxLines: 2,
+                    overflow: TextOverflow.ellipsis,
+                    style: TextStyle(
+                      fontSize: 13,
+                      color: palette.textSecondary,
+                      height: 1.4,
+                    ),
+                  ),
+                ],
               ),
-              _bookmarkButton(palette, item.id, isSaved),
-            ],
-          ),
-          Padding(
-            padding: const EdgeInsets.only(right: 10),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  item.title,
-                  style: TextStyle(
-                    fontSize: 15,
-                    fontWeight: FontWeight.bold,
-                    color: palette.textPrimary,
-                  ),
-                ),
-                const SizedBox(height: 4),
-                Text(
-                  item.hook,
-                  maxLines: 2,
-                  overflow: TextOverflow.ellipsis,
-                  style: TextStyle(
-                    fontSize: 13,
-                    color: palette.textSecondary,
-                    height: 1.35,
-                  ),
-                ),
-                const SizedBox(height: 10),
-                Row(
-                  children: [
-                    Text(
-                      '${item.estimatedSeconds} sec',
-                      style: TextStyle(
-                        fontSize: 11,
-                        color: palette.textTertiary,
-                        fontFeatures: const [FontFeature.tabularFigures()],
-                      ),
-                    ),
-                    const Spacer(),
-                    Text(
-                      isMyth
-                          ? 'Check answer →'
-                          : hasScript
-                              ? 'View script →'
-                              : 'View card →',
-                      style: TextStyle(
-                        fontSize: 12,
-                        fontWeight: FontWeight.bold,
-                        color: palette.primary,
-                      ),
-                    ),
-                  ],
-                ),
-              ],
             ),
-          ),
-        ],
+            const SizedBox(width: 4),
+            _bookmarkButton(palette, item.id, isSaved),
+          ],
+        ),
       ),
     );
   }
 
-  Widget _lessonCard(AppPalette palette, Lesson lesson) {
+  Widget _lessonRow(AppPalette palette, Lesson lesson) {
     final isDone = _completedIds.contains(lesson.id);
     final isSaved = _savedIds.contains(lesson.id);
-    return InsetCard(
+    return GestureDetector(
+      behavior: HitTestBehavior.opaque,
       onTap: () async {
         await Navigator.of(context).push(
           CupertinoPageRoute(builder: (_) => LessonScreen(lesson: lesson)),
         );
         _loadProgress();
       },
-      padding: const EdgeInsets.fromLTRB(16, 8, 6, 14),
-      borderRadius: 20,
-      borderColor: isDone ? palette.primaryLight : palette.border,
-      borderWidth: isDone ? 1 : 0.5,
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Row(
-            children: [
-              Expanded(
-                child: Wrap(
-                  spacing: 8,
-                  runSpacing: 4,
-                  crossAxisAlignment: WrapCrossAlignment.center,
-                  children: [
-                    PillarChip(category: lesson.category, compact: true),
-                    Text(
-                      isDone ? '✓ Done' : '${lesson.estimatedMinutes} min',
-                      style: TextStyle(
-                        fontSize: 11,
-                        fontWeight: isDone ? FontWeight.bold : FontWeight.normal,
-                        color: isDone ? palette.primary : palette.textTertiary,
-                      ),
+      child: Padding(
+        padding: const EdgeInsets.symmetric(vertical: 14),
+        child: Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Row(
+                    children: [
+                      PillarChip(category: lesson.category, compact: true),
+                      const SizedBox(width: 8),
+                      if (isDone) ...[
+                        Icon(
+                          CupertinoIcons.checkmark,
+                          size: 12,
+                          color: palette.accent,
+                        ),
+                        const SizedBox(width: 3),
+                        Text(
+                          'Done',
+                          style: TextStyle(
+                            fontSize: 11,
+                            fontWeight: FontWeight.w600,
+                            color: palette.accent,
+                          ),
+                        ),
+                      ] else
+                        Text(
+                          '${lesson.estimatedMinutes} min read',
+                          style: TextStyle(
+                            fontSize: 11,
+                            color: palette.textTertiary,
+                            fontFeatures: const [FontFeature.tabularFigures()],
+                          ),
+                        ),
+                    ],
+                  ),
+                  const SizedBox(height: 8),
+                  Text(
+                    lesson.title,
+                    style: TextStyle(
+                      fontSize: 16,
+                      fontWeight: FontWeight.w600,
+                      color: palette.textPrimary,
+                      height: 1.28,
                     ),
-                  ],
-                ),
+                  ),
+                  const SizedBox(height: 4),
+                  Text(
+                    lesson.hook,
+                    maxLines: 2,
+                    overflow: TextOverflow.ellipsis,
+                    style: TextStyle(
+                      fontSize: 13,
+                      color: palette.textSecondary,
+                      height: 1.4,
+                    ),
+                  ),
+                ],
               ),
-              _bookmarkButton(palette, lesson.id, isSaved),
-            ],
-          ),
-          Padding(
-            padding: const EdgeInsets.only(right: 10),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  lesson.title,
-                  style: TextStyle(
-                    fontSize: 15,
-                    fontWeight: FontWeight.bold,
-                    color: palette.textPrimary,
-                  ),
-                ),
-                const SizedBox(height: 4),
-                Text(
-                  lesson.hook,
-                  maxLines: 2,
-                  overflow: TextOverflow.ellipsis,
-                  style: TextStyle(
-                    fontSize: 12,
-                    color: palette.textSecondary,
-                    height: 1.3,
-                  ),
-                ),
-                const SizedBox(height: 12),
-                Row(
-                  children: [
-                    Expanded(
-                      child: Wrap(
-                        spacing: 6,
-                        runSpacing: 4,
-                        children: lesson.tags
-                            .take(3)
-                            .map((t) => Text(
-                                  '#$t',
-                                  style: TextStyle(
-                                    fontSize: 11,
-                                    color: palette.textTertiary,
-                                  ),
-                                ))
-                            .toList(),
-                      ),
-                    ),
-                    const SizedBox(width: 8),
-                    Text(
-                      'Read →',
-                      style: TextStyle(
-                        fontSize: 12,
-                        fontWeight: FontWeight.bold,
-                        color: palette.primary,
-                      ),
-                    ),
-                  ],
-                ),
-              ],
             ),
-          ),
-        ],
+            const SizedBox(width: 4),
+            _bookmarkButton(palette, lesson.id, isSaved),
+          ],
+        ),
       ),
     );
   }
@@ -711,7 +631,7 @@ class _ExploreScreenState extends State<ExploreScreen> {
       body: SafeArea(
         bottom: false,
         child: SingleChildScrollView(
-          padding: const EdgeInsets.fromLTRB(20, 16, 20, 108),
+          padding: const EdgeInsets.fromLTRB(20, 16, 20, 32),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
@@ -732,33 +652,17 @@ class _ExploreScreenState extends State<ExploreScreen> {
               const SizedBox(height: 16),
               _searchField(palette),
               const SizedBox(height: 12),
-              // Quick Filters + Pillars
               SingleChildScrollView(
                 scrollDirection: Axis.horizontal,
                 child: Row(
                   children: [
                     _buildCategoryPill(palette, 'All', 'all'),
                     const SizedBox(width: 8),
-                    _buildCategoryPill(
-                      palette,
-                      savedLabel,
-                      'saved',
-                      icon: CupertinoIcons.bookmark_fill,
-                    ),
+                    _buildCategoryPill(palette, savedLabel, 'saved'),
                     const SizedBox(width: 8),
-                    _buildCategoryPill(
-                      palette,
-                      'Scripts',
-                      'scripts',
-                      icon: CupertinoIcons.doc_on_doc,
-                    ),
+                    _buildCategoryPill(palette, 'Scripts', 'scripts'),
                     const SizedBox(width: 8),
-                    _buildCategoryPill(
-                      palette,
-                      'Myths',
-                      'myths',
-                      icon: CupertinoIcons.question_circle,
-                    ),
+                    _buildCategoryPill(palette, 'Myths', 'myths'),
                     for (final meta in categoryMeta.values)
                       Padding(
                         padding: const EdgeInsets.only(left: 8),
@@ -772,8 +676,7 @@ class _ExploreScreenState extends State<ExploreScreen> {
                   ],
                 ),
               ),
-              const SizedBox(height: 12),
-              // Tag Chips (for lesson browsing)
+              const SizedBox(height: 10),
               if (availableTags.length > 1) ...[
                 SingleChildScrollView(
                   scrollDirection: Axis.horizontal,
@@ -787,34 +690,26 @@ class _ExploreScreenState extends State<ExploreScreen> {
                     ],
                   ),
                 ),
-                const SizedBox(height: 16),
+                const SizedBox(height: 12),
               ],
-              // Content List
               if (isEmpty)
                 _emptyState(palette)
-              else if (isSpecial)
-                ListView.separated(
-                  shrinkWrap: true,
-                  physics: const NeverScrollableScrollPhysics(),
-                  itemCount: specialEntries.length,
-                  separatorBuilder: (_, _) => const SizedBox(height: 12),
-                  itemBuilder: (context, index) {
-                    final entry = specialEntries[index];
-                    if (entry is FeedItem) {
-                      return _feedItemCard(palette, entry);
-                    }
-                    return _lessonCard(palette, entry as Lesson);
-                  },
-                )
-              else
-                ListView.separated(
-                  shrinkWrap: true,
-                  physics: const NeverScrollableScrollPhysics(),
-                  itemCount: filteredLessons.length,
-                  separatorBuilder: (_, _) => const SizedBox(height: 12),
-                  itemBuilder: (context, index) =>
-                      _lessonCard(palette, filteredLessons[index]),
-                ),
+              else ...[
+                Divider(height: 1, thickness: 0.5, color: palette.border),
+                if (isSpecial)
+                  for (final entry in specialEntries) ...[
+                    if (entry is FeedItem)
+                      _feedItemRow(palette, entry)
+                    else
+                      _lessonRow(palette, entry as Lesson),
+                    Divider(height: 1, thickness: 0.5, color: palette.border),
+                  ]
+                else
+                  for (final lesson in filteredLessons) ...[
+                    _lessonRow(palette, lesson),
+                    Divider(height: 1, thickness: 0.5, color: palette.border),
+                  ],
+              ],
             ],
           ),
         ),
@@ -882,6 +777,7 @@ class _FeedItemDetailSheetState extends State<_FeedItemDetailSheet> {
     final palette = context.palette;
     final item = widget.item;
     final isMyth = item.kind == FeedItemKind.mythFact && item.isTrue != null;
+    final mythAnswered = _mythGuess != null;
     final hasScript = item.scriptText != null && item.scriptText!.isNotEmpty;
 
     return SafeArea(
@@ -954,13 +850,12 @@ class _FeedItemDetailSheetState extends State<_FeedItemDetailSheet> {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Padding(
-                        padding: const EdgeInsets.only(top: 7),
+                        padding: const EdgeInsets.only(top: 8),
                         child: Container(
-                          width: 6,
-                          height: 6,
+                          width: 4,
+                          height: 4,
                           decoration: BoxDecoration(
-                            color: metaFor(item.category)
-                                .accentFor(palette.isDark),
+                            color: palette.textTertiary,
                             shape: BoxShape.circle,
                           ),
                         ),
@@ -971,7 +866,7 @@ class _FeedItemDetailSheetState extends State<_FeedItemDetailSheet> {
                           bullet,
                           style: TextStyle(
                             fontSize: 15,
-                            height: 1.42,
+                            height: 1.45,
                             color: palette.textSecondary,
                           ),
                         ),
@@ -980,81 +875,61 @@ class _FeedItemDetailSheetState extends State<_FeedItemDetailSheet> {
                   ),
                 ),
             ],
-            if (hasScript) ...[
-              const SizedBox(height: 10),
-              InsetCard(
-                padding: const EdgeInsets.all(14),
-                borderRadius: 16,
-                backgroundColor: palette.bg,
+            if (hasScript && (!isMyth || mythAnswered)) ...[
+              const SizedBox(height: 12),
+              Container(
+                width: double.infinity,
+                padding: const EdgeInsets.only(left: 14, top: 4, bottom: 4),
+                decoration: BoxDecoration(
+                  border: Border(
+                    left: BorderSide(color: palette.primary, width: 2),
+                  ),
+                ),
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Row(
                       children: [
                         Text(
-                          'SAY THIS',
+                          'Say this',
                           style: TextStyle(
-                            fontSize: 11,
-                            fontWeight: FontWeight.w700,
-                            letterSpacing: 0.8,
+                            fontSize: 12,
+                            fontWeight: FontWeight.w600,
                             color: palette.textTertiary,
                           ),
                         ),
                         const Spacer(),
-                        PressableScale(
-                          onTap: _copyScript,
-                          borderRadius: BorderRadius.circular(14),
-                          child: Container(
-                            padding: const EdgeInsets.symmetric(
-                              horizontal: 10,
-                              vertical: 5,
-                            ),
-                            decoration: BoxDecoration(
-                              color:
-                                  _copied ? palette.primaryPale : palette.surface,
-                              borderRadius: BorderRadius.circular(14),
-                              border: Border.all(
-                                color:
-                                    _copied ? palette.primary : palette.border,
-                                width: 0.5,
-                              ),
-                            ),
-                            child: Row(
-                              mainAxisSize: MainAxisSize.min,
-                              children: [
-                                Icon(
-                                  _copied
-                                      ? CupertinoIcons.checkmark
-                                      : CupertinoIcons.doc_on_doc,
-                                  size: 13,
-                                  color: _copied
-                                      ? palette.primary
-                                      : palette.textSecondary,
-                                ),
-                                const SizedBox(width: 4),
-                                Text(
-                                  _copied ? 'Copied' : 'Copy',
-                                  style: TextStyle(
-                                    fontSize: 12,
-                                    fontWeight: FontWeight.w600,
-                                    color: _copied
-                                        ? palette.primary
-                                        : palette.textSecondary,
-                                  ),
-                                ),
-                              ],
+                        TextButton.icon(
+                          onPressed: _copyScript,
+                          style: TextButton.styleFrom(
+                            foregroundColor:
+                                _copied ? palette.accent : palette.textSecondary,
+                            minimumSize: const Size(44, 36),
+                            padding: const EdgeInsets.symmetric(horizontal: 8),
+                          ),
+                          icon: Icon(
+                            _copied
+                                ? CupertinoIcons.checkmark
+                                : CupertinoIcons.doc_on_doc,
+                            size: 13,
+                          ),
+                          label: Text(
+                            _copied ? 'Copied' : 'Copy',
+                            style: const TextStyle(
+                              fontSize: 12,
+                              fontWeight: FontWeight.w600,
                             ),
                           ),
                         ),
                       ],
                     ),
-                    const SizedBox(height: 8),
+                    const SizedBox(height: 4),
                     Text(
                       '"${item.scriptText!}"',
                       style: TextStyle(
                         fontSize: 15,
                         fontStyle: FontStyle.italic,
-                        height: 1.42,
+                        height: 1.45,
                         color: palette.textPrimary,
                       ),
                     ),
@@ -1062,53 +937,45 @@ class _FeedItemDetailSheetState extends State<_FeedItemDetailSheet> {
                 ),
               ),
             ],
-            const SizedBox(height: 14),
-            InsetCard(
-              padding: const EdgeInsets.all(14),
-              borderRadius: 16,
-              backgroundColor: palette.primaryPale,
-              borderColor: palette.primaryLight.withValues(alpha: 0.45),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    'KEY TAKEAWAY',
-                    style: TextStyle(
-                      fontSize: 11,
-                      fontWeight: FontWeight.w700,
-                      letterSpacing: 0.8,
-                      color: palette.primary,
-                    ),
-                  ),
-                  const SizedBox(height: 4),
-                  Text(
-                    item.takeaway,
-                    style: TextStyle(
-                      fontSize: 14,
-                      fontWeight: FontWeight.w600,
-                      height: 1.38,
-                      color: palette.textPrimary,
-                    ),
-                  ),
-                ],
+            if (!isMyth || mythAnswered) ...[
+              const SizedBox(height: 18),
+              Divider(height: 1, thickness: 0.5, color: palette.border),
+              const SizedBox(height: 14),
+              Text(
+                'Key takeaway',
+                style: TextStyle(
+                  fontSize: 12,
+                  fontWeight: FontWeight.w600,
+                  color: palette.textSecondary,
+                ),
               ),
-            ),
-            const SizedBox(height: 10),
-            Text(
-              'Source: ${item.source}',
-              style: TextStyle(fontSize: 11, color: palette.textTertiary),
-            ),
-            const SizedBox(height: 16),
+              const SizedBox(height: 4),
+              Text(
+                item.takeaway,
+                style: TextStyle(
+                  fontSize: 14,
+                  fontWeight: FontWeight.w600,
+                  height: 1.42,
+                  color: palette.textPrimary,
+                ),
+              ),
+              const SizedBox(height: 10),
+              Text(
+                'Source: ${item.source}',
+                style: TextStyle(fontSize: 11, color: palette.textTertiary),
+              ),
+            ],
+            const SizedBox(height: 20),
             Row(
               children: [
                 Expanded(
                   child: OutlinedButton(
                     style: OutlinedButton.styleFrom(
-                      foregroundColor: palette.primary,
-                      side: BorderSide(color: palette.border),
+                      foregroundColor: palette.textPrimary,
+                      side: BorderSide(color: palette.border, width: 0.75),
                       minimumSize: const Size.fromHeight(46),
                       shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(14),
+                        borderRadius: BorderRadius.circular(10),
                       ),
                     ),
                     onPressed: _openInFeed,
@@ -1127,13 +994,13 @@ class _FeedItemDetailSheetState extends State<_FeedItemDetailSheet> {
                       elevation: 0,
                       minimumSize: const Size.fromHeight(46),
                       shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(14),
+                        borderRadius: BorderRadius.circular(10),
                       ),
                     ),
                     onPressed: () => Navigator.of(context).pop(),
                     child: const Text(
                       'Done',
-                      style: TextStyle(fontWeight: FontWeight.w700),
+                      style: TextStyle(fontWeight: FontWeight.w600),
                     ),
                   ),
                 ),
@@ -1161,8 +1028,8 @@ class _FeedItemDetailSheetState extends State<_FeedItemDetailSheet> {
 
       if (answered && isRightChoice) {
         bg = palette.successBg;
-        border = palette.primary;
-        fg = palette.primary;
+        border = palette.accent;
+        fg = palette.accent;
       } else if (isChosen && !isRightChoice) {
         bg = palette.errorBg;
         border = palette.error;
@@ -1175,23 +1042,23 @@ class _FeedItemDetailSheetState extends State<_FeedItemDetailSheet> {
             HapticFeedback.selectionClick();
             setState(() => _mythGuess = representsTrue);
           },
-          borderRadius: BorderRadius.circular(14),
+          borderRadius: BorderRadius.circular(10),
           child: Container(
             constraints: const BoxConstraints(minHeight: 46),
             alignment: Alignment.center,
             decoration: BoxDecoration(
               color: bg,
-              borderRadius: BorderRadius.circular(14),
+              borderRadius: BorderRadius.circular(10),
               border: Border.all(
                 color: border,
-                width: (isChosen || isRightChoice) ? 1.2 : 0.5,
+                width: (isChosen || isRightChoice) ? 1.2 : 0.75,
               ),
             ),
             child: Text(
               label,
               style: TextStyle(
                 fontSize: 15,
-                fontWeight: FontWeight.w700,
+                fontWeight: FontWeight.w600,
                 color: fg,
               ),
             ),
@@ -1211,56 +1078,46 @@ class _FeedItemDetailSheetState extends State<_FeedItemDetailSheet> {
           ],
         ),
         AnimatedSize(
-          duration: reduce ? Duration.zero : const Duration(milliseconds: 220),
+          duration: reduce ? Duration.zero : const Duration(milliseconds: 200),
           curve: kEaseOut,
           child: answered
               ? Padding(
-                  padding: const EdgeInsets.only(top: 12),
-                  child: InsetCard(
-                    padding: const EdgeInsets.all(14),
-                    borderRadius: 14,
-                    backgroundColor:
-                        gotRight ? palette.successBg : palette.bg,
-                    borderColor:
-                        gotRight ? palette.primaryLight : palette.border,
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Row(
-                          children: [
-                            Icon(
-                              gotRight
-                                  ? CupertinoIcons.checkmark_circle_fill
-                                  : CupertinoIcons.info_circle_fill,
-                              size: 16,
-                              color:
-                                  gotRight ? palette.primary : palette.accent,
-                            ),
-                            const SizedBox(width: 6),
-                            Text(
-                              gotRight ? 'Good call' : 'Quick correction',
-                              style: TextStyle(
-                                fontSize: 12,
-                                fontWeight: FontWeight.w700,
-                                color:
-                                    gotRight ? palette.primary : palette.accent,
-                              ),
-                            ),
-                          ],
-                        ),
-                        if (item.verdict != null) ...[
-                          const SizedBox(height: 6),
+                  padding: const EdgeInsets.only(top: 14),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Row(
+                        children: [
+                          Icon(
+                            gotRight
+                                ? CupertinoIcons.checkmark_circle_fill
+                                : CupertinoIcons.info_circle_fill,
+                            size: 16,
+                            color: gotRight ? palette.accent : palette.error,
+                          ),
+                          const SizedBox(width: 6),
                           Text(
-                            item.verdict!,
+                            gotRight ? 'Correct' : 'Not quite',
                             style: TextStyle(
-                              fontSize: 14,
-                              height: 1.4,
-                              color: palette.textPrimary,
+                              fontSize: 13,
+                              fontWeight: FontWeight.w700,
+                              color: gotRight ? palette.accent : palette.error,
                             ),
                           ),
                         ],
+                      ),
+                      if (item.verdict != null) ...[
+                        const SizedBox(height: 6),
+                        Text(
+                          item.verdict!,
+                          style: TextStyle(
+                            fontSize: 14,
+                            height: 1.45,
+                            color: palette.textSecondary,
+                          ),
+                        ),
                       ],
-                    ),
+                    ],
                   ),
                 )
               : const SizedBox.shrink(),
