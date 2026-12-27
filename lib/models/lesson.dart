@@ -1,8 +1,9 @@
-import 'package:flutter/material.dart';
+import 'package:flutter/cupertino.dart';
 
 /// Shared display metadata for each lesson pillar.
 ///
-/// Every accent color meets WCAG AA (>= 4.5:1) against its own [bg] tint.
+/// Every accent color meets WCAG AA (>= 4.5:1) against its own tint in both
+/// light and dark modes.
 class CategoryMeta {
   final String id;
   final String label;
@@ -10,6 +11,9 @@ class CategoryMeta {
   final String emoji;
   final Color accent;
   final Color bg;
+  final IconData icon;
+  final Color darkAccent;
+  final Color darkBg;
 
   const CategoryMeta(
     this.id,
@@ -17,8 +21,14 @@ class CategoryMeta {
     this.shortLabel,
     this.emoji,
     this.accent,
-    this.bg,
-  );
+    this.bg, {
+    required this.icon,
+    required this.darkAccent,
+    required this.darkBg,
+  });
+
+  Color accentFor(bool isDark) => isDark ? darkAccent : accent;
+  Color bgFor(bool isDark) => isDark ? darkBg : bg;
 }
 
 const Map<String, CategoryMeta> categoryMeta = {
@@ -29,6 +39,9 @@ const Map<String, CategoryMeta> categoryMeta = {
     '❤️',
     Color(0xFFB42318),
     Color(0xFFFEE4E2),
+    icon: CupertinoIcons.heart_fill,
+    darkAccent: Color(0xFFFCA5A5),
+    darkBg: Color(0xFF3A1718),
   ),
   'communication': CategoryMeta(
     'communication',
@@ -37,6 +50,9 @@ const Map<String, CategoryMeta> categoryMeta = {
     '💬',
     Color(0xFF1D4ED8),
     Color(0xFFDBEAFE),
+    icon: CupertinoIcons.chat_bubble_2_fill,
+    darkAccent: Color(0xFF93C5FD),
+    darkBg: Color(0xFF152542),
   ),
   'money': CategoryMeta(
     'money',
@@ -45,6 +61,9 @@ const Map<String, CategoryMeta> categoryMeta = {
     '💰',
     Color(0xFF166534),
     Color(0xFFDCFCE7),
+    icon: CupertinoIcons.creditcard_fill,
+    darkAccent: Color(0xFF86EFAC),
+    darkBg: Color(0xFF132E1E),
   ),
   'life': CategoryMeta(
     'life',
@@ -53,6 +72,9 @@ const Map<String, CategoryMeta> categoryMeta = {
     '🌿',
     Color(0xFF9A3412),
     Color(0xFFFFEDD5),
+    icon: CupertinoIcons.sparkles,
+    darkAccent: Color(0xFFFDBA74),
+    darkBg: Color(0xFF382112),
   ),
 };
 
@@ -63,6 +85,9 @@ const CategoryMeta _fallbackCategoryMeta = CategoryMeta(
   '📘',
   Color(0xFF374151),
   Color(0xFFF3F4F6),
+  icon: CupertinoIcons.book_fill,
+  darkAccent: Color(0xFFD1D5DB),
+  darkBg: Color(0xFF1F2937),
 );
 
 CategoryMeta metaFor(String category) =>

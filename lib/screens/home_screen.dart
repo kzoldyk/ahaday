@@ -1,8 +1,10 @@
+import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import '../constants/colors.dart';
 import '../data/lessons.dart';
 import '../models/lesson.dart';
 import '../services/storage_service.dart';
+import '../widgets/ios_components.dart';
 import 'lesson_screen.dart';
 
 class HomeScreen extends StatefulWidget {
@@ -83,9 +85,9 @@ class _HomeScreenState extends State<HomeScreen> {
     final timeStr =
         hour < 12 ? 'Good morning' : hour < 17 ? 'Good afternoon' : 'Good evening';
     if (_userName != null && _userName!.isNotEmpty) {
-      return '$timeStr, $_userName 🌱';
+      return '$timeStr, $_userName';
     }
-    return '$timeStr 🌱';
+    return timeStr;
   }
 
   String _getFormattedDate() {
@@ -107,169 +109,130 @@ class _HomeScreenState extends State<HomeScreen> {
     _loadData();
   }
 
-  Widget _categoryChip(String category) {
-    final meta = metaFor(category);
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
-      decoration: BoxDecoration(
-        color: meta.bg,
-        borderRadius: BorderRadius.circular(20),
-      ),
-      child: Text(
-        '${meta.emoji} ${meta.shortLabel}',
-        style: TextStyle(
-          fontSize: 11,
-          fontWeight: FontWeight.w600,
-          color: meta.accent,
-        ),
+  Widget _todayCard(AppPalette palette, Lesson lesson) {
+    return InsetCard(
+      onTap: () => _openLesson(lesson),
+      padding: const EdgeInsets.all(18),
+      borderRadius: 20,
+      borderColor: _isCompleted ? palette.primaryLight : palette.border,
+      borderWidth: _isCompleted ? 1 : 0.5,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          PillarChip(category: lesson.category, compact: true),
+          const SizedBox(height: 10),
+          Text(
+            lesson.title,
+            style: TextStyle(
+              fontSize: 17,
+              fontWeight: FontWeight.w700,
+              color: palette.textPrimary,
+              height: 1.3,
+              letterSpacing: -0.2,
+            ),
+          ),
+          const SizedBox(height: 8),
+          Text(
+            lesson.hook,
+            maxLines: 2,
+            overflow: TextOverflow.ellipsis,
+            style: TextStyle(
+              fontSize: 13,
+              color: palette.textSecondary,
+              height: 1.4,
+            ),
+          ),
+          const SizedBox(height: 16),
+          Row(
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            children: [
+              Text(
+                '${lesson.estimatedMinutes} min read',
+                style: TextStyle(
+                  fontSize: 12,
+                  color: palette.textTertiary,
+                ),
+              ),
+              Text(
+                _isCompleted ? 'Review lesson →' : 'Start →',
+                style: TextStyle(
+                  fontSize: 14,
+                  fontWeight: FontWeight.bold,
+                  color: _isCompleted ? palette.primaryDark : palette.primary,
+                ),
+              ),
+            ],
+          ),
+        ],
       ),
     );
   }
 
-  Widget _todayCard(Lesson lesson) {
-    return InkWell(
+  Widget _nextUpCard(AppPalette palette, Lesson lesson) {
+    return InsetCard(
       onTap: () => _openLesson(lesson),
-      borderRadius: BorderRadius.circular(16),
-      child: Container(
-        padding: const EdgeInsets.all(18),
-        decoration: BoxDecoration(
-          color: AppColors.surface,
-          borderRadius: BorderRadius.circular(16),
-          border: Border.all(
-            color: _isCompleted ? AppColors.primaryLight : AppColors.border,
-          ),
-          boxShadow: const [
-            BoxShadow(
-              color: Color(0x0F000000),
-              blurRadius: 8,
-              offset: Offset(0, 2),
-            ),
-          ],
-        ),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            _categoryChip(lesson.category),
-            const SizedBox(height: 10),
-            Text(
-              lesson.title,
-              style: const TextStyle(
-                fontSize: 17,
-                fontWeight: FontWeight.bold,
-                color: AppColors.textPrimary,
-                height: 1.3,
-              ),
-            ),
-            const SizedBox(height: 8),
-            Text(
-              lesson.hook,
-              maxLines: 2,
-              overflow: TextOverflow.ellipsis,
-              style: const TextStyle(
-                fontSize: 13,
-                color: AppColors.textSecondary,
-                height: 1.4,
-              ),
-            ),
-            const SizedBox(height: 16),
-            Row(
-              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+      padding: const EdgeInsets.all(16),
+      borderRadius: 20,
+      child: Row(
+        children: [
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
               children: [
+                PillarChip(category: lesson.category, compact: true),
+                const SizedBox(height: 8),
                 Text(
-                  '${lesson.estimatedMinutes} min read',
-                  style: const TextStyle(
-                    fontSize: 12,
-                    color: AppColors.textTertiary,
+                  lesson.title,
+                  maxLines: 2,
+                  overflow: TextOverflow.ellipsis,
+                  style: TextStyle(
+                    fontSize: 15,
+                    fontWeight: FontWeight.bold,
+                    color: palette.textPrimary,
+                    height: 1.3,
                   ),
                 ),
+                const SizedBox(height: 6),
                 Text(
-                  _isCompleted ? 'Review lesson →' : 'Start →',
+                  '${lesson.estimatedMinutes} min read',
                   style: TextStyle(
-                    fontSize: 14,
-                    fontWeight: FontWeight.bold,
-                    color: _isCompleted
-                        ? AppColors.primaryDark
-                        : AppColors.primary,
+                    fontSize: 12,
+                    color: palette.textTertiary,
                   ),
                 ),
               ],
             ),
-          ],
-        ),
+          ),
+          const SizedBox(width: 12),
+          Text(
+            'Read →',
+            style: TextStyle(
+              fontSize: 13,
+              fontWeight: FontWeight.bold,
+              color: palette.primary,
+            ),
+          ),
+        ],
       ),
     );
   }
 
-  Widget _nextUpCard(Lesson lesson) {
-    return InkWell(
-      onTap: () => _openLesson(lesson),
-      borderRadius: BorderRadius.circular(16),
-      child: Container(
-        padding: const EdgeInsets.all(16),
-        decoration: BoxDecoration(
-          color: AppColors.surface,
-          borderRadius: BorderRadius.circular(16),
-          border: Border.all(color: AppColors.border),
-        ),
-        child: Row(
-          children: [
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  _categoryChip(lesson.category),
-                  const SizedBox(height: 8),
-                  Text(
-                    lesson.title,
-                    maxLines: 2,
-                    overflow: TextOverflow.ellipsis,
-                    style: const TextStyle(
-                      fontSize: 15,
-                      fontWeight: FontWeight.bold,
-                      color: AppColors.textPrimary,
-                      height: 1.3,
-                    ),
-                  ),
-                  const SizedBox(height: 6),
-                  Text(
-                    '${lesson.estimatedMinutes} min read',
-                    style: const TextStyle(
-                      fontSize: 12,
-                      color: AppColors.textTertiary,
-                    ),
-                  ),
-                ],
-              ),
-            ),
-            const SizedBox(width: 12),
-            const Text(
-              'Read →',
-              style: TextStyle(
-                fontSize: 13,
-                fontWeight: FontWeight.bold,
-                color: AppColors.primary,
-              ),
-            ),
-          ],
-        ),
-      ),
-    );
-  }
-
-  Widget _exploreCard(CategoryMeta meta) {
-    return InkWell(
+  Widget _exploreCard(AppPalette palette, CategoryMeta meta) {
+    final bg = meta.bgFor(palette.isDark);
+    final accent = meta.accentFor(palette.isDark);
+    return PressableScale(
       onTap: () => widget.onSelectCategory(meta.id),
-      borderRadius: BorderRadius.circular(12),
+      borderRadius: BorderRadius.circular(16),
       child: Container(
         padding: const EdgeInsets.symmetric(vertical: 16, horizontal: 12),
         decoration: BoxDecoration(
-          color: meta.bg,
-          borderRadius: BorderRadius.circular(12),
+          color: bg,
+          borderRadius: BorderRadius.circular(16),
         ),
         child: Column(
           children: [
-            Text(meta.emoji, style: const TextStyle(fontSize: 26)),
-            const SizedBox(height: 6),
+            Icon(meta.icon, size: 24, color: accent),
+            const SizedBox(height: 8),
             Text(
               meta.label,
               textAlign: TextAlign.center,
@@ -278,7 +241,7 @@ class _HomeScreenState extends State<HomeScreen> {
               style: TextStyle(
                 fontSize: 12,
                 fontWeight: FontWeight.w600,
-                color: meta.accent,
+                color: accent,
               ),
             ),
           ],
@@ -289,52 +252,61 @@ class _HomeScreenState extends State<HomeScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final palette = context.palette;
+
     return Scaffold(
-      backgroundColor: AppColors.background,
+      backgroundColor: palette.bg,
       body: SafeArea(
+        bottom: false,
         child: RefreshIndicator(
           onRefresh: _loadData,
-          color: AppColors.primary,
+          color: palette.primary,
+          backgroundColor: palette.surface,
           child: SingleChildScrollView(
             physics: const AlwaysScrollableScrollPhysics(),
-            padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 16),
+            padding: const EdgeInsets.fromLTRB(20, 16, 20, 104),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 // Header
                 Text(
                   _getGreeting(),
-                  style: const TextStyle(
-                    fontSize: 24,
-                    fontWeight: FontWeight.bold,
-                    color: AppColors.textPrimary,
+                  style: TextStyle(
+                    fontSize: 28,
+                    fontWeight: FontWeight.w700,
+                    letterSpacing: -0.6,
+                    color: palette.textPrimary,
                   ),
                 ),
                 const SizedBox(height: 4),
                 Text(
                   _getFormattedDate(),
-                  style: const TextStyle(
+                  style: TextStyle(
                     fontSize: 13,
-                    color: AppColors.textSecondary,
+                    color: palette.textSecondary,
                   ),
                 ),
                 const SizedBox(height: 16),
                 // Streak Row
                 Row(
                   children: [
-                    Text(
-                      _streak.currentStreak > 0 ? '🔥' : '🌱',
-                      style: const TextStyle(fontSize: 18),
+                    Icon(
+                      _streak.currentStreak > 0
+                          ? CupertinoIcons.flame_fill
+                          : CupertinoIcons.sparkles,
+                      size: 16,
+                      color: palette.streakActive,
                     ),
                     const SizedBox(width: 6),
                     Text(
                       _streak.currentStreak > 0
                           ? '${_streak.currentStreak} day streak'
                           : 'Start your streak today',
-                      style: const TextStyle(
+                      style: TextStyle(
                         fontSize: 13,
                         fontWeight: FontWeight.w600,
-                        color: AppColors.streakActive,
+                        color: palette.streakActive,
+                        fontFeatures: const [FontFeature.tabularFigures()],
                       ),
                     ),
                   ],
@@ -345,12 +317,12 @@ class _HomeScreenState extends State<HomeScreen> {
                   Row(
                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
                     children: [
-                      const Text(
+                      Text(
                         "TODAY'S LESSON",
                         style: TextStyle(
                           fontSize: 11,
                           fontWeight: FontWeight.bold,
-                          color: AppColors.textTertiary,
+                          color: palette.textTertiary,
                           letterSpacing: 1,
                         ),
                       ),
@@ -361,45 +333,45 @@ class _HomeScreenState extends State<HomeScreen> {
                             vertical: 2,
                           ),
                           decoration: BoxDecoration(
-                            color: AppColors.primaryPale,
+                            color: palette.primaryPale,
                             borderRadius: BorderRadius.circular(10),
                           ),
-                          child: const Text(
+                          child: Text(
                             '✓ Completed',
                             style: TextStyle(
                               fontSize: 11,
                               fontWeight: FontWeight.bold,
-                              color: AppColors.primary,
+                              color: palette.primary,
                             ),
                           ),
                         ),
                     ],
                   ),
                   const SizedBox(height: 8),
-                  _todayCard(_todaysLesson!),
+                  _todayCard(palette, _todaysLesson!),
                   if (_isCompleted && _nextUp != null) ...[
                     const SizedBox(height: 20),
-                    const Text(
+                    Text(
                       'NEXT UP TO SCROLL',
                       style: TextStyle(
                         fontSize: 11,
                         fontWeight: FontWeight.bold,
-                        color: AppColors.textTertiary,
+                        color: palette.textTertiary,
                         letterSpacing: 1,
                       ),
                     ),
                     const SizedBox(height: 8),
-                    _nextUpCard(_nextUp!),
+                    _nextUpCard(palette, _nextUp!),
                   ],
                 ],
                 const SizedBox(height: 32),
                 // Quick explore
-                const Text(
+                Text(
                   'EXPLORE TOPICS',
                   style: TextStyle(
                     fontSize: 11,
                     fontWeight: FontWeight.bold,
-                    color: AppColors.textTertiary,
+                    color: palette.textTertiary,
                     letterSpacing: 1,
                   ),
                 ),
@@ -414,7 +386,7 @@ class _HomeScreenState extends State<HomeScreen> {
                         for (final meta in categoryMeta.values)
                           SizedBox(
                             width: cardWidth,
-                            child: _exploreCard(meta),
+                            child: _exploreCard(palette, meta),
                           ),
                       ],
                     );

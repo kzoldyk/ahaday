@@ -1,3 +1,4 @@
+import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import '../constants/colors.dart';
 
@@ -98,6 +99,7 @@ class PlantVisual extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final palette = context.palette;
     final currentStage = getPlantStage(streak);
     final nextStageIndex = plantStages.indexOf(currentStage) + 1;
     final PlantStage? nextStage =
@@ -111,16 +113,9 @@ class PlantVisual extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.all(20),
       decoration: BoxDecoration(
-        color: AppColors.surface,
+        color: palette.surface,
         borderRadius: BorderRadius.circular(20),
-        border: Border.all(color: AppColors.border),
-        boxShadow: const [
-          BoxShadow(
-            color: Color(0x0D000000),
-            blurRadius: 10,
-            offset: Offset(0, 2),
-          ),
-        ],
+        border: Border.all(color: palette.border, width: 0.5),
       ),
       child: Column(
         children: [
@@ -130,26 +125,38 @@ class PlantVisual extends StatelessWidget {
               Container(
                 padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
                 decoration: BoxDecoration(
-                  color: AppColors.primaryPale,
+                  color: palette.primaryPale,
                   borderRadius: BorderRadius.circular(8),
                 ),
                 child: Text(
                   'LEVEL ${stageIndex + 1}: ${currentStage.name.toUpperCase()}',
-                  style: const TextStyle(
+                  style: TextStyle(
                     fontSize: 11,
                     fontWeight: FontWeight.bold,
-                    color: AppColors.primary,
+                    color: palette.primary,
                     letterSpacing: 0.8,
                   ),
                 ),
               ),
-              Text(
-                '🔥 $streak ${streak == 1 ? 'day' : 'days'}',
-                style: const TextStyle(
-                  fontSize: 14,
-                  fontWeight: FontWeight.bold,
-                  color: AppColors.accent,
-                ),
+              Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Icon(
+                    CupertinoIcons.flame_fill,
+                    size: 14,
+                    color: palette.accent,
+                  ),
+                  const SizedBox(width: 4),
+                  Text(
+                    '$streak ${streak == 1 ? 'day' : 'days'}',
+                    style: TextStyle(
+                      fontSize: 14,
+                      fontWeight: FontWeight.bold,
+                      color: palette.accent,
+                      fontFeatures: const [FontFeature.tabularFigures()],
+                    ),
+                  ),
+                ],
               ),
             ],
           ),
@@ -161,7 +168,7 @@ class PlantVisual extends StatelessWidget {
             alignment: Alignment.center,
             decoration: BoxDecoration(
               shape: BoxShape.circle,
-              color: AppColors.primaryPale.withValues(alpha: 0.6),
+              color: palette.primaryPale.withValues(alpha: 0.6),
             ),
             child: Text(
               currentStage.emoji,
@@ -172,10 +179,10 @@ class PlantVisual extends StatelessWidget {
           Text(
             '"${currentStage.quote}"',
             textAlign: TextAlign.center,
-            style: const TextStyle(
+            style: TextStyle(
               fontSize: 13,
               fontStyle: FontStyle.italic,
-              color: AppColors.textSecondary,
+              color: palette.textSecondary,
               height: 1.4,
             ),
           ),
@@ -186,18 +193,19 @@ class PlantVisual extends StatelessWidget {
               children: [
                 Text(
                   'Next: ${nextStage.name}',
-                  style: const TextStyle(
+                  style: TextStyle(
                     fontSize: 12,
                     fontWeight: FontWeight.w500,
-                    color: AppColors.textSecondary,
+                    color: palette.textSecondary,
                   ),
                 ),
                 Text(
                   '$daysToNext ${daysToNext == 1 ? 'day' : 'days'} left',
-                  style: const TextStyle(
+                  style: TextStyle(
                     fontSize: 12,
                     fontWeight: FontWeight.w600,
-                    color: AppColors.primary,
+                    color: palette.primary,
+                    fontFeatures: const [FontFeature.tabularFigures()],
                   ),
                 ),
               ],
@@ -208,24 +216,35 @@ class PlantVisual extends StatelessWidget {
               child: LinearProgressIndicator(
                 value: progress,
                 minHeight: 8,
-                backgroundColor: AppColors.border,
-                valueColor: const AlwaysStoppedAnimation<Color>(AppColors.primary),
+                backgroundColor: palette.border,
+                valueColor: AlwaysStoppedAnimation<Color>(palette.primary),
               ),
             ),
           ] else
             Container(
               padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 6),
               decoration: BoxDecoration(
-                color: AppColors.accentLight,
+                color: palette.accentLight,
                 borderRadius: BorderRadius.circular(12),
               ),
-              child: const Text(
-                '🌟 Master of Daily Growth',
-                style: TextStyle(
-                  fontSize: 12,
-                  fontWeight: FontWeight.bold,
-                  color: AppColors.accent,
-                ),
+              child: Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Icon(
+                    CupertinoIcons.star_fill,
+                    size: 13,
+                    color: palette.accent,
+                  ),
+                  const SizedBox(width: 6),
+                  Text(
+                    'Master of Daily Growth',
+                    style: TextStyle(
+                      fontSize: 12,
+                      fontWeight: FontWeight.bold,
+                      color: palette.accent,
+                    ),
+                  ),
+                ],
               ),
             ),
         ],

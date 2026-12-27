@@ -1,7 +1,9 @@
+import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import '../constants/colors.dart';
 import '../models/lesson.dart';
 import '../services/storage_service.dart';
+import '../widgets/ios_components.dart';
 import 'main_tab_screen.dart';
 
 const Map<String, String> _categoryDescriptions = {
@@ -46,63 +48,70 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
   }
 
   Widget _buildOptionCard({
-    required String emoji,
+    required AppPalette palette,
+    required IconData icon,
+    required Color iconColor,
+    required Color iconBg,
     required String title,
     required String desc,
     required bool isSelected,
     required VoidCallback onTap,
   }) {
-    return InkWell(
+    return InsetCard(
       onTap: onTap,
-      borderRadius: BorderRadius.circular(14),
-      child: Container(
-        padding: const EdgeInsets.all(16),
-        decoration: BoxDecoration(
-          color: isSelected ? AppColors.primaryPale : AppColors.surface,
-          borderRadius: BorderRadius.circular(14),
-          border: Border.all(
-            color: isSelected ? AppColors.primary : AppColors.border,
-            width: 1.5,
-          ),
-        ),
-        child: Row(
-          children: [
-            Text(emoji, style: const TextStyle(fontSize: 28)),
-            const SizedBox(width: 14),
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    title,
-                    style: const TextStyle(
-                      fontSize: 15,
-                      fontWeight: FontWeight.w600,
-                      color: AppColors.textPrimary,
-                    ),
-                  ),
-                  const SizedBox(height: 2),
-                  Text(
-                    desc,
-                    style: const TextStyle(
-                      fontSize: 12,
-                      color: AppColors.textSecondary,
-                      height: 1.3,
-                    ),
-                  ),
-                ],
-              ),
+      padding: const EdgeInsets.all(16),
+      borderRadius: 16,
+      backgroundColor: isSelected ? palette.primaryPale : palette.surface,
+      borderColor: isSelected ? palette.primary : palette.border,
+      borderWidth: isSelected ? 1.5 : 0.5,
+      child: Row(
+        children: [
+          Container(
+            width: 44,
+            height: 44,
+            alignment: Alignment.center,
+            decoration: BoxDecoration(
+              color: iconBg,
+              borderRadius: BorderRadius.circular(12),
             ),
-          ],
-        ),
+            child: Icon(icon, size: 22, color: iconColor),
+          ),
+          const SizedBox(width: 14),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  title,
+                  style: TextStyle(
+                    fontSize: 15,
+                    fontWeight: FontWeight.w600,
+                    color: palette.textPrimary,
+                  ),
+                ),
+                const SizedBox(height: 2),
+                Text(
+                  desc,
+                  style: TextStyle(
+                    fontSize: 12,
+                    color: palette.textSecondary,
+                    height: 1.3,
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ],
       ),
     );
   }
 
   @override
   Widget build(BuildContext context) {
+    final palette = context.palette;
+
     return Scaffold(
-      backgroundColor: AppColors.background,
+      backgroundColor: palette.bg,
       body: SafeArea(
         child: Column(
           children: [
@@ -115,9 +124,9 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                   _step > 1
                       ? TextButton(
                           onPressed: () => setState(() => _step = 1),
-                          child: const Text(
+                          child: Text(
                             '← Back',
-                            style: TextStyle(color: AppColors.textSecondary),
+                            style: TextStyle(color: palette.textSecondary),
                           ),
                         )
                       : const SizedBox(width: 72),
@@ -131,10 +140,10 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                         height: 8,
                         decoration: BoxDecoration(
                           color: isActive
-                              ? AppColors.primary
+                              ? palette.primary
                               : isCompleted
-                                  ? AppColors.primaryLight
-                                  : AppColors.border,
+                                  ? palette.primaryLight
+                                  : palette.border,
                           borderRadius: BorderRadius.circular(4),
                         ),
                       );
@@ -142,9 +151,9 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                   ),
                   TextButton(
                     onPressed: _finish,
-                    child: const Text(
+                    child: Text(
                       'Skip',
-                      style: TextStyle(color: AppColors.textSecondary),
+                      style: TextStyle(color: palette.textSecondary),
                     ),
                   ),
                 ],
@@ -161,35 +170,39 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     if (_step == 1) ...[
-                      const Text(
+                      Text(
                         'STEP 1 OF 2',
                         style: TextStyle(
                           fontSize: 11,
                           fontWeight: FontWeight.bold,
-                          color: AppColors.primary,
+                          color: palette.primary,
                           letterSpacing: 1.2,
                         ),
                       ),
                       const SizedBox(height: 4),
-                      const Text(
+                      Text(
                         'What do you want to scroll?',
                         style: TextStyle(
-                          fontSize: 24,
-                          fontWeight: FontWeight.bold,
-                          color: AppColors.textPrimary,
+                          fontSize: 28,
+                          fontWeight: FontWeight.w700,
+                          letterSpacing: -0.6,
+                          color: palette.textPrimary,
                         ),
                       ),
                       const SizedBox(height: 6),
-                      const Text(
+                      Text(
                         'One short, useful read every day. 1 to 3 minutes.',
                         style: TextStyle(
                           fontSize: 14,
-                          color: AppColors.textSecondary,
+                          color: palette.textSecondary,
                         ),
                       ),
                       const SizedBox(height: 24),
                       _buildOptionCard(
-                        emoji: '✨',
+                        palette: palette,
+                        icon: CupertinoIcons.sparkles,
+                        iconColor: palette.primary,
+                        iconBg: palette.primaryPale,
                         title: 'All topics',
                         desc: 'A mix from every pillar, rotated daily.',
                         isSelected: _focusArea == 'all',
@@ -198,7 +211,10 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                       const SizedBox(height: 12),
                       for (final meta in categoryMeta.values) ...[
                         _buildOptionCard(
-                          emoji: meta.emoji,
+                          palette: palette,
+                          icon: meta.icon,
+                          iconColor: meta.accentFor(palette.isDark),
+                          iconBg: meta.bgFor(palette.isDark),
                           title: meta.label,
                           desc: _categoryDescriptions[meta.id] ?? '',
                           isSelected: _focusArea == meta.id,
@@ -207,81 +223,88 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                         const SizedBox(height: 12),
                       ],
                     ] else ...[
-                      const Text(
+                      Text(
                         'STEP 2 OF 2',
                         style: TextStyle(
                           fontSize: 11,
                           fontWeight: FontWeight.bold,
-                          color: AppColors.primary,
+                          color: palette.primary,
                           letterSpacing: 1.2,
                         ),
                       ),
                       const SizedBox(height: 4),
-                      const Text(
+                      Text(
                         'What should we call you?',
                         style: TextStyle(
-                          fontSize: 24,
-                          fontWeight: FontWeight.bold,
-                          color: AppColors.textPrimary,
+                          fontSize: 28,
+                          fontWeight: FontWeight.w700,
+                          letterSpacing: -0.6,
+                          color: palette.textPrimary,
                         ),
                       ),
                       const SizedBox(height: 6),
-                      const Text(
+                      Text(
                         'Optional. No password, no email, no signup. Just a name for your greeting.',
                         style: TextStyle(
                           fontSize: 14,
-                          color: AppColors.textSecondary,
+                          color: palette.textSecondary,
                         ),
                       ),
                       const SizedBox(height: 24),
                       TextField(
                         controller: _nameController,
                         maxLength: 32,
-                        style: const TextStyle(
+                        style: TextStyle(
                           fontSize: 15,
-                          color: AppColors.textPrimary,
+                          color: palette.textPrimary,
                         ),
                         decoration: InputDecoration(
                           hintText: 'Your first name (optional)',
-                          hintStyle: const TextStyle(
-                            color: AppColors.textTertiary,
+                          hintStyle: TextStyle(
+                            color: palette.textTertiary,
                           ),
                           filled: true,
-                          fillColor: AppColors.surface,
+                          fillColor: palette.surface,
                           counterText: '',
                           border: OutlineInputBorder(
                             borderRadius: BorderRadius.circular(14),
-                            borderSide:
-                                const BorderSide(color: AppColors.border),
+                            borderSide: BorderSide(
+                              color: palette.border,
+                              width: 0.5,
+                            ),
                           ),
                           enabledBorder: OutlineInputBorder(
                             borderRadius: BorderRadius.circular(14),
-                            borderSide: const BorderSide(
-                              color: AppColors.border,
-                              width: 1.5,
+                            borderSide: BorderSide(
+                              color: palette.border,
+                              width: 1,
                             ),
                           ),
                           focusedBorder: OutlineInputBorder(
                             borderRadius: BorderRadius.circular(14),
-                            borderSide: const BorderSide(
-                              color: AppColors.primary,
-                              width: 2,
+                            borderSide: BorderSide(
+                              color: palette.primary,
+                              width: 1.5,
                             ),
                           ),
                         ),
                         onSubmitted: (_) => _finish(),
                       ),
                       const SizedBox(height: 16),
-                      const Row(
+                      Row(
                         children: [
-                          Text('🔒', style: TextStyle(fontSize: 14)),
-                          SizedBox(width: 6),
+                          Icon(
+                            CupertinoIcons.lock_fill,
+                            size: 14,
+                            color: palette.textTertiary,
+                          ),
+                          const SizedBox(width: 6),
                           Expanded(
                             child: Text(
                               'Your data stays strictly local on your device.',
                               style: TextStyle(
                                 fontSize: 12,
-                                color: AppColors.textTertiary,
+                                color: palette.textTertiary,
                               ),
                             ),
                           ),
@@ -294,8 +317,8 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                       height: 52,
                       child: ElevatedButton(
                         style: ElevatedButton.styleFrom(
-                          backgroundColor: AppColors.primary,
-                          foregroundColor: Colors.white,
+                          backgroundColor: palette.primary,
+                          foregroundColor: palette.onPrimary,
                           shape: RoundedRectangleBorder(
                             borderRadius: BorderRadius.circular(14),
                           ),

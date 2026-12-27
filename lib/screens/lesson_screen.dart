@@ -1,9 +1,11 @@
+import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:share_plus/share_plus.dart';
 import '../constants/colors.dart';
 import '../data/lessons.dart';
 import '../models/lesson.dart';
 import '../services/storage_service.dart';
+import '../widgets/ios_components.dart';
 
 class LessonScreen extends StatefulWidget {
   final Lesson lesson;
@@ -79,6 +81,7 @@ class _LessonScreenState extends State<LessonScreen> {
     setState(() => _isSaving = true);
     await StorageService.markLessonCompleted(widget.lesson.id);
     if (!mounted) return;
+    final palette = context.palette;
     setState(() {
       _isCompleted = true;
       _isSaving = false;
@@ -86,10 +89,13 @@ class _LessonScreenState extends State<LessonScreen> {
     await _loadNextLesson();
     if (!mounted) return;
     ScaffoldMessenger.of(context).showSnackBar(
-      const SnackBar(
-        content: Text('Lesson completed! Streak updated 🌱'),
-        backgroundColor: AppColors.primary,
-        duration: Duration(seconds: 2),
+      SnackBar(
+        content: Text(
+          'Lesson completed! Streak updated.',
+          style: TextStyle(color: palette.onPrimary),
+        ),
+        backgroundColor: palette.primary,
+        duration: const Duration(seconds: 2),
       ),
     );
   }
@@ -112,7 +118,7 @@ class _LessonScreenState extends State<LessonScreen> {
 
   Future<void> _handleShare() async {
     final lesson = widget.lesson;
-    final text = '💡 Today\'s ${lesson.estimatedMinutes}-minute insight from AhaDay:\n\n'
+    final text = 'Today\'s ${lesson.estimatedMinutes}-minute insight from AhaDay:\n\n'
         '"${lesson.takeaway}"\n\n'
         '- from "${lesson.title}"';
     try {
@@ -132,11 +138,11 @@ class _LessonScreenState extends State<LessonScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final palette = context.palette;
     final lesson = widget.lesson;
-    final meta = metaFor(lesson.category);
 
     return Scaffold(
-      backgroundColor: AppColors.background,
+      backgroundColor: palette.bg,
       body: SafeArea(
         child: Column(
           children: [
@@ -147,12 +153,10 @@ class _LessonScreenState extends State<LessonScreen> {
                 children: [
                   IconButton(
                     tooltip: 'Close',
-                    icon: const Text(
-                      '✕',
-                      style: TextStyle(
-                        fontSize: 18,
-                        color: AppColors.textSecondary,
-                      ),
+                    icon: Icon(
+                      CupertinoIcons.xmark,
+                      size: 20,
+                      color: palette.textSecondary,
                     ),
                     onPressed: () => Navigator.of(context).pop(),
                   ),
@@ -166,9 +170,9 @@ class _LessonScreenState extends State<LessonScreen> {
                           child: LinearProgressIndicator(
                             value: progress,
                             minHeight: 4,
-                            backgroundColor: AppColors.border,
-                            valueColor: const AlwaysStoppedAnimation<Color>(
-                              AppColors.primary,
+                            backgroundColor: palette.border,
+                            valueColor: AlwaysStoppedAnimation<Color>(
+                              palette.primary,
                             ),
                           ),
                         );
@@ -181,9 +185,10 @@ class _LessonScreenState extends State<LessonScreen> {
                     builder: (context, progress, _) {
                       return Text(
                         '${(progress * 100).round()}%',
-                        style: const TextStyle(
+                        style: TextStyle(
                           fontSize: 11,
-                          color: AppColors.textTertiary,
+                          color: palette.textTertiary,
+                          fontFeatures: const [FontFeature.tabularFigures()],
                         ),
                       );
                     },
@@ -203,40 +208,23 @@ class _LessonScreenState extends State<LessonScreen> {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     // Category Badge
-                    Container(
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: 10,
-                        vertical: 4,
-                      ),
-                      decoration: BoxDecoration(
-                        color: meta.bg,
-                        borderRadius: BorderRadius.circular(20),
-                      ),
-                      child: Text(
-                        '${meta.emoji} ${meta.shortLabel}',
-                        style: TextStyle(
-                          fontSize: 11,
-                          fontWeight: FontWeight.w600,
-                          color: meta.accent,
-                        ),
-                      ),
-                    ),
+                    PillarChip(category: lesson.category),
                     const SizedBox(height: 12),
                     Text(
                       lesson.title,
-                      style: const TextStyle(
+                      style: TextStyle(
                         fontSize: 22,
                         fontWeight: FontWeight.bold,
-                        color: AppColors.textPrimary,
+                        color: palette.textPrimary,
                         height: 1.25,
                       ),
                     ),
                     const SizedBox(height: 6),
                     Text(
                       '${lesson.estimatedMinutes} min read',
-                      style: const TextStyle(
+                      style: TextStyle(
                         fontSize: 13,
-                        color: AppColors.textTertiary,
+                        color: palette.textTertiary,
                       ),
                     ),
                     const SizedBox(height: 16),
@@ -244,15 +232,15 @@ class _LessonScreenState extends State<LessonScreen> {
                     Container(
                       padding: const EdgeInsets.all(16),
                       decoration: BoxDecoration(
-                        color: AppColors.primaryPale,
-                        borderRadius: BorderRadius.circular(12),
+                        color: palette.primaryPale,
+                        borderRadius: BorderRadius.circular(14),
                       ),
                       child: Text(
                         lesson.hook,
-                        style: const TextStyle(
+                        style: TextStyle(
                           fontSize: 15,
                           fontWeight: FontWeight.w500,
-                          color: AppColors.primary,
+                          color: palette.primary,
                           height: 1.4,
                         ),
                       ),
@@ -266,38 +254,34 @@ class _LessonScreenState extends State<LessonScreen> {
                             children: [
                               Text(
                                 section.heading,
-                                style: const TextStyle(
+                                style: TextStyle(
                                   fontSize: 16,
                                   fontWeight: FontWeight.bold,
-                                  color: AppColors.textPrimary,
+                                  color: palette.textPrimary,
                                 ),
                               ),
                               const SizedBox(height: 8),
                               _StructuredBody(section.body),
                               const SizedBox(height: 16),
-                              const Divider(color: AppColors.border),
+                              Divider(color: palette.border, thickness: 0.5),
                             ],
                           ),
                         )),
                     // Example
                     if (lesson.example != null) ...[
-                      Container(
+                      InsetCard(
                         padding: const EdgeInsets.all(16),
                         margin: const EdgeInsets.only(bottom: 16),
-                        decoration: BoxDecoration(
-                          color: AppColors.surface,
-                          borderRadius: BorderRadius.circular(12),
-                          border: Border.all(color: AppColors.border),
-                        ),
+                        borderRadius: 14,
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
-                            const Text(
+                            Text(
                               'REAL-WORLD EXAMPLE',
                               style: TextStyle(
                                 fontSize: 11,
                                 fontWeight: FontWeight.bold,
-                                color: AppColors.textSecondary,
+                                color: palette.textSecondary,
                                 letterSpacing: 0.8,
                               ),
                             ),
@@ -313,28 +297,31 @@ class _LessonScreenState extends State<LessonScreen> {
                         padding: const EdgeInsets.all(16),
                         margin: const EdgeInsets.only(bottom: 16),
                         decoration: BoxDecoration(
-                          color: const Color(0xFFFFF5F5),
-                          borderRadius: BorderRadius.circular(12),
-                          border: Border.all(color: const Color(0xFFFED7D7)),
+                          color: palette.errorBg,
+                          borderRadius: BorderRadius.circular(14),
+                          border: Border.all(
+                            color: palette.errorBorder,
+                            width: 0.5,
+                          ),
                         ),
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
-                            const Text(
+                            Text(
                               'COMMON MISTAKE',
                               style: TextStyle(
                                 fontSize: 11,
                                 fontWeight: FontWeight.bold,
-                                color: AppColors.error,
+                                color: palette.error,
                                 letterSpacing: 0.8,
                               ),
                             ),
                             const SizedBox(height: 6),
                             Text(
                               lesson.commonMistake!,
-                              style: const TextStyle(
+                              style: TextStyle(
                                 fontSize: 14,
-                                color: AppColors.textPrimary,
+                                color: palette.textPrimary,
                                 height: 1.4,
                               ),
                             ),
@@ -347,27 +334,27 @@ class _LessonScreenState extends State<LessonScreen> {
                       padding: const EdgeInsets.all(16),
                       margin: const EdgeInsets.only(bottom: 16),
                       decoration: BoxDecoration(
-                        color: AppColors.accentLight,
-                        borderRadius: BorderRadius.circular(12),
+                        color: palette.accentLight,
+                        borderRadius: BorderRadius.circular(14),
                       ),
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          const Text(
+                          Text(
                             'THINK ABOUT THIS',
                             style: TextStyle(
                               fontSize: 11,
                               fontWeight: FontWeight.bold,
-                              color: AppColors.accent,
+                              color: palette.accent,
                               letterSpacing: 0.8,
                             ),
                           ),
                           const SizedBox(height: 6),
                           Text(
                             lesson.reflection,
-                            style: const TextStyle(
+                            style: TextStyle(
                               fontSize: 14,
-                              color: AppColors.textPrimary,
+                              color: palette.textPrimary,
                               height: 1.4,
                             ),
                           ),
@@ -375,33 +362,31 @@ class _LessonScreenState extends State<LessonScreen> {
                       ),
                     ),
                     // Takeaway
-                    Container(
+                    InsetCard(
                       padding: const EdgeInsets.all(16),
                       margin: const EdgeInsets.only(bottom: 16),
-                      decoration: BoxDecoration(
-                        color: AppColors.surface,
-                        borderRadius: BorderRadius.circular(12),
-                        border: Border.all(color: AppColors.primaryLight),
-                      ),
+                      borderRadius: 14,
+                      borderColor: palette.primaryLight,
+                      borderWidth: 1,
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          const Text(
+                          Text(
                             'KEY TAKEAWAY',
                             style: TextStyle(
                               fontSize: 11,
                               fontWeight: FontWeight.bold,
-                              color: AppColors.primary,
+                              color: palette.primary,
                               letterSpacing: 0.8,
                             ),
                           ),
                           const SizedBox(height: 6),
                           Text(
                             lesson.takeaway,
-                            style: const TextStyle(
+                            style: TextStyle(
                               fontSize: 14,
                               fontWeight: FontWeight.w600,
-                              color: AppColors.textPrimary,
+                              color: palette.textPrimary,
                               height: 1.4,
                             ),
                           ),
@@ -411,9 +396,9 @@ class _LessonScreenState extends State<LessonScreen> {
                     // Source
                     Text(
                       'Source: ${lesson.source}',
-                      style: const TextStyle(
+                      style: TextStyle(
                         fontSize: 11,
-                        color: AppColors.textTertiary,
+                        color: palette.textTertiary,
                       ),
                     ),
                     const SizedBox(height: 24),
@@ -423,10 +408,10 @@ class _LessonScreenState extends State<LessonScreen> {
                       height: 50,
                       child: ElevatedButton(
                         style: ElevatedButton.styleFrom(
-                          backgroundColor: AppColors.primary,
-                          foregroundColor: Colors.white,
-                          disabledBackgroundColor: AppColors.primaryDark,
-                          disabledForegroundColor: Colors.white,
+                          backgroundColor: palette.primary,
+                          foregroundColor: palette.onPrimary,
+                          disabledBackgroundColor: palette.primaryDark,
+                          disabledForegroundColor: palette.onPrimary,
                           shape: RoundedRectangleBorder(
                             borderRadius: BorderRadius.circular(14),
                           ),
@@ -446,13 +431,13 @@ class _LessonScreenState extends State<LessonScreen> {
                     ),
                     const SizedBox(height: 10),
                     if (_nextLesson != null) ...[
-                      const Center(
+                      Center(
                         child: Text(
                           'KEEP SCROLLING',
                           style: TextStyle(
                             fontSize: 11,
                             fontWeight: FontWeight.bold,
-                            color: AppColors.textTertiary,
+                            color: palette.textTertiary,
                             letterSpacing: 1,
                           ),
                         ),
@@ -464,8 +449,8 @@ class _LessonScreenState extends State<LessonScreen> {
                       height: 50,
                       child: ElevatedButton(
                         style: ElevatedButton.styleFrom(
-                          backgroundColor: AppColors.primaryPale,
-                          foregroundColor: AppColors.primary,
+                          backgroundColor: palette.primaryPale,
+                          foregroundColor: palette.primary,
                           shape: RoundedRectangleBorder(
                             borderRadius: BorderRadius.circular(14),
                           ),
@@ -489,8 +474,8 @@ class _LessonScreenState extends State<LessonScreen> {
                       height: 50,
                       child: OutlinedButton(
                         style: OutlinedButton.styleFrom(
-                          foregroundColor: AppColors.primary,
-                          side: const BorderSide(color: AppColors.border),
+                          foregroundColor: palette.primary,
+                          side: BorderSide(color: palette.border),
                           shape: RoundedRectangleBorder(
                             borderRadius: BorderRadius.circular(14),
                           ),
@@ -525,14 +510,14 @@ class _StructuredBody extends StatelessWidget {
 
   const _StructuredBody(this.text);
 
-  static const TextStyle _bodyStyle = TextStyle(
-    fontSize: 15,
-    color: AppColors.textSecondary,
-    height: 1.5,
-  );
-
   @override
   Widget build(BuildContext context) {
+    final palette = context.palette;
+    final bodyStyle = TextStyle(
+      fontSize: 15,
+      color: palette.textSecondary,
+      height: 1.5,
+    );
     final lines = text
         .split('\n')
         .map((line) => line.trim())
@@ -545,75 +530,84 @@ class _StructuredBody extends StatelessWidget {
         for (int i = 0; i < lines.length; i++)
           Padding(
             padding: EdgeInsets.only(top: i == 0 ? 0 : 8),
-            child: _buildLine(lines[i]),
+            child: _buildLine(palette, bodyStyle, lines[i]),
           ),
       ],
     );
   }
 
-  Widget _buildLine(String line) {
+  Widget _buildLine(AppPalette palette, TextStyle bodyStyle, String line) {
     if (line.startsWith('• ')) {
       return _row(
-        leading: const Padding(
-          padding: EdgeInsets.only(top: 6),
+        leading: Padding(
+          padding: const EdgeInsets.only(top: 6),
           child: Text(
             '•',
             style: TextStyle(
               fontSize: 15,
               height: 1.4,
-              color: AppColors.textSecondary,
+              color: palette.textSecondary,
             ),
           ),
         ),
         text: line.substring(2),
+        bodyStyle: bodyStyle,
       );
     }
 
     if (line.startsWith('✓ ')) {
       return _callout(
-        icon: '✓',
+        icon: CupertinoIcons.checkmark,
         text: line.substring(2),
-        foreground: AppColors.primary,
-        background: const Color(0xFFECFDF3),
+        foreground: palette.primary,
+        background: palette.successBg,
+        bodyStyle: bodyStyle,
       );
     }
 
     if (line.startsWith('✕ ')) {
       return _callout(
-        icon: '✕',
+        icon: CupertinoIcons.xmark,
         text: line.substring(2),
-        foreground: AppColors.error,
-        background: const Color(0xFFFEF2F2),
+        foreground: palette.error,
+        background: palette.errorBg,
+        bodyStyle: bodyStyle,
       );
     }
 
     final numbered = RegExp(r'^(\d+)\.\s+(.*)$').firstMatch(line);
     if (numbered != null) {
       return _row(
-        leading: _numberBadge(numbered.group(1)!),
+        leading: _numberBadge(palette, numbered.group(1)!),
         text: numbered.group(2)!,
+        bodyStyle: bodyStyle,
       );
     }
 
-    return Text(line, style: _bodyStyle);
+    return Text(line, style: bodyStyle);
   }
 
-  Widget _row({required Widget leading, required String text}) {
+  Widget _row({
+    required Widget leading,
+    required String text,
+    required TextStyle bodyStyle,
+  }) {
     return Row(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         SizedBox(width: 24, child: leading),
         const SizedBox(width: 6),
-        Expanded(child: Text(text, style: _bodyStyle)),
+        Expanded(child: Text(text, style: bodyStyle)),
       ],
     );
   }
 
   Widget _callout({
-    required String icon,
+    required IconData icon,
     required String text,
     required Color foreground,
     required Color background,
+    required TextStyle bodyStyle,
   }) {
     return Container(
       width: double.infinity,
@@ -625,37 +619,33 @@ class _StructuredBody extends StatelessWidget {
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text(
-            icon,
-            style: TextStyle(
-              fontSize: 14,
-              fontWeight: FontWeight.bold,
-              color: foreground,
-              height: 1.4,
-            ),
+          Padding(
+            padding: const EdgeInsets.only(top: 3),
+            child: Icon(icon, size: 14, color: foreground),
           ),
           const SizedBox(width: 8),
-          Expanded(child: Text(text, style: _bodyStyle)),
+          Expanded(child: Text(text, style: bodyStyle)),
         ],
       ),
     );
   }
 
-  Widget _numberBadge(String number) {
+  Widget _numberBadge(AppPalette palette, String number) {
     return Container(
       width: 20,
       height: 20,
       alignment: Alignment.center,
-      decoration: const BoxDecoration(
+      decoration: BoxDecoration(
         shape: BoxShape.circle,
-        color: AppColors.primaryPale,
+        color: palette.primaryPale,
       ),
       child: Text(
         number,
-        style: const TextStyle(
-          fontSize: 10,
+        style: TextStyle(
+          fontSize: 11,
           fontWeight: FontWeight.bold,
-          color: AppColors.primary,
+          color: palette.primary,
+          fontFeatures: const [FontFeature.tabularFigures()],
         ),
       ),
     );

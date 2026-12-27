@@ -5,16 +5,17 @@ import 'package:ahaday/main.dart';
 import 'package:ahaday/data/lessons.dart';
 import 'package:ahaday/screens/explore_screen.dart';
 import 'package:ahaday/screens/progress_screen.dart';
+import 'package:ahaday/widgets/ios_components.dart';
 
 void main() {
   setUp(() {
     SharedPreferences.setMockInitialValues({});
   });
 
-  // Tapping bottom navigation by label; scoping to the NavigationBar keeps the
+  // Tapping bottom navigation by label; scoping to FrostedPillNavBar keeps the
   // match unambiguous even when a tab's body repeats a similar word.
   Finder navTab(String label) => find.descendant(
-        of: find.byType(NavigationBar),
+        of: find.byType(FrostedPillNavBar),
         matching: find.text(label),
       );
 

@@ -1,8 +1,10 @@
+import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import '../constants/colors.dart';
 import '../data/lessons.dart';
 import '../models/lesson.dart';
 import '../services/storage_service.dart';
+import '../widgets/ios_components.dart';
 import '../widgets/plant_visual.dart';
 import 'lesson_screen.dart';
 
@@ -52,41 +54,39 @@ class _ProgressScreenState extends State<ProgressScreen> {
   }
 
   Future<void> _openPreferences() async {
+    final palette = context.palette;
     await showModalBottomSheet<bool>(
       context: context,
       isScrollControlled: true,
-      backgroundColor: AppColors.surface,
+      backgroundColor: palette.surface,
       builder: (_) => _PreferencesSheet(initial: _profile),
     );
     _loadProgress();
   }
 
-  Widget _buildStatBox(String number, String label) {
+  Widget _buildStatBox(AppPalette palette, String number, String label) {
     return Expanded(
-      child: Container(
+      child: InsetCard(
         padding: const EdgeInsets.symmetric(vertical: 14),
-        decoration: BoxDecoration(
-          color: AppColors.surface,
-          borderRadius: BorderRadius.circular(14),
-          border: Border.all(color: AppColors.border),
-        ),
+        borderRadius: 16,
         child: Column(
           children: [
             Text(
               number,
-              style: const TextStyle(
+              style: TextStyle(
                 fontSize: 20,
                 fontWeight: FontWeight.bold,
-                color: AppColors.primary,
+                color: palette.primary,
+                fontFeatures: const [FontFeature.tabularFigures()],
               ),
             ),
             const SizedBox(height: 2),
             Text(
               label,
-              style: const TextStyle(
+              style: TextStyle(
                 fontSize: 11,
                 fontWeight: FontWeight.w500,
-                color: AppColors.textTertiary,
+                color: palette.textTertiary,
               ),
             ),
           ],
@@ -97,39 +97,44 @@ class _ProgressScreenState extends State<ProgressScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final palette = context.palette;
+
     return Scaffold(
-      backgroundColor: AppColors.background,
+      backgroundColor: palette.bg,
       body: SafeArea(
+        bottom: false,
         child: RefreshIndicator(
           onRefresh: _loadProgress,
-          color: AppColors.primary,
+          color: palette.primary,
+          backgroundColor: palette.surface,
           child: SingleChildScrollView(
             physics: const AlwaysScrollableScrollPhysics(),
-            padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 16),
+            padding: const EdgeInsets.fromLTRB(20, 16, 20, 104),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Row(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    const Expanded(
+                    Expanded(
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
                           Text(
                             'Your Growth',
                             style: TextStyle(
-                              fontSize: 24,
-                              fontWeight: FontWeight.bold,
-                              color: AppColors.textPrimary,
+                              fontSize: 28,
+                              fontWeight: FontWeight.w700,
+                              letterSpacing: -0.6,
+                              color: palette.textPrimary,
                             ),
                           ),
-                          SizedBox(height: 4),
+                          const SizedBox(height: 4),
                           Text(
                             'One small root at a time.',
                             style: TextStyle(
                               fontSize: 13,
-                              color: AppColors.textSecondary,
+                              color: palette.textSecondary,
                             ),
                           ),
                         ],
@@ -137,9 +142,9 @@ class _ProgressScreenState extends State<ProgressScreen> {
                     ),
                     IconButton(
                       tooltip: 'Preferences',
-                      icon: const Icon(
-                        Icons.settings_outlined,
-                        color: AppColors.textPrimary,
+                      icon: Icon(
+                        CupertinoIcons.gear,
+                        color: palette.textPrimary,
                       ),
                       onPressed: _openPreferences,
                     ),
@@ -153,74 +158,85 @@ class _ProgressScreenState extends State<ProgressScreen> {
                 Row(
                   children: [
                     _buildStatBox(
+                      palette,
                       '${_streak.currentStreak}',
                       'Current Streak',
                     ),
                     const SizedBox(width: 8),
-                    _buildStatBox('${_streak.longestStreak}', 'Best Streak'),
+                    _buildStatBox(
+                      palette,
+                      '${_streak.longestStreak}',
+                      'Best Streak',
+                    ),
                     const SizedBox(width: 8),
-                    _buildStatBox('${_completedIds.length}', 'Completed'),
+                    _buildStatBox(
+                      palette,
+                      '${_completedIds.length}',
+                      'Completed',
+                    ),
                   ],
                 ),
                 const SizedBox(height: 28),
                 // History
-                const Text(
+                Text(
                   'LESSONS COMPLETED',
                   style: TextStyle(
                     fontSize: 11,
                     fontWeight: FontWeight.bold,
-                    color: AppColors.textTertiary,
+                    color: palette.textTertiary,
                     letterSpacing: 1,
                   ),
                 ),
                 const SizedBox(height: 12),
                 if (_completedIds.isEmpty)
-                  Container(
-                    width: double.infinity,
+                  InsetCard(
                     padding: const EdgeInsets.all(24),
-                    decoration: BoxDecoration(
-                      color: AppColors.surface,
-                      borderRadius: BorderRadius.circular(16),
-                      border: Border.all(color: AppColors.border),
-                    ),
-                    child: Column(
-                      children: [
-                        const Text('🌱', style: TextStyle(fontSize: 36)),
-                        const SizedBox(height: 8),
-                        const Text(
-                          'No lessons completed yet',
-                          style: TextStyle(
-                            fontSize: 15,
-                            fontWeight: FontWeight.bold,
-                            color: AppColors.textPrimary,
+                    borderRadius: 20,
+                    child: SizedBox(
+                      width: double.infinity,
+                      child: Column(
+                        children: [
+                          Icon(
+                            CupertinoIcons.leaf_arrow_circlepath,
+                            size: 36,
+                            color: palette.primary,
                           ),
-                        ),
-                        const SizedBox(height: 4),
-                        const Text(
-                          'Take a minute today to complete your first lesson and plant your seed.',
-                          textAlign: TextAlign.center,
-                          style: TextStyle(
-                            fontSize: 13,
-                            color: AppColors.textSecondary,
-                          ),
-                        ),
-                        const SizedBox(height: 16),
-                        ElevatedButton(
-                          style: ElevatedButton.styleFrom(
-                            backgroundColor: AppColors.primaryPale,
-                            foregroundColor: AppColors.primary,
-                            elevation: 0,
-                            shape: RoundedRectangleBorder(
-                              borderRadius: BorderRadius.circular(12),
+                          const SizedBox(height: 10),
+                          Text(
+                            'No lessons completed yet',
+                            style: TextStyle(
+                              fontSize: 15,
+                              fontWeight: FontWeight.bold,
+                              color: palette.textPrimary,
                             ),
                           ),
-                          onPressed: () => widget.onNavigateTab(0),
-                          child: const Text(
-                            'Start Today\'s Lesson →',
-                            style: TextStyle(fontWeight: FontWeight.bold),
+                          const SizedBox(height: 4),
+                          Text(
+                            'Take a minute today to complete your first lesson and plant your seed.',
+                            textAlign: TextAlign.center,
+                            style: TextStyle(
+                              fontSize: 13,
+                              color: palette.textSecondary,
+                            ),
                           ),
-                        ),
-                      ],
+                          const SizedBox(height: 16),
+                          ElevatedButton(
+                            style: ElevatedButton.styleFrom(
+                              backgroundColor: palette.primaryPale,
+                              foregroundColor: palette.primary,
+                              elevation: 0,
+                              shape: RoundedRectangleBorder(
+                                borderRadius: BorderRadius.circular(12),
+                              ),
+                            ),
+                            onPressed: () => widget.onNavigateTab(0),
+                            child: const Text(
+                              'Start Today\'s Lesson →',
+                              style: TextStyle(fontWeight: FontWeight.bold),
+                            ),
+                          ),
+                        ],
+                      ),
                     ),
                   )
                 else
@@ -232,9 +248,9 @@ class _ProgressScreenState extends State<ProgressScreen> {
                     itemBuilder: (context, index) {
                       final id = _completedIds[index];
                       final lesson = getLessonById(id);
-                      final meta = metaFor(lesson?.category ?? 'other');
+                      final category = lesson?.category ?? 'other';
 
-                      return InkWell(
+                      return InsetCard(
                         onTap: () async {
                           if (lesson != null) {
                             await Navigator.of(context).push(
@@ -245,61 +261,45 @@ class _ProgressScreenState extends State<ProgressScreen> {
                             _loadProgress();
                           }
                         },
-                        borderRadius: BorderRadius.circular(12),
-                        child: Container(
-                          padding: const EdgeInsets.all(14),
-                          decoration: BoxDecoration(
-                            color: AppColors.surface,
-                            borderRadius: BorderRadius.circular(12),
-                            border: Border.all(color: AppColors.border),
-                          ),
-                          child: Row(
-                            children: [
-                              Container(
-                                width: 24,
-                                height: 24,
-                                alignment: Alignment.center,
-                                decoration: const BoxDecoration(
-                                  shape: BoxShape.circle,
-                                  color: AppColors.primaryPale,
-                                ),
-                                child: const Text(
-                                  '✓',
-                                  style: TextStyle(
-                                    fontSize: 12,
-                                    fontWeight: FontWeight.bold,
-                                    color: AppColors.primary,
+                        padding: const EdgeInsets.all(14),
+                        borderRadius: 16,
+                        child: Row(
+                          children: [
+                            Container(
+                              width: 24,
+                              height: 24,
+                              alignment: Alignment.center,
+                              decoration: BoxDecoration(
+                                shape: BoxShape.circle,
+                                color: palette.primaryPale,
+                              ),
+                              child: Icon(
+                                CupertinoIcons.checkmark,
+                                size: 13,
+                                color: palette.primary,
+                              ),
+                            ),
+                            const SizedBox(width: 12),
+                            Expanded(
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  Text(
+                                    lesson?.title ?? id,
+                                    maxLines: 1,
+                                    overflow: TextOverflow.ellipsis,
+                                    style: TextStyle(
+                                      fontSize: 14,
+                                      fontWeight: FontWeight.w600,
+                                      color: palette.textPrimary,
+                                    ),
                                   ),
-                                ),
+                                  const SizedBox(height: 4),
+                                  PillarChip(category: category, compact: true),
+                                ],
                               ),
-                              const SizedBox(width: 12),
-                              Expanded(
-                                child: Column(
-                                  crossAxisAlignment: CrossAxisAlignment.start,
-                                  children: [
-                                    Text(
-                                      lesson?.title ?? id,
-                                      maxLines: 1,
-                                      overflow: TextOverflow.ellipsis,
-                                      style: const TextStyle(
-                                        fontSize: 14,
-                                        fontWeight: FontWeight.w600,
-                                        color: AppColors.textPrimary,
-                                      ),
-                                    ),
-                                    const SizedBox(height: 2),
-                                    Text(
-                                      '${meta.emoji} ${meta.shortLabel}',
-                                      style: TextStyle(
-                                        fontSize: 11,
-                                        color: meta.accent,
-                                      ),
-                                    ),
-                                  ],
-                                ),
-                              ),
-                            ],
-                          ),
+                            ),
+                          ],
                         ),
                       );
                     },
@@ -354,33 +354,49 @@ class _PreferencesSheetState extends State<_PreferencesSheet> {
     Navigator.of(context).pop(true);
   }
 
-  Widget _focusPill(String label, String value, CategoryMeta? meta) {
+  Widget _focusPill(
+    AppPalette palette,
+    String label,
+    String value,
+    CategoryMeta? meta,
+  ) {
     final isSelected = _focusArea == value;
-    return InkWell(
+    final selectedBg = meta?.bgFor(palette.isDark) ?? palette.primaryPale;
+    final selectedFg = meta?.accentFor(palette.isDark) ?? palette.primary;
+
+    return PressableScale(
       onTap: () => setState(() => _focusArea = value),
       borderRadius: BorderRadius.circular(20),
       child: Container(
         padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
         decoration: BoxDecoration(
-          color: isSelected
-              ? (meta?.bg ?? AppColors.primaryPale)
-              : AppColors.background,
+          color: isSelected ? selectedBg : palette.bg,
           borderRadius: BorderRadius.circular(20),
           border: Border.all(
-            color: isSelected
-                ? (meta?.accent ?? AppColors.primary)
-                : AppColors.border,
+            color: isSelected ? selectedFg : palette.border,
+            width: isSelected ? 1 : 0.5,
           ),
         ),
-        child: Text(
-          label,
-          style: TextStyle(
-            fontSize: 12,
-            fontWeight: isSelected ? FontWeight.bold : FontWeight.w500,
-            color: isSelected
-                ? (meta?.accent ?? AppColors.primary)
-                : AppColors.textSecondary,
-          ),
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            if (meta != null) ...[
+              Icon(
+                meta.icon,
+                size: 12,
+                color: isSelected ? selectedFg : palette.textSecondary,
+              ),
+              const SizedBox(width: 5),
+            ],
+            Text(
+              label,
+              style: TextStyle(
+                fontSize: 12,
+                fontWeight: isSelected ? FontWeight.bold : FontWeight.w500,
+                color: isSelected ? selectedFg : palette.textSecondary,
+              ),
+            ),
+          ],
         ),
       ),
     );
@@ -388,6 +404,7 @@ class _PreferencesSheetState extends State<_PreferencesSheet> {
 
   @override
   Widget build(BuildContext context) {
+    final palette = context.palette;
     final bottomInset = MediaQuery.of(context).viewInsets.bottom;
     return Padding(
       padding: EdgeInsets.fromLTRB(20, 20, 20, 20 + bottomInset),
@@ -396,56 +413,55 @@ class _PreferencesSheetState extends State<_PreferencesSheet> {
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            const Text(
+            Text(
               'Preferences',
               style: TextStyle(
                 fontSize: 18,
                 fontWeight: FontWeight.bold,
-                color: AppColors.textPrimary,
+                color: palette.textPrimary,
               ),
             ),
             const SizedBox(height: 16),
-            const Text(
+            Text(
               'Name',
               style: TextStyle(
                 fontSize: 12,
                 fontWeight: FontWeight.w600,
-                color: AppColors.textSecondary,
+                color: palette.textSecondary,
               ),
             ),
             const SizedBox(height: 6),
             TextField(
               controller: _nameController,
               maxLength: 32,
-              style: const TextStyle(fontSize: 14, color: AppColors.textPrimary),
+              style: TextStyle(fontSize: 14, color: palette.textPrimary),
               decoration: InputDecoration(
                 hintText: 'Your first name (optional)',
-                hintStyle: const TextStyle(color: AppColors.textTertiary),
+                hintStyle: TextStyle(color: palette.textTertiary),
                 filled: true,
-                fillColor: AppColors.background,
+                fillColor: palette.bg,
                 counterText: '',
                 border: OutlineInputBorder(
                   borderRadius: BorderRadius.circular(12),
-                  borderSide: const BorderSide(color: AppColors.border),
+                  borderSide: BorderSide(color: palette.border, width: 0.5),
                 ),
                 enabledBorder: OutlineInputBorder(
                   borderRadius: BorderRadius.circular(12),
-                  borderSide: const BorderSide(color: AppColors.border),
+                  borderSide: BorderSide(color: palette.border, width: 0.5),
                 ),
                 focusedBorder: OutlineInputBorder(
                   borderRadius: BorderRadius.circular(12),
-                  borderSide:
-                      const BorderSide(color: AppColors.primary, width: 2),
+                  borderSide: BorderSide(color: palette.primary, width: 1.5),
                 ),
               ),
             ),
             const SizedBox(height: 16),
-            const Text(
+            Text(
               'What do you want to scroll?',
               style: TextStyle(
                 fontSize: 12,
                 fontWeight: FontWeight.w600,
-                color: AppColors.textSecondary,
+                color: palette.textSecondary,
               ),
             ),
             const SizedBox(height: 8),
@@ -453,9 +469,9 @@ class _PreferencesSheetState extends State<_PreferencesSheet> {
               spacing: 8,
               runSpacing: 8,
               children: [
-                _focusPill('All topics', 'all', null),
+                _focusPill(palette, 'All topics', 'all', null),
                 for (final meta in categoryMeta.values)
-                  _focusPill('${meta.emoji} ${meta.shortLabel}', meta.id, meta),
+                  _focusPill(palette, meta.shortLabel, meta.id, meta),
               ],
             ),
             const SizedBox(height: 20),
@@ -464,8 +480,8 @@ class _PreferencesSheetState extends State<_PreferencesSheet> {
               height: 48,
               child: ElevatedButton(
                 style: ElevatedButton.styleFrom(
-                  backgroundColor: AppColors.primary,
-                  foregroundColor: Colors.white,
+                  backgroundColor: palette.primary,
+                  foregroundColor: palette.onPrimary,
                   elevation: 0,
                   shape: RoundedRectangleBorder(
                     borderRadius: BorderRadius.circular(12),

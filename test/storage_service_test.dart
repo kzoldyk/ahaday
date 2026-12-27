@@ -240,4 +240,220 @@ void main() {
       expect(plantProgress(30), 1.0);
     });
   });
+
+  group('saved lessons (bookmarks)', () {
+    test('defaults to empty list when missing or corrupt', () async {
+      expect(await StorageService.getSavedLessonIds(), isEmpty);
+      expect(await StorageService.isLessonSaved('lesson-h01'), isFalse);
+
+      SharedPreferences.setMockInitialValues({
+        '@ahaday_saved_lessons': 'not-a-list',
+      });
+      expect(await StorageService.getSavedLessonIds(), isEmpty);
+    });
+
+    test('toggles saved state, keeps newest first, and bumps revision', () async {
+      final start = StorageService.revision.value;
+
+      expect(await StorageService.toggleSavedLesson('lesson-h01'), isTrue);
+      expect(await StorageService.toggleSavedLesson('lesson-m01'), isTrue);
+      expect(await StorageService.isLessonSaved('lesson-h01'), isTrue);
+      expect(
+        await StorageService.getSavedLessonIds(),
+        <String>['lesson-m01', 'lesson-h01'],
+      );
+      expect(StorageService.revision.value, start + 2);
+
+      expect(await StorageService.toggleSavedLesson('lesson-h01'), isFalse);
+      expect(await StorageService.isLessonSaved('lesson-h01'), isFalse);
+      expect(await StorageService.getSavedLessonIds(), <String>['lesson-m01']);
+      expect(StorageService.revision.value, start + 3);
+    });
+  });
+
+  group('theme mode', () {
+    test('defaults to system when missing, unknown, or corrupt', () async {
+      expect(await StorageService.getThemeMode(), 'system');
+
+      SharedPreferences.setMockInitialValues({
+        '@ahaday_theme_mode': 'neon-purple',
+      });
+      expect(await StorageService.getThemeMode(), 'system');
+
+      SharedPreferences.setMockInitialValues({
+        '@ahaday_theme_mode': 42,
+      });
+      expect(await StorageService.getThemeMode(), 'system');
+    });
+
+    test('persists valid theme modes and normalizes invalid input', () async {
+      final start = StorageService.revision.value;
+      for (final mode in <String>['light', 'warm', 'dark', 'system']) {
+        await StorageService.setThemeMode(mode);
+        expect(await StorageService.getThemeMode(), mode);
+      }
+      await StorageService.setThemeMode('invalid');
+      expect(await StorageService.getThemeMode(), 'system');
+      expect(StorageService.revision.value, start + 5);
+    });
+  });
+
+  group('daily goal', () {
+    test('defaults to 5 when missing, invalid, or corrupt', () async {
+      expect(await StorageService.getDailyGoal(), 5);
+
+      SharedPreferences.setMockInitialValues({
+        '@ahaday_daily_goal': 99,
+      });
+      expect(await StorageService.getDailyGoal(), 5);
+
+      SharedPreferences.setMockInitialValues({
+        '@ahaday_daily_goal': 'five',
+      });
+      expect(await StorageService.getDailyGoal(), 5);
+    });
+
+    test('persists valid options 3, 5, 10, 0 and normalizes invalid ones',
+        () async {
+      final start = StorageService.revision.value;
+      for (final goal in <int>[3, 5, 10, 0]) {
+        await StorageService.setDailyGoal(goal);
+        expect(await StorageService.getDailyGoal(), goal);
+      }
+      await StorageService.setDailyGoal(7);
+      expect(await StorageService.getDailyGoal(), 5);
+      expect(StorageService.revision.value, start + 5);
+    });
+  });
+
+  group('feed count today', () {
+    test('defaults to 0 when missing, negative, or corrupt', () async {
+      expect(await StorageService.getFeedCountToday(), 0);
+
+      SharedPreferences.setMockInitialValues({
+        '@ahaday_feed_count_date': StorageService.todayKey(),
+        '@ahaday_feed_count_today': -3,
+      });
+      expect(await StorageService.getFeedCountToday(), 0);
+
+      SharedPreferences.setMockInitialValues({
+        '@ahaday_feed_count_date': StorageService.todayKey(),
+        '@ahaday_feed_count_today': 'bad',
+      });
+      expect(await StorageService.getFeedCountToday(), 0);
+    });
+
+    test('increments within today and resets on a new calendar date', () async {
+      final start = StorageService.revision.value;
+      expect(await StorageService.incrementFeedCountToday(), 1);
+      expect(await StorageService.incrementFeedCountToday(), 2);
+      expect(await StorageService.getFeedCountToday(), 2);
+      expect(StorageService.revision.value, start + 2);
+
+      SharedPreferences.setMockInitialValues({
+        '@ahaday_feed_count_date': '2020-01-01',
+        '@ahaday_feed_count_today': 9,
+      });
+      expect(await StorageService.getFeedCountToday(), 0);
+      expect(await StorageService.incrementFeedCountToday(), 1);
+    });
+  });
+
+  group('completed dates', () {
+    test('defaults to empty list when missing or corrupt', () async {
+      expect(await StorageService.getCompletedDates(), isEmpty);
+
+      SharedPreferences.setMockInitialValues({
+        '@ahaday_completed_dates': 'not-a-list',
+      });
+      expect(await StorageService.getCompletedDates(), isEmpty);
+    });
+
+    test('records today once when new lessons are completed', () async {
+      final today = StorageService.todayKey();
+      await StorageService.markLessonCompleted('lesson-h01');
+      await StorageService.markLessonCompleted('lesson-c01');
+      await StorageService.markLessonCompleted('lesson-h01');
+
+      final dates = await StorageService.getCompletedDates();
+      expect(dates, <String>[today]);
+    });
+  });
+
+  group('action pins', () {
+    test('defaults to empty and skips corrupt JSON or malformed entries',
+        () async {
+      expect(await StorageService.getActionPins(), isEmpty);
+
+      SharedPreferences.setMockInitialValues({
+        '@ahaday_action_pins': '{broken json',
+      });
+      expect(await StorageService.getActionPins(), isEmpty);
+
+      SharedPreferences.setMockInitialValues({
+        '@ahaday_action_pins': jsonEncode([
+          {'id': 'bad'},
+          'not-a-map',
+          {
+            'id': 'ok-1',
+            'text': 'Check AutoPay',
+            'done': true,
+            'lessonId': 'lesson-m01',
+          },
+        ]),
+      });
+      final pins = await StorageService.getActionPins();
+      expect(pins.length, 1);
+      expect(pins.first.id, 'ok-1');
+      expect(pins.first.text, 'Check AutoPay');
+      expect(pins.first.done, isTrue);
+      expect(pins.first.lessonId, 'lesson-m01');
+    });
+
+    test('adds, toggles, deletes pins, rejects blank text, and bumps revision',
+        () async {
+      await expectLater(
+        StorageService.addActionPin('   '),
+        throwsArgumentError,
+      );
+
+      final start = StorageService.revision.value;
+      final first = await StorageService.addActionPin(
+        '  Audit UPI mandates  ',
+        lessonId: 'lesson-m01',
+      );
+      final second = await StorageService.addActionPin('Ask for fee waiver');
+
+      expect(first.text, 'Audit UPI mandates');
+      expect(first.done, isFalse);
+      expect(first.lessonId, 'lesson-m01');
+      expect(second.id, isNot(first.id));
+      expect(
+        (await StorageService.getActionPins()).map((p) => p.id).toList(),
+        <String>[second.id, first.id],
+      );
+      expect(StorageService.revision.value, start + 2);
+
+      expect(await StorageService.toggleActionPin(first.id), isTrue);
+      expect(
+        (await StorageService.getActionPins())
+            .firstWhere((p) => p.id == first.id)
+            .done,
+        isTrue,
+      );
+      expect(StorageService.revision.value, start + 3);
+
+      // Missing id is a safe no-op without bumping revision.
+      expect(await StorageService.toggleActionPin('missing-id'), isFalse);
+      await StorageService.deleteActionPin('missing-id');
+      expect(StorageService.revision.value, start + 3);
+
+      await StorageService.deleteActionPin(second.id);
+      expect(
+        (await StorageService.getActionPins()).map((p) => p.id).toList(),
+        <String>[first.id],
+      );
+      expect(StorageService.revision.value, start + 4);
+    });
+  });
 }
