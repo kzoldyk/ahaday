@@ -56,6 +56,18 @@ void main() {
       expect(myths, 16);
     });
 
+    test('every quickBite links to a valid full lesson via lessonId', () {
+      for (final item in quickBites) {
+        expect(item.lessonId, isNotNull, reason: '${item.id}: missing lessonId');
+        final lesson = getLessonById(item.lessonId!);
+        expect(
+          lesson,
+          isNotNull,
+          reason: '${item.id}: lessonId "${item.lessonId}" not found',
+        );
+      }
+    });
+
     test('zero em dashes, non-empty sources, valid myth/fact verdicts', () {
       for (final item in quickBites) {
         final fields = <String>[
