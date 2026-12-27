@@ -2,6 +2,7 @@ import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import '../widgets/ios_components.dart';
 import 'explore_screen.dart';
+import 'feed_screen.dart';
 import 'home_screen.dart';
 import 'progress_screen.dart';
 
@@ -23,6 +24,11 @@ class _MainTabScreenState extends State<MainTabScreen> {
       icon: CupertinoIcons.sun_max,
       activeIcon: CupertinoIcons.sun_max_fill,
       label: 'Today',
+    ),
+    PillNavItem(
+      icon: CupertinoIcons.rectangle_stack,
+      activeIcon: CupertinoIcons.rectangle_stack_fill,
+      label: 'Feed',
     ),
     PillNavItem(
       icon: CupertinoIcons.search,
@@ -54,13 +60,28 @@ class _MainTabScreenState extends State<MainTabScreen> {
 
   void _openCategory(String category) {
     _exploreCategory.value = category;
-    _onTabSelected(1);
+    _onTabSelected(2);
+  }
+
+  void _openQuickReset() {
+    Navigator.of(context).push(
+      CupertinoPageRoute(
+        fullscreenDialog: true,
+        builder: (_) => const FeedScreen(quickReset: true),
+      ),
+    );
   }
 
   @override
   Widget build(BuildContext context) {
     final screens = [
-      HomeScreen(onSelectCategory: _openCategory),
+      HomeScreen(
+        onSelectCategory: _openCategory,
+        onStartFeed: () => _onTabSelected(1),
+        onQuickReset: _openQuickReset,
+        onOpenGrowth: () => _onTabSelected(3),
+      ),
+      FeedScreen(onDoneForToday: () => _onTabSelected(0)),
       ExploreScreen(categoryFilter: _exploreCategory),
       ProgressScreen(onNavigateTab: _onTabSelected),
     ];

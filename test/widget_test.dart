@@ -4,6 +4,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'package:ahaday/main.dart';
 import 'package:ahaday/data/lessons.dart';
 import 'package:ahaday/screens/explore_screen.dart';
+import 'package:ahaday/screens/feed_screen.dart';
 import 'package:ahaday/screens/progress_screen.dart';
 import 'package:ahaday/widgets/ios_components.dart';
 
@@ -50,8 +51,16 @@ void main() {
     await tester.pump(const Duration(milliseconds: 200));
     await tester.pumpAndSettle();
 
-    // Home tab shows today's lesson with a Start action.
+    // 4-tab navigation bar is present.
+    expect(navTab('Today'), findsOneWidget);
+    expect(navTab('Feed'), findsOneWidget);
+    expect(navTab('Explore'), findsOneWidget);
+    expect(navTab('Growth'), findsOneWidget);
+
+    // Home tab shows today's deep read and hero scroll CTA.
     final firstLesson = allLessons.first;
+    expect(find.text('Start 5-card scroll'), findsOneWidget);
+    expect(find.text('Urge to scroll? 2-min reset'), findsOneWidget);
     expect(find.text('Start →'), findsOneWidget);
     expect(find.text(firstLesson.title), findsWidgets);
 
@@ -102,5 +111,38 @@ void main() {
       ),
       findsOneWidget,
     );
+  });
+
+  testWidgets('Start scroll switches to Feed tab and 2-min reset opens modal',
+      (WidgetTester tester) async {
+    tester.view.physicalSize = const Size(1200, 2600);
+    tester.view.devicePixelRatio = 1.0;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+
+    await tester.pumpWidget(const AhaDayApp(isOnboarded: true));
+    await tester.pumpAndSettle();
+
+    // Primary CTA jumps to the Feed tab.
+    await tester.tap(find.text('Start 5-card scroll'));
+    await tester.pumpAndSettle();
+    expect(
+      find.descendant(
+        of: find.byType(FeedScreen),
+        matching: find.text('0 / 5 today'),
+      ),
+      findsOneWidget,
+    );
+
+    // Return to Today and launch 2-min reset modal.
+    await tester.tap(navTab('Today'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Urge to scroll? 2-min reset'));
+    await tester.pumpAndSettle();
+    expect(find.text('0 / 3 reset'), findsOneWidget);
+
+    await tester.tap(find.byTooltip('Close'));
+    await tester.pumpAndSettle();
+    expect(find.text('0 / 3 reset'), findsNothing);
   });
 }
