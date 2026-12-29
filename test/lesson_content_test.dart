@@ -6,6 +6,8 @@ import 'package:ahaday/data/health_lessons.dart';
 import 'package:ahaday/data/communication_lessons.dart';
 import 'package:ahaday/data/money_lessons.dart';
 import 'package:ahaday/data/life_lessons.dart';
+import 'package:ahaday/data/quick_bites.dart';
+import 'package:ahaday/models/feed_item.dart';
 import 'package:ahaday/models/lesson.dart';
 
 const Map<String, List<Lesson>> _pillars = {
@@ -30,6 +32,23 @@ Iterable<String> _allText(Lesson lesson) sync* {
   yield lesson.takeaway;
   yield lesson.source;
 }
+
+Iterable<String> _feedItemText(FeedItem item) sync* {
+  yield item.title;
+  yield item.hook;
+  for (final bullet in item.bullets) {
+    yield bullet;
+  }
+  yield item.takeaway;
+  yield item.source;
+  final scriptText = item.scriptText;
+  if (scriptText != null) yield scriptText;
+  final verdict = item.verdict;
+  if (verdict != null) yield verdict;
+}
+
+Lesson _lessonById(String id) =>
+    allLessons.firstWhere((lesson) => lesson.id == id);
 
 int _wordCount(Lesson lesson) {
   final parts = <String>[
@@ -142,6 +161,80 @@ void main() {
         lesson.estimatedMinutes,
         inInclusiveRange(minMinutes, maxMinutes),
         reason: '${lesson.id}: words=$words est=${lesson.estimatedMinutes}',
+      );
+    }
+  });
+
+  test('emergency lessons name 112, 108, and 104 and drop the broken 1860 line', () {
+    for (final id in ['lesson-h21', 'lesson-h22', 'lesson-h25']) {
+      final text = _allText(_lessonById(id)).join(' ');
+      expect(text, contains('112'), reason: '$id 112');
+      expect(text, contains('108'), reason: '$id 108');
+      expect(text, contains('104'), reason: '$id 104');
+      expect(text.contains('1860'), isFalse, reason: '$id must not cite 1860');
+    }
+  });
+
+  test('rupee amounts use the INR symbol and never bare Rs', () {
+    final moneyText = moneyLessons.map((l) => _allText(l).join(' ')).join('\n');
+    final bitesText =
+        quickBites.map((q) => _feedItemText(q).join(' ')).join('\n');
+    expect(RegExp(r'\bRs\b').hasMatch(moneyText), isFalse);
+    expect(RegExp(r'\bRs\b').hasMatch(bitesText), isFalse);
+    expect(moneyText, contains('₹40,000'));
+    expect(moneyText, contains('₹30,590'));
+    expect(moneyText, contains('₹1,490'));
+    expect(bitesText, contains('₹1,800'));
+    expect(bitesText, contains('₹2.5 lakh'));
+  });
+
+  test('IRDAI 2024 waiting periods and credit card grace rules are current', () {
+    final m08 = _allText(_lessonById('lesson-m08')).join(' ');
+    expect(m08, contains('max 3 years'));
+    expect(m08, contains('max 1 year'));
+    expect(m08, contains('60 months'));
+    expect(m08, contains('Super top-ups'));
+    expect(m08, contains('consumables'));
+
+    final m01 = _allText(_lessonById('lesson-m01')).join(' ');
+    expect(m01, contains('each transaction date'));
+    expect(m01, contains('up to 49 percent'));
+
+    final m11 = _allText(_lessonById('lesson-m11')).join(' ');
+    expect(m11, contains('18% GST (₹90)'));
+  });
+
+  test('EPF/EPS facts are accurate and not copy-pasted across lessons', () {
+    final m06 = _allText(_lessonById('lesson-m06')).join(' ');
+    expect(m06, contains('₹1,800'));
+    expect(m06, contains('₹15,000 basic'));
+    expect(m06, contains('₹2.5 lakh'));
+    expect(m06, contains('Direct index fund'));
+
+    final m09 = _allText(_lessonById('lesson-m09')).join(' ');
+    expect(m09.contains('15-year lock-in'), isFalse);
+    expect(m09.contains('EPF adds 12 percent'), isFalse);
+
+    final moneyText = moneyLessons.map((l) => _allText(l).join(' ')).join('\n');
+    expect('15-year lock-in, EEE tax treatment'.allMatches(moneyText).length, 1);
+  });
+
+  test('quick bites stay aligned with corrected money and health facts', () {
+    final byId = {for (final item in quickBites) item.id: item};
+    expect(byId['qb-m04']!.verdict ?? '', contains('whole outstanding'));
+    expect(byId['qb-m07']!.bullets.join(' '), contains('5 continuous years'));
+    expect(byId['qb-m07']!.bullets.join(' '), contains('₹2.5 lakh'));
+    expect(byId['qb-m08']!.verdict ?? '', contains('Direct index funds'));
+    expect(
+      byId['qb-h02']!.bullets.join(' ').contains('same pathway'),
+      isFalse,
+    );
+    for (final item in quickBites) {
+      expect(item.lessonId, isNotNull, reason: '${item.id} needs lessonId');
+      expect(
+        getLessonById(item.lessonId!),
+        isNotNull,
+        reason: '${item.id}: lessonId ${item.lessonId}',
       );
     }
   });

@@ -7,15 +7,15 @@ const List<Lesson> moneyLessons = [
     category: 'money',
     tags: ['credit-card', 'billing', 'interest', 'basics'],
     estimatedMinutes: 2,
-    hook: 'A credit card is an interest-free loan only if you pay the full statement by the due date. Pay the minimum and the bank charges 36 to 48 percent a year on the rest.',
+    hook: 'A credit card is an interest-free loan only if you pay the full statement by the due date. Pay the minimum and the bank charges up to 49 percent a year on the rest.',
     sections: [
       LessonSection(
         heading: 'How the cycle works',
-        body: '• Statement date: your bill is cut and due amount is locked.\n• Due date: usually 18 to 21 days later.\n• Grace period: zero interest only if you pay the full statement.\n• Pay partly and interest can apply to the full amount from the purchase date.',
+        body: '• Statement date: bill is cut and due amount locked.\n• Due date: usually 18 to 21 days later.\n• Grace period: zero interest only on full payment.\n• Pay less than the full statement and interest applies to the whole outstanding from each transaction date, including fresh spends.',
       ),
       LessonSection(
         heading: 'The minimum-due trap',
-        body: '• The minimum due is often 5 percent. It keeps the card active but interest continues.\n• The balance is charged 3 to 4 percent a month (36 to 48 percent a year), plus 18 percent GST.\n• On a 40,000 balance, paying the 2,000 minimum costs about 1,600 the first month, and the principal barely moves.',
+        body: '• The minimum due is often 5 percent. It keeps the card active but interest continues.\n• The balance is charged 3 to 4 percent a month (up to about 49 percent a year), plus 18 percent GST.\n• On a ₹40,000 balance, paying the ₹2,000 minimum costs about ₹1,600 the first month, and the principal barely moves.',
       ),
       LessonSection(
         heading: 'What to check in your card app today',
@@ -26,7 +26,7 @@ const List<Lesson> moneyLessons = [
         body: '• Treat the card like a debit card: spend only what is in your bank account.\n• If you carry a balance, pause new spends and clear it fast.\n• The minimum is an emergency lever, not a habit.',
       ),
     ],
-    example: 'Two cardholders, same 40,000 balance:\n• Pay the full statement by the due date: interest 0.\n• Pay the 2,000 minimum: about 1,600 in interest and GST.',
+    example: 'Two cardholders, same ₹40,000 balance:\n• Pay the full statement by the due date: interest ₹0.\n• Pay the ₹2,000 minimum: about ₹1,600 in interest and GST.',
     commonMistake: 'Believing the minimum due means your card is fine as long as you are not late.',
     reflection: 'Open your card app: are you paying the full statement or the minimum?',
     takeaway: 'Always pay the full statement by the due date. The minimum due is a lever, not a plan.',
@@ -59,7 +59,7 @@ const List<Lesson> moneyLessons = [
         body: '• RBI requires credit bureaus to give you one free full credit report a year.\n• Look for wrong addresses, closed cards shown as open, or accounts you never opened. Raise a dispute with the bureau.',
       ),
     ],
-    example: 'Limit 60,000, spend 48,000:\n• Utilization 80 percent: score pressure.\n• Pay 20,000 before the statement date: reported balance 28,000, about 47 percent.',
+    example: 'Limit ₹60,000, spend ₹48,000:\n• Utilization 80 percent: score pressure.\n• Pay ₹20,000 before the statement date: reported balance ₹28,000, about 47 percent.',
     commonMistake: 'Leaving a balance on purpose to “show the bank” you can handle credit.',
     reflection: 'Roughly what percentage of your limit was on your last statement?',
     takeaway: 'Pay on time, keep utilization under 30 percent, keep old cards open, avoid needless applications, and ignore the myths.',
@@ -77,7 +77,7 @@ const List<Lesson> moneyLessons = [
     sections: [
       LessonSection(
         heading: 'The fees people forget',
-        body: '• Forex markup: 2 to 3.5 percent on foreign-currency spends, plus 18 percent GST on that fee.\n• Cash advance: a fee plus interest from day one, no grace period.\n• Late fee: slab-based, often 300 to 1,000, plus GST.\n• Overlimit fee: charged when you cross your limit, even by a little.\n• GST of 18 percent also applies to fees and interest.',
+        body: '• Forex markup: 2 to 3.5 percent on foreign-currency spends, plus 18 percent GST on that fee.\n• Cash advance: a fee plus interest from day one, no grace period.\n• Late fee: slab-based, often ₹300 to ₹1,000, plus GST.\n• Overlimit fee: charged when you cross your limit, even by a little.\n• GST of 18 percent also applies to fees and interest.',
       ),
       LessonSection(
         heading: 'The annual fee script',
@@ -92,7 +92,7 @@ const List<Lesson> moneyLessons = [
         body: '• Use the card for regular spends only, never for cash advances.\n• For foreign spends, a lower-markup card saves more than most point games.\n• Set a reminder for the annual fee date so you can negotiate.',
       ),
     ],
-    example: 'A 10,000 foreign purchase:\n• At 3.5 percent markup plus 18 percent GST, the fee is about 413.\n• A 1.5 percent markup card halves that cost.',
+    example: 'A ₹10,000 foreign purchase:\n• At 3.5 percent markup plus 18 percent GST, the fee is about ₹413.\n• A 1.5 percent markup card halves that cost.',
     commonMistake: 'Paying the annual fee year after year without ever calling to request a waiver.',
     reflection: 'Can you find your card’s annual fee and forex markup in the app?',
     takeaway: 'Check forex markup, cash advance fees, and annual fee terms, and call a month before renewal for a waiver.',
@@ -122,10 +122,10 @@ const List<Lesson> moneyLessons = [
       ),
       LessonSection(
         heading: 'Better move',
-        body: '• Use one card consistently to hit milestones.\n• Redeem points against the statement balance, not merchandise.\n• Drop a premium card if the perks you use cost less than the fee.',
+        body: '• Use one card consistently to hit milestones.\n• Compare redemption value: flights, hotels, and vouchers usually beat cash or statement credits. Check the conversion ratio first.\n• Drop a premium card if the perks you use cost less than the fee.',
       ),
     ],
-    example: 'A card with a 1,000 fee and two lounge visits worth 1,200 plus a 500 fuel waiver pays you back, if you use them.',
+    example: 'A card with a ₹1,000 fee and two lounge visits worth ₹1,200 plus a ₹500 fuel waiver pays you back, if you use them.',
     commonMistake: 'Paying for a premium card but never checking lounge rules, point expiry, or fraud steps.',
     reflection: 'Have you used any perk from your main card in the last six months?',
     takeaway: 'Read your card perks, claim the lounge and fraud cover you pay for, and redeem points before they expire.',
@@ -172,29 +172,29 @@ const List<Lesson> moneyLessons = [
     category: 'money',
     tags: ['budget', 'expenses', 'sip', 'ppf', 'epf'],
     estimatedMinutes: 2,
-    hook: 'Budgeting fails when it takes an hour every weekend. A monthly review with three buckets and salary-day automation sticks longer than an app.',
+    hook: 'Budgeting fails when it takes an hour every weekend. Three buckets plus salary-day automation sticks longer than an app.',
     sections: [
       LessonSection(
         heading: 'The 3-bucket rule',
-        body: '• Needs: rent, maintenance, electricity, groceries, transport, EMIs, insurance. Roughly 50 to 60 percent.\n• Wants: eating out, movies, gadgets, trips. Roughly 20 to 30 percent.\n• Savings and debt: emergency fund, SIPs, PPF, loan repayment. At least 20 percent.\n• Percentages flex with income. Track where each rupee goes.',
+        body: '• Needs: rent, maintenance, electricity, groceries, transport, EMIs, insurance. Roughly 50 to 60 percent.\n• Wants: eating out, movies, gadgets, trips. Roughly 20 to 30 percent.\n• Savings and debt: emergency fund, SIPs, PPF, loan repayment. At least 20 percent.\n• Percentages flex with income.',
       ),
       LessonSection(
         heading: 'Automate savings',
-        body: '• On salary day, move savings first with a standing instruction.\n• SIP: start via a SEBI-registered adviser or AMFI-registered platform. A 5,000 monthly SIP at an assumed 12 percent return grows to about 11.5 lakh in 10 years (6 lakh invested). Returns are not guaranteed. Step it up 10 percent when salary rises.\n• PPF: 15-year lock-in, EEE tax treatment, up to 1.5 lakh a year; 80C only in the old regime.\n• EPF: 12 percent of basic, employer matches 12 percent, part goes to EPS pension. Check your UAN passbook on EPFO.',
+        body: '• On salary day, move savings first by standing instruction.\n• SIP: pick a Direct index fund, not Regular, and invest ₹5,000 a month. At an assumed 12 percent return it grows to ₹11.5 lakh in 10 years (₹6 lakh invested). Returns are not guaranteed. Step it up 10 percent when salary rises.\n• PPF: 15-year lock-in, EEE tax treatment, up to ₹1.5 lakh a year; 80C only in the old regime.\n• EPF/EPS: 12 percent employee plus 12 percent employer. EPS takes 8.33 percent up to ₹15,000 basic (₹1,800 is the 12 percent cap). Post-2014 joiners above ₹15,000 basic are outside EPS. Employee EPF is tax-free up to ₹2.5 lakh yearly.',
       ),
       LessonSection(
         heading: 'The 15-minute monthly review',
-        body: '1. Open bank, UPI and card statements and tag big spends.\n2. Compare totals to your percentages.\n3. Pick one line to cut or one bill to renegotiate.\n4. Check SIPs, PPF and EPF for missing credits.',
+        body: '1. Open bank, UPI and card statements; tag big spends.\n2. Compare to your percentages.\n3. Cut one line or renegotiate one bill.\n4. Check SIPs, PPF, EPF monthly.',
       ),
       LessonSection(
         heading: 'Skip these traps',
-        body: '✕ Do not track every five-rupee chai. You will quit.\n✕ Do not use a budget to justify overspending.\n✕ Do not keep idle cash while a card charges 40 percent.',
+        body: '✕ Do not track every ₹5 chai. You will quit.\n✕ Do not use a budget to justify overspending.\n✕ Do not keep idle cash while a card charges 40 percent.',
       ),
     ],
-    example: 'Monthly take-home 60,000:\n• Needs 32,000, wants 14,000, savings 14,000.\n• Review shows wants actually 22,000. Trim two food-delivery nights and move 8,000 to savings.',
+    example: 'Monthly take-home ₹60,000:\n• Needs ₹32,000, wants ₹14,000, savings ₹14,000.\n• Review shows wants at ₹22,000. Trim two delivery nights and move ₹8,000 to savings.',
     commonMistake: 'Trying to track every expense in a complicated app until you quit.',
     reflection: 'Do you know last month’s needs, wants, savings split, and your PPF status?',
-    takeaway: 'Automate savings on salary day, review monthly, and sort spends into needs, wants, and savings.',
+    takeaway: 'Automate savings on salary day, review monthly, and sort spends into needs, wants, savings.',
     source: 'RBI financial literacy framework; SEBI investor education; EPFO member portal; Income Tax Department PPF rules (Section 80C, old regime).',
     reviewDate: '2026-12-26',
     publishedAt: '2026-02-06T00:00:00.000Z',
@@ -224,7 +224,7 @@ const List<Lesson> moneyLessons = [
         body: '• Rebuild fast, before resuming extras like dining out.\n• Automate a standing instruction every month until it is full again.\n• Review the target once a year as rent and school fees change.',
       ),
     ],
-    example: 'Essentials of 35,000 a month:\n• Target 3 months is 1,05,000.\n• Target 6 months is 2,10,000. Start with three months at 1,05,000.',
+    example: 'Essentials of ₹35,000 a month:\n• Target 3 months is ₹1,05,000.\n• Target 6 months is ₹2,10,000. Start with three months at ₹1,05,000.',
     commonMistake: 'Investing the emergency fund in stocks so it shrinks exactly when a job loss hits.',
     reflection: 'Roughly how many months of essential expenses could you cover today if income stopped?',
     takeaway: 'Save 3 to 6 months of essentials in a separate, reachable account, and use it only for real emergencies.',
@@ -242,7 +242,7 @@ const List<Lesson> moneyLessons = [
     sections: [
       LessonSection(
         heading: 'Waiting periods',
-        body: '• Initial waiting period: usually 30 days for new policies, except accidents.\n• Pre-existing diseases: often 2 to 4 years before they are covered.\n• Specific diseases like hernias or cataracts: another 1 to 2 years.\n• Check the exact waiting periods on your policy schedule.',
+        body: '• Initial waiting: usually 30 days, except accidents.\n• Pre-existing diseases: max 3 years.\n• Specified diseases: max 1 year.\n• Moratorium: after 60 months of continuous cover, claims cannot be rejected for non-disclosure except fraud.\n• Super top-ups and consumables: ask for them to cover costs basic policies often miss.',
       ),
       LessonSection(
         heading: 'Clauses that shrink the payout',
@@ -257,11 +257,11 @@ const List<Lesson> moneyLessons = [
         body: '• Read the policy wording, not just the brochure.\n• Prefer no co-pay and no room-rent sub-limit if affordable.\n• Declare pre-existing conditions honestly, even if the premium rises.\n• Keep the policy active for years so waiting periods finish.',
       ),
     ],
-    example: 'A 5 lakh policy with 20 percent co-pay:\n• A 3 lakh claim still leaves 60,000 to pay yourself.\n• A no-co-pay policy would cover more, and the higher premium may be worth it.',
+    example: 'A ₹5 lakh policy with 20 percent co-pay:\n• A ₹3 lakh claim still leaves ₹60,000 to pay yourself.\n• A no-co-pay policy covers more if the premium is worth it.',
     commonMistake: 'Buying the cheapest policy and hiding a pre-existing condition, then getting the entire claim rejected.',
     reflection: 'Can you find your policy waiting periods, co-pay, and room-rent sub-limit right now?',
     takeaway: 'Read waiting periods, co-pay, sub-limits, and exclusions before buying, and always declare pre-existing conditions honestly.',
-    source: 'IRDAI health insurance regulations and policyholder protection rules; insurer policy wording; IRDAI health insurance master circular.',
+    source: 'IRDAI Master Circular on Health Insurance Business (May 2024); insurance policy wording and policyholder protection rules.',
     reviewDate: '2026-12-26',
     publishedAt: '2026-02-08T00:00:00.000Z',
   ),
@@ -287,10 +287,10 @@ const List<Lesson> moneyLessons = [
       ),
       LessonSection(
         heading: 'The simple approach',
-        body: '• Buy term cover from an IRDAI-registered insurer. Compare three quotes.\n• Invest the difference separately: an index fund SIP, PPF, or EPF/VPF.\n• PPF: 15-year lock-in, EEE tax treatment, up to 1.5 lakh a year; 80C only in the old regime.\n• EPF adds 12 percent employee plus 12 percent employer, with part going to EPS pension.\n• If endowment costs 50,000 a year and term 12,000, investing the 38,000 difference can beat it.',
+        body: '• Buy term cover from an IRDAI-registered insurer. Compare three quotes.\n• Invest the difference separately in a Direct index fund SIP, PPF, or EPF/VPF.\n• If endowment costs ₹50,000 a year and term ₹12,000, investing the ₹38,000 difference can beat it.',
       ),
     ],
-    example: 'Annual income 6 lakh:\n• Term cover target: 60 to 90 lakh.\n• A ULIP for the same cover costs far more, and returns are not guaranteed.',
+    example: 'Annual income ₹6 lakh:\n• Term cover target: ₹60 to ₹90 lakh.\n• A ULIP for the same cover costs far more, and returns are not guaranteed.',
     commonMistake: 'Buying an endowment policy because an agent promised “insurance plus returns”, ending up underinsured.',
     reflection: 'Do you know your life cover amount, and if it is only from your employer?',
     takeaway: 'Buy term cover of 10 to 15 times income and invest separately. Keep insurance and investing apart.',
@@ -304,7 +304,7 @@ const List<Lesson> moneyLessons = [
     category: 'money',
     tags: ['subscriptions', 'free-trials', 'recurring', 'upiautopay'],
     estimatedMinutes: 2,
-    hook: 'Three forgotten subscriptions of 199 each is nearly 600 a month, 7,200 a year, for things you barely open. The leak hides in auto-renew.',
+    hook: 'Three forgotten subscriptions of ₹199 each is nearly ₹600 a month, ₹7,200 a year, for things you barely open. The leak hides in auto-renew.',
     sections: [
       LessonSection(
         heading: 'Where the leak starts',
@@ -323,7 +323,7 @@ const List<Lesson> moneyLessons = [
         body: '• Keep only what you genuinely use every week.\n• Share family plans where the rules allow it.\n• Pay annually only if you are sure of a full year’s use.',
       ),
     ],
-    example: 'Bundles of 199 plus 299 plus 149:\n• Total 647 a month, 7,764 a year.\n• Cancel the unused 199 and 149: save about 4,176 a year.',
+    example: 'Bundles of ₹199 plus ₹299 plus ₹149:\n• Total ₹647 a month, ₹7,764 a year.\n• Cancel the unused ₹199 and ₹149: save about ₹4,176 a year.',
     commonMistake: 'Signing up for a free trial and forgetting to cancel until the card is charged.',
     reflection: 'Can you name every monthly subscription you are paying right now?',
     takeaway: 'Audit recurring debits twice a year, check UPI AutoPay mandates, set trial reminders, and cancel what you do not use.',
@@ -341,7 +341,7 @@ const List<Lesson> moneyLessons = [
     sections: [
       LessonSection(
         heading: 'Where the cost hides',
-        body: '• Processing fee: a flat 99 to 999 or more, regardless of the “no-cost” label.\n• Upfront interest: some plans bake interest into the price.\n• GST: 18 percent on the interest or fee portion is often passed to you.\n• Lost discount: paying in full often gets a 3 to 10 percent cash discount or reward value.\n• Early exit: prepaying can reverse the discount, or the loan may be non-cancellable.',
+        body: '• Processing fee: a flat ₹99 to ₹999 or more, regardless of the “no-cost” label.\n• Upfront interest: some plans bake interest into the price.\n• GST: 18 percent on the interest or fee portion is often passed to you.\n• Lost discount: paying in full often gets a 3 to 10 percent cash discount or reward value.\n• Early exit: prepaying can reverse the discount, or the loan may be non-cancellable.',
       ),
       LessonSection(
         heading: 'The math that matters',
@@ -356,7 +356,7 @@ const List<Lesson> moneyLessons = [
         body: '✕ Fees and GST erase the “no-cost” benefit.\n✕ You would miss a meaningful cash discount.\n✕ You are still carrying a credit card balance. Pay that first.',
       ),
     ],
-    example: 'Phone price 30,000:\n• Cash with 3 percent discount: 29,100.\n• No-cost 6-month EMI with a 500 fee and lost discount: about 30,500 total. The “free” plan costs about 1,400 more.',
+    example: 'Phone price ₹30,000:\n• Cash with 3 percent discount: ₹29,100.\n• No-cost 6-month EMI: ₹30,000 plus ₹500 fee + 18% GST (₹90) = ₹30,590. That is ₹1,490 more than cash.',
     commonMistake: 'Choosing no-cost EMI over a cash discount without comparing the total cost.',
     reflection: 'On your next EMI purchase, what would the total cost be if you paid today?',
     takeaway: 'Add fees, GST, and the lost cash discount before trusting a no-cost EMI label.',
@@ -382,7 +382,7 @@ const List<Lesson> moneyLessons = [
       ),
       LessonSection(
         heading: 'Joint family money script',
-        body: '• Agree a monthly amount with siblings for parents’ medicines and insurance.\n• Share a simple Google Sheet: date, expense, amount, who paid. Review it monthly.\n• Decide with your spouse first. Say: “We set aside 5,000 this month for family help.”\n✓ “I logged the 600 for dinner. Can you send it on UPI?”\n✕ “People always owe me…” without a number.',
+        body: '• Agree a monthly amount with siblings for parents’ medicines and insurance.\n• Share a simple Google Sheet: date, expense, amount, who paid. Review it monthly.\n• Decide with your spouse first. Say: “We set aside ₹5,000 this month for family help.”\n✓ “I logged the ₹600 for dinner. Can you send it on UPI?”\n✕ “People always owe me…” without a number.',
       ),
       LessonSection(
         heading: 'If someone avoids paying',

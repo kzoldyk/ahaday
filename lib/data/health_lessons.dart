@@ -238,7 +238,7 @@ const List<Lesson> healthLessons = [
     category: 'health',
     tags: ['emergency', 'heart', 'chest-pain', 'cpr'],
     estimatedMinutes: 2,
-    hook: 'Movie heart attacks look dramatic. Real ones are quieter: pressure, cold sweat, nausea, or pain spreading to the jaw or arm. The first minutes save heart muscle.',
+    hook: 'Movie heart attacks look dramatic. Real ones are quieter: pressure, cold sweat, nausea, or pain spreading to the jaw or arm. First minutes save heart muscle.',
     sections: [
       LessonSection(
         heading: 'How it really shows up',
@@ -246,11 +246,11 @@ const List<Lesson> healthLessons = [
       ),
       LessonSection(
         heading: 'First five minutes',
-        body: '1. Call 112 right away. Do not drive yourself.\n2. Sit or lie down, loosen tight clothing, and stay calm.\n3. If a doctor prescribed you aspirin for this and you are not allergic, chew one tablet while waiting. Do not take someone else’s medicine or paracetamol instead.\n4. If they go unconscious and are not breathing normally, start CPR if trained, ask the dispatcher for guidance, and send someone for an AED.',
+        body: '1. Call 112 for emergency, 108 for ambulance, 104 for advice. Do not drive yourself.\n2. Sit or lie down, loosen tight clothing, and stay calm.\n3. If a doctor prescribed you aspirin for this and you are not allergic, chew one tablet while waiting. Do not take someone else’s medicine or paracetamol instead.\n4. If they go unconscious and are not breathing normally, start CPR if trained, ask the dispatcher for guidance, and send someone for an AED.',
       ),
       LessonSection(
         heading: 'What looks similar',
-        body: '• Acid reflux: burning, often after food, rarely with cold sweat.\n• Muscle strain: worse when you press or twist the spot.\n• Panic: racing heart, tingling hands, no exertion pattern.\n• Do not bet on these if you have pressure plus sweating or breathlessness.',
+        body: '• Acid reflux: burning after food, rarely with cold sweat.\n• Muscle strain: worse when you press or twist the spot.\n• Panic: racing heart, tingling hands, no exertion pattern.\n• Do not bet on these with pressure plus sweating or breathlessness.',
       ),
       LessonSection(
         heading: 'Go straight to ER if',
@@ -260,7 +260,7 @@ const List<Lesson> healthLessons = [
     example: 'Movie vs real:\n• Movie: dramatic collapse and chest clutching.\n• Real: “Heaviness, cold sweat, and my left arm is heavy.” Call 112, sit down, chew prescribed aspirin if appropriate.',
     commonMistake: 'Taking an antacid and waiting to see if the chest pressure passes.',
     reflection: 'Do you know whether aspirin is safe for you? Save your nearest hospital now.',
-    takeaway: 'Recognise pressure with sweat, nausea, or spreading pain and call 112 at once. Treat unresponsiveness with CPR.',
+    takeaway: 'Recognise pressure with sweat, nausea, or spreading pain and call 112. Treat unresponsiveness with CPR.',
     source: 'American Heart Association Heart Attack Warning Signs; WHO Emergency Care; NHS Heart Attack Guidance; ILCOR Resuscitation Guidelines.',
     reviewDate: '2026-12-26',
     publishedAt: '2026-01-21T00:00:00.000Z',
@@ -292,7 +292,7 @@ const List<Lesson> healthLessons = [
     ],
     example: 'At a family lunch:\n• Uncle’s speech is suddenly thick and his smile sags.\n• Do not lie him down to rest. Note the time, call 112, keep him on his side.',
     commonMistake: 'Waiting for symptoms to settle before calling, or giving water while swallow fails.',
-    reflection: 'In India, 112 is the emergency number and 1860 is a stroke helpline. Save both.',
+    reflection: 'In India, save 112 for emergency, 108 for ambulance, and 104 for health advice.',
     takeaway: 'Face droop, arm drift, or slurred speech: call 112, note the time, and give nothing by mouth.',
     source: 'American Heart Association / American Stroke Association FAST; WHO Stroke; NHS Stroke Guidance; Indian Stroke Association.',
     reviewDate: '2026-12-26',
@@ -304,29 +304,29 @@ const List<Lesson> healthLessons = [
     category: 'health',
     tags: ['medicines', 'pain', 'fever', 'safety'],
     estimatedMinutes: 2,
-    hook: 'Three cheap tablets, three different jobs. Picking the wrong one, or stacking two with the same job, can land you in hospital.',
+    hook: 'Three cheap tablets, three different jobs. Picking the wrong one, or stacking two, can land you in hospital.',
     sections: [
       LessonSection(
         heading: 'What each one is actually for',
-        body: '• Paracetamol: fever and mild to moderate pain. Gentle on the stomach, but the liver takes the hit in overdose.\n• Ibuprofen (an NSAID): pain with swelling, like sprains, dental pain, or cramps. Harder on stomach and kidneys.\n• Aspirin: pain and fever at higher doses. Low-dose aspirin is for heart protection only when prescribed. Never give to children or teens with fever (Reye’s syndrome).',
+        body: '• Paracetamol: fever and mild to moderate pain. Gentle on stomach, but liver harm in overdose.\n• Ibuprofen (an NSAID): pain with swelling, like sprains, dental pain, or cramps. Harder on stomach and kidneys.\n• Aspirin: pain and fever at higher doses. Low-dose only for heart protection if prescribed. Never give to children or teens with fever (Reye’s syndrome).',
       ),
       LessonSection(
         heading: 'Safe gaps and limits',
-        body: '• Paracetamol adults: 500 to 1,000 mg per dose, 4 to 6 hours apart, max 3 to 4 g a day. Go lower with liver disease or heavy drinking.\n• Ibuprofen adults: 200 to 400 mg per dose, with food, 6 to 8 hours apart, up to 1,200 mg a day. Beyond a few days, ask a doctor.\n• Do not use aspirin for routine self-treatment.',
+        body: '• Paracetamol adults: 500 to 1,000 mg, 4 to 6 hours apart, max 3 g a day; up to 4 g only under doctor advice. Go lower with liver disease or heavy drinking.\n• Paracetamol children: dose by weight, not age: about 10 to 15 mg per kg, confirm with a doctor.\n• Ibuprofen adults: 200 to 400 mg, with food, 6 to 8 hours apart, up to 1,200 mg a day. Beyond a few days, ask a doctor.\n• Do not use aspirin routinely.',
       ),
       LessonSection(
         heading: 'Do not mix with',
-        body: '✕ Cold and flu combo syrups that already hide paracetamol. Check the label first.\n✕ Two NSAIDs at once: ibuprofen, diclofenac, naproxen, or aceclofenac raise stomach bleeding risk.\n✕ Heavy alcohol with paracetamol or NSAIDs.',
+        body: '✕ Cold and flu syrups that hide paracetamol. Two paracetamol products together can cause liver damage; check labels first.\n✕ Two NSAIDs at once (ibuprofen, diclofenac, naproxen, aceclofenac) raise stomach bleeding risk.\n✕ Heavy alcohol with paracetamol or NSAIDs.',
       ),
       LessonSection(
         heading: 'Skip and call a doctor if',
-        body: 'You have kidney disease, a stomach ulcer, heart failure, liver disease, or asthma that flares with NSAIDs. You are pregnant (check first; avoid NSAIDs late). Black stools or blood in vomit. Pain or fever lasts over 3 days.',
+        body: 'Kidney disease, stomach ulcer, heart failure, liver disease, or NSAID-sensitive asthma. Pregnant (check first; avoid NSAIDs late). Black stools or blood in vomit. Pain or fever lasts over 3 days.',
       ),
     ],
-    example: 'Bad cold with headache:\n• Cold syrup already contains paracetamol.\n• Adding a paracetamol tablet doubles the dose. Read the label first.',
+    example: 'Bad cold with headache:\n• Cold syrup already has paracetamol.\n• Adding a paracetamol tablet doubles the dose. Read the label.',
     commonMistake: 'Taking paracetamol and a “different” cold tablet without reading that both contain it.',
     reflection: 'Check your medicine box: which products contain paracetamol, and could overlap?',
-    takeaway: 'Match the tablet to the problem: paracetamol for fever, ibuprofen for swelling pain with food, aspirin only if prescribed. Never stack paracetamol.',
+    takeaway: 'Match the tablet: paracetamol for fever, ibuprofen for swelling pain with food, aspirin only if prescribed. Never stack paracetamol.',
     source: 'NHS Paracetamol Guidance; NHS Ibuprofen Guidance; UK MHRA Paracetamol Overdose Advice; FDA Acetaminophen Safety; WHO.',
     reviewDate: '2026-12-26',
     publishedAt: '2026-01-23T00:00:00.000Z',
@@ -337,29 +337,29 @@ const List<Lesson> healthLessons = [
     category: 'health',
     tags: ['medicines', 'otc', 'allergy', 'antacid'],
     estimatedMinutes: 2,
-    hook: 'The pharmacy shelf is a maze of similar boxes. Here is what four everyday products do, and the traps.',
+    hook: 'The pharmacy shelf is a maze of similar boxes. What four everyday products do, plus the traps.',
     sections: [
       LessonSection(
         heading: 'Cetirizine and allergy tablets',
-        body: '• For allergies, sneezing, runny nose, hives.\n• Adult dose: 10 mg once a day. Less sedating than old antihistamines, but still makes some sleepy, so take it at night if so.\n• Not much use for colds.\n• Do not drive if drowsy, and avoid extra alcohol.',
+        body: '• For allergies, sneezing, runny nose, hives.\n• Adult dose: 10 mg once a day. Less sedating than old antihistamines, but it can cause drowsiness, so take it at night.\n• Not for colds.\n• Do not drive if drowsy; avoid extra alcohol.',
       ),
       LessonSection(
         heading: 'Antacids like gelusil or Eno',
-        body: '• They neutralize stomach acid fast and ease heartburn for 30 to 60 minutes.\n• Magnesium salts can loosen stools, aluminium salts can constipate.\n• Sodium-heavy ones like Eno are risky with high blood pressure, heart, or kidney disease.\n• Need them most days? See a doctor; they can hide an ulcer.',
+        body: '• They neutralize acid fast and ease heartburn for 30 to 60 minutes.\n• Magnesium salts loosen stools; aluminium salts constipate.\n• Sodium-heavy ones like Eno are risky with high BP, heart, or kidney disease.\n• Need them most days? See a doctor; they can hide an ulcer.',
       ),
       LessonSection(
         heading: 'Cold and flu syrups',
-        body: '• Combination syrups often pack paracetamol, an antihistamine, and a decongestant.\n• Decongestants like pseudoephedrine or phenylephrine raise blood pressure and heart rate. Avoid them with hypertension or heart disease.\n• Most colds are viral and ease in 7 to 10 days. Honey helps a cough.',
+        body: '• Combination syrups often pack paracetamol, an antihistamine, and a decongestant.\n• Decongestants raise blood pressure and heart rate; avoid them with hypertension or heart disease.\n• Read labels: 250 mg per 5 ml means each 5 ml dose is 250 mg, not the bottle. Measure with the cap, not a spoon.\n• Most colds are viral and ease in 7 to 10 days. Honey helps a cough.',
       ),
       LessonSection(
         heading: 'ORS vs sports drinks',
-        body: '• ORS has measured glucose and sodium for diarrhea and vomiting. Mix it to the exact water volume.\n• Sports drinks have more sugar and less sodium, so they do not replace ORS.\n• Go straight to ER for severe dehydration (no urine for 8 hours), confusion, high fever with stiff neck, or inability to keep fluids.',
+        body: '• ORS has measured glucose and sodium for diarrhea and vomiting. Mix to the exact water volume.\n• Sports drinks have more sugar and less sodium, not a replacement for ORS.\n• Go to ER for severe dehydration (no urine 8 hours), confusion, high fever with stiff neck, or inability to keep fluids.',
       ),
     ],
-    example: 'Pharmacy run for a cold:\n• Skip the combo syrup if your BP is high (decongestant).\n• Use paracetamol for fever, honey for cough, and see a doctor past 3 days.',
-    commonMistake: 'Drinking a sports drink for diarrhea instead of a properly mixed ORS.',
+    example: 'Pharmacy run:\n• Skip the combo syrup if your BP is high (decongestant).\n• Use paracetamol for fever, honey for cough, and see a doctor past 3 days.',
+    commonMistake: 'Drinking a sports drink for diarrhea instead of properly mixed ORS.',
     reflection: 'Last pharmacy purchase: any decongestant you did not need, or paracetamol hidden in a syrup?',
-    takeaway: 'Match product to job: cetirizine for allergies, antacids for heartburn, ORS for illness, skip decongestants with heart problems.',
+    takeaway: 'Match product: cetirizine for allergies, antacids for heartburn, ORS for illness, skip decongestants with heart problems.',
     source: 'NHS Antihistamines; NHS Antacids; WHO Oral Rehydration Salts; FDA Decongestant Safety; ICMR / National Institute of Nutrition.',
     reviewDate: '2026-12-26',
     publishedAt: '2026-01-24T00:00:00.000Z',
@@ -374,7 +374,7 @@ const List<Lesson> healthLessons = [
     sections: [
       LessonSection(
         heading: 'How dengue usually shows up',
-        body: '• Sudden high fever lasting 2 to 7 days.\n• Severe headache, pain behind the eyes, and body, joint, or muscle ache.\n• Nausea, poor appetite, and sometimes a red rash.\n• Mild bleeding from gums or nose, or small red spots.',
+        body: '• Sudden high fever lasting 2 to 7 days.\n• Severe headache, pain behind the eyes, and body, joint, or muscle ache.\n• Nausea, poor appetite, and sometimes a red rash.\n• Mild bleeding from gums or nose, or red spots.',
       ),
       LessonSection(
         heading: 'Flu vs a plain viral fever',
@@ -391,7 +391,7 @@ const List<Lesson> healthLessons = [
     ],
     example: 'Fever day 4 and you feel worse:\n• Do not wait for day 7. Get a CBC and see a doctor the same day if you have vomiting or belly pain.',
     commonMistake: 'Taking aspirin or ibuprofen for dengue aches, which raises bleeding risk.',
-    reflection: 'Do you know which number to call if a fever worsens on day 3?',
+    reflection: 'Fever worse on day 3? Call 112 for emergency, 108 for ambulance, or 104 for health advice.',
     takeaway: 'Watch for dengue warning signs and use paracetamol, not NSAIDs. Get a CBC if fever worsens near day 3.',
     source: 'WHO Dengue Guidelines (2009); National Center for Vector Borne Diseases Control (India); CDC Dengue; ICMR.',
     reviewDate: '2026-12-26',

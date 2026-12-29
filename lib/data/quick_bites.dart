@@ -30,7 +30,7 @@ const List<FeedItem> quickBites = [
     hook: 'Drinking masala chai with your iron tablet can cut absorption sharply.',
     bullets: [
       'Tannins in tea and coffee bind to non-heme iron in your gut.',
-      'Calcium in milk and curd also competes for the same pathway.',
+      'Calcium in milk and curd also lowers iron absorption, but by a different mechanism.',
       'Keep a 2-hour gap and pair iron with lemon water or amla.',
     ],
     takeaway: 'Space prescribed iron 2 hours away from chai, coffee, and dairy.',
@@ -226,7 +226,7 @@ const List<FeedItem> quickBites = [
     ],
     takeaway: 'Specificity plus zero friction turns awkward reminders into quick transfers.',
     source: 'Practical Personal Boundary Scripts.',
-    scriptText: 'Hey! Just closing my month-end sheet. Whenever you get a minute today, could you send the 1,800 for dinner? My UPI ID is name@bank. Thanks!',
+    scriptText: 'Hey! Just closing my month-end sheet. Whenever you get a minute today, could you send the ₹1,800 for dinner? My UPI ID is name@bank. Thanks!',
   ),
   FeedItem(
     id: 'qb-c08',
@@ -288,7 +288,7 @@ const List<FeedItem> quickBites = [
     ],
     takeaway: 'Speed beats panic: dial 1930 first, then log the bank ticket.',
     source: 'RBI Customer Protection (Limiting Liability in Unauthorised Transactions); Ministry of Home Affairs 1930 Helpline.',
-    scriptText: 'I am reporting an unauthorised transaction of Rs [amount] on [date/time], UTR [number]. Please block my channel immediately, raise a dispute ticket, and share the ticket number via SMS/email.',
+    scriptText: 'I am reporting an unauthorised transaction of ₹[amount] on [date/time], UTR [number]. Please block my channel immediately, raise a dispute ticket, and share the ticket number via SMS/email.',
   ),
   FeedItem(
     id: 'qb-m04',
@@ -298,10 +298,10 @@ const List<FeedItem> quickBites = [
     title: 'Minimum due protects your grace period',
     hook: 'Paying the minimum due stops interest charges on your credit card bill.',
     bullets: [],
-    takeaway: 'Minimum due only avoids a late fee. Interest (36 to 48% yearly + GST) hits the remaining spend.',
+    takeaway: 'Minimum due only avoids a late fee. Short payment charges interest (up to 49% yearly + GST) on the full outstanding.',
     source: 'RBI Master Directions on Credit and Debit Cards; Bank Key Fact Statement.',
     isTrue: false,
-    verdict: 'Myth. Anything short of the full statement balance loses your interest-free grace period. Set auto-pay to Total Amount Due, never Minimum.',
+    verdict: 'Myth. Anything short of the full statement balance loses your interest-free grace period on the whole outstanding, from each transaction date and including fresh spends. Set auto-pay to Total Amount Due, never Minimum.',
   ),
   FeedItem(
     id: 'qb-m05',
@@ -341,9 +341,9 @@ const List<FeedItem> quickBites = [
     bullets: [
       'Never open a second UAN when switching companies.',
       'Use One Member, One EPF Account transfer inside the UAN portal.',
-      'Verify your exit date and nominee details once a year.',
+      'Section 10(12): PF withdrawal is tax-free after 5 continuous years; employee contributions are tax-free up to ₹2.5 lakh a year.',
     ],
-    takeaway: 'One UAN plus clean transfers avoids tax surprises and stuck withdrawals.',
+    takeaway: 'One UAN, clean transfers, and 5 years of service keep PF withdrawals tax-free.',
     source: 'EPFO Member Portal Guidelines; Income Tax Act Section 10(12).',
   ),
   FeedItem(
@@ -357,7 +357,7 @@ const List<FeedItem> quickBites = [
     takeaway: 'Direct plans skip distributor commission, leaving more compounding inside your portfolio.',
     source: 'SEBI Mutual Fund Categorization & Expense Ratio Circulars.',
     isTrue: true,
-    verdict: 'Fact. Same fund manager, same underlying holdings, lower Total Expense Ratio. Over 10 to 15 years, even a 0.7% gap adds up to lakhs.',
+    verdict: 'Fact. Same fund manager, same underlying holdings, lower Total Expense Ratio. Choose Direct index funds over Regular plans; over 10 to 15 years, even a 0.7% gap adds up.',
   ),
 
   // ===========================================================================
@@ -377,7 +377,7 @@ const List<FeedItem> quickBites = [
     ],
     takeaway: 'File on National Consumer Helpline 1915 instead of arguing in circles on chat.',
     source: 'Department of Consumer Affairs; National Consumer Helpline (1915).',
-    scriptText: 'I have logged grievance number [NCH ID] on the National Consumer Helpline regarding order [Order ID] for Rs [amount]. Please process the refund or resolution by [date] and confirm over email.',
+    scriptText: 'I have logged grievance number [NCH ID] on the National Consumer Helpline regarding order [Order ID] for ₹[amount]. Please process the refund or resolution by [date] and confirm over email.',
   ),
   FeedItem(
     id: 'qb-l02',
