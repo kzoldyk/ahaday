@@ -94,7 +94,7 @@ class _LessonScreenState extends State<LessonScreen> {
       shape: const RoundedRectangleBorder(
         borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
       ),
-      builder: (_) => _PinActionSheet(
+      builder: (_) => PinActionSheet(
         suggestion: suggestion,
         reflection: widget.lesson.reflection.trim(),
       ),
@@ -120,8 +120,7 @@ class _LessonScreenState extends State<LessonScreen> {
   }
 
   Future<void> _loadNextLesson() async {
-    final completed =
-        (await StorageService.getCompletedLessonIds()).toSet();
+    final completed = (await StorageService.getCompletedLessonIds()).toSet();
     final profile = await StorageService.getOnboardingData();
     final dateKey = StorageService.todayKey();
     final focusArea = profile?.focusArea ?? 'all';
@@ -133,8 +132,9 @@ class _LessonScreenState extends State<LessonScreen> {
     );
     if (mounted) {
       setState(() {
-        _nextLesson =
-            (next != null && next.id != widget.lesson.id) ? next : null;
+        _nextLesson = (next != null && next.id != widget.lesson.id)
+            ? next
+            : null;
       });
     }
   }
@@ -178,10 +178,7 @@ class _LessonScreenState extends State<LessonScreen> {
       if (mounted) Navigator.of(context).pop();
       return;
     }
-    await StorageService.setLastTodayLesson(
-      next.id,
-      StorageService.todayKey(),
-    );
+    await StorageService.setLastTodayLesson(next.id, StorageService.todayKey());
     if (!mounted) return;
     Navigator.of(context).pushReplacement(
       CupertinoPageRoute(builder: (_) => LessonScreen(lesson: next)),
@@ -190,7 +187,8 @@ class _LessonScreenState extends State<LessonScreen> {
 
   Future<void> _handleShare() async {
     final lesson = widget.lesson;
-    final text = 'Today\'s ${lesson.estimatedMinutes}-minute insight from AhaDay:\n\n'
+    final text =
+        'Today\'s ${lesson.estimatedMinutes}-minute insight from AhaDay:\n\n'
         '"${lesson.takeaway}"\n\n'
         '- from "${lesson.title}"';
     try {
@@ -280,7 +278,9 @@ class _LessonScreenState extends State<LessonScreen> {
                             ? CupertinoIcons.bookmark_fill
                             : CupertinoIcons.bookmark,
                         size: 20,
-                        color: _isSaved ? palette.primary : palette.textSecondary,
+                        color: _isSaved
+                            ? palette.primary
+                            : palette.textSecondary,
                       ),
                       onPressed: _handleToggleBookmark,
                     ),
@@ -289,13 +289,15 @@ class _LessonScreenState extends State<LessonScreen> {
                     width: 44,
                     height: 44,
                     child: IconButton(
-                      tooltip: 'Pin action',
+                      tooltip: _isPinned ? 'Action pinned' : 'Add action',
                       icon: Icon(
                         _isPinned
                             ? CupertinoIcons.pin_fill
                             : CupertinoIcons.pin,
                         size: 20,
-                        color: _isPinned ? palette.primary : palette.textSecondary,
+                        color: _isPinned
+                            ? palette.primary
+                            : palette.textSecondary,
                       ),
                       onPressed: _openPinActionSheet,
                     ),
@@ -337,7 +339,11 @@ class _LessonScreenState extends State<LessonScreen> {
                     const SizedBox(height: 16),
                     // Hook pull-quote
                     Container(
-                      padding: const EdgeInsets.only(left: 14, top: 4, bottom: 4),
+                      padding: const EdgeInsets.only(
+                        left: 14,
+                        top: 4,
+                        bottom: 4,
+                      ),
                       decoration: BoxDecoration(
                         border: Border(
                           left: BorderSide(color: palette.primary, width: 2),
@@ -355,7 +361,8 @@ class _LessonScreenState extends State<LessonScreen> {
                     ),
                     const SizedBox(height: 24),
                     // Sections
-                    ...lesson.sections.map((section) => Padding(
+                    ...lesson.sections.map(
+                      (section) => Padding(
                           padding: const EdgeInsets.only(bottom: 20),
                           child: Column(
                             crossAxisAlignment: CrossAxisAlignment.start,
@@ -372,10 +379,15 @@ class _LessonScreenState extends State<LessonScreen> {
                               const SizedBox(height: 8),
                               _StructuredBody(section.body),
                               const SizedBox(height: 20),
-                              Divider(height: 1, color: palette.border, thickness: 0.5),
+                            Divider(
+                              height: 1,
+                              color: palette.border,
+                              thickness: 0.5,
+                            ),
                             ],
                           ),
-                        )),
+                      ),
+                    ),
                     // Example
                     if (lesson.example != null) ...[
                       Padding(
@@ -402,7 +414,11 @@ class _LessonScreenState extends State<LessonScreen> {
                     // Common Mistake
                     if (lesson.commonMistake != null) ...[
                       Container(
-                        padding: const EdgeInsets.only(left: 14, top: 4, bottom: 4),
+                        padding: const EdgeInsets.only(
+                          left: 14,
+                          top: 4,
+                          bottom: 4,
+                        ),
                         margin: const EdgeInsets.only(bottom: 20),
                         decoration: BoxDecoration(
                           border: Border(
@@ -435,7 +451,11 @@ class _LessonScreenState extends State<LessonScreen> {
                     ],
                     // Reflection
                     Container(
-                      padding: const EdgeInsets.only(left: 14, top: 4, bottom: 4),
+                      padding: const EdgeInsets.only(
+                        left: 14,
+                        top: 4,
+                        bottom: 4,
+                      ),
                       margin: const EdgeInsets.only(bottom: 20),
                       decoration: BoxDecoration(
                         border: Border(
@@ -616,15 +636,19 @@ class _StructuredBody extends StatelessWidget {
 
   Widget _buildLine(AppPalette palette, TextStyle bodyStyle, String line) {
     if (line.startsWith('• ')) {
+      // Align the dot with the optical center of the first body line. The row
+      // stays top-aligned so multi-line items never center the dot.
+      final lineHeight = (bodyStyle.fontSize ?? 15) * (bodyStyle.height ?? 1.5);
+      const dotSize = 4.0;
       return _row(
         leading: Padding(
-          padding: const EdgeInsets.only(top: 6),
-          child: Text(
-            '•',
-            style: TextStyle(
-              fontSize: 15,
-              height: 1.4,
+          padding: EdgeInsets.only(top: (lineHeight - dotSize) / 2),
+          child: Container(
+            width: dotSize,
+            height: dotSize,
+            decoration: BoxDecoration(
               color: palette.textSecondary,
+              shape: BoxShape.circle,
             ),
           ),
         ),
@@ -656,7 +680,10 @@ class _StructuredBody extends StatelessWidget {
     final numbered = RegExp(r'^(\d+)\.\s+(.*)$').firstMatch(line);
     if (numbered != null) {
       return _row(
-        leading: _numberBadge(palette, numbered.group(1)!),
+        leading: Padding(
+          padding: const EdgeInsets.only(top: 1),
+          child: _numberBadge(palette, numbered.group(1)!),
+        ),
         text: numbered.group(2)!,
         bodyStyle: bodyStyle,
       );
@@ -673,7 +700,10 @@ class _StructuredBody extends StatelessWidget {
     return Row(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        SizedBox(width: 24, child: leading),
+        SizedBox(
+          width: 24,
+          child: Align(alignment: Alignment.topLeft, child: leading),
+        ),
         const SizedBox(width: 6),
         Expanded(child: Text(text, style: bodyStyle)),
       ],
@@ -730,20 +760,21 @@ class _StructuredBody extends StatelessWidget {
   }
 }
 
-class _PinActionSheet extends StatefulWidget {
+class PinActionSheet extends StatefulWidget {
   final String suggestion;
   final String reflection;
 
-  const _PinActionSheet({
+  const PinActionSheet({
+    super.key,
     required this.suggestion,
     required this.reflection,
   });
 
   @override
-  State<_PinActionSheet> createState() => _PinActionSheetState();
+  State<PinActionSheet> createState() => _PinActionSheetState();
 }
 
-class _PinActionSheetState extends State<_PinActionSheet> {
+class _PinActionSheetState extends State<PinActionSheet> {
   late final TextEditingController _controller;
 
   @override
@@ -797,7 +828,7 @@ class _PinActionSheetState extends State<_PinActionSheet> {
                   ),
                   const SizedBox(width: 8),
                   Text(
-                    'Try This Week',
+                    'Add action',
                     style: TextStyle(
                       fontSize: 18,
                       fontWeight: FontWeight.w700,
@@ -808,7 +839,7 @@ class _PinActionSheetState extends State<_PinActionSheet> {
               ),
               const SizedBox(height: 6),
               Text(
-                'Pin a 1-line action note to your Today tab.',
+                'Adds a 1-line note to Try This Week on Today.',
                 style: TextStyle(fontSize: 13, color: palette.textSecondary),
               ),
               const SizedBox(height: 14),

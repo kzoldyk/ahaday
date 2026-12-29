@@ -101,9 +101,7 @@ class _ExploreScreenState extends State<ExploreScreen> {
     if (lesson.tags.any((t) => t.toLowerCase().contains('myth'))) {
       return true;
     }
-    return lesson.sections.any(
-      (s) => s.heading.toLowerCase().contains('myth'),
-    );
+    return lesson.sections.any((s) => s.heading.toLowerCase().contains('myth'));
   }
 
   bool _matchesQueryFeedItem(FeedItem item, String query) {
@@ -128,8 +126,7 @@ class _ExploreScreenState extends State<ExploreScreen> {
     if (_specialFilters.contains(_selectedCategory)) return const ['all'];
     final Set<String> tags = {};
     for (final lesson in allLessons) {
-      if (_selectedCategory == 'all' ||
-          lesson.category == _selectedCategory) {
+      if (_selectedCategory == 'all' || lesson.category == _selectedCategory) {
         tags.addAll(lesson.tags);
       }
     }
@@ -139,11 +136,22 @@ class _ExploreScreenState extends State<ExploreScreen> {
   List<Lesson> _getFilteredLessons() {
     final query = _searchQuery.trim().toLowerCase();
     return allLessons.where((lesson) {
-      final matchCategory = _selectedCategory == 'all' ||
-          lesson.category == _selectedCategory;
+      final matchCategory =
+          _selectedCategory == 'all' || lesson.category == _selectedCategory;
       final matchTag =
           _selectedTag == 'all' || lesson.tags.contains(_selectedTag);
       return matchCategory && matchTag && _matchesQueryLesson(lesson, query);
+    }).toList();
+  }
+
+  List<FeedItem> _getFilteredQuickBites() {
+    final query = _searchQuery.trim().toLowerCase();
+    return quickBites.where((item) {
+      final matchCategory =
+          _selectedCategory == 'all' || item.category == _selectedCategory;
+      // Tags belong to lessons; a tag filter narrows to lessons only.
+      final matchTag = _selectedTag == 'all';
+      return matchCategory && matchTag && _matchesQueryFeedItem(item, query);
     }).toList();
   }
 
@@ -165,7 +173,8 @@ class _ExploreScreenState extends State<ExploreScreen> {
       }
     } else if (_selectedCategory == 'scripts') {
       for (final item in quickBites) {
-        final hasScript = item.scriptText != null && item.scriptText!.isNotEmpty;
+        final hasScript =
+            item.scriptText != null && item.scriptText!.isNotEmpty;
         if (hasScript && _matchesQueryFeedItem(item, query)) {
           entries.add(item);
         }
@@ -259,8 +268,9 @@ class _ExploreScreenState extends State<ExploreScreen> {
     final isSelected = _selectedCategory == value;
     final Color background = isSelected ? palette.primary : palette.surface;
     final Color borderColor = isSelected ? palette.primary : palette.border;
-    final Color textColor =
-        isSelected ? palette.onPrimary : palette.textSecondary;
+    final Color textColor = isSelected
+        ? palette.onPrimary
+        : palette.textSecondary;
 
     return PressableScale(
       onTap: () => _selectCategory(value),
@@ -291,8 +301,11 @@ class _ExploreScreenState extends State<ExploreScreen> {
             ],
             Text(
               label,
+              maxLines: 1,
+              softWrap: false,
               style: TextStyle(
                 fontSize: 12,
+                height: 1.2,
                 fontWeight: isSelected ? FontWeight.w600 : FontWeight.w500,
                 color: textColor,
                 fontFeatures: const [FontFeature.tabularFigures()],
@@ -339,10 +352,7 @@ class _ExploreScreenState extends State<ExploreScreen> {
       style: TextStyle(fontSize: 14, color: palette.textPrimary),
       decoration: InputDecoration(
         hintText: 'Search lessons, scripts, myths and tags',
-        hintStyle: TextStyle(
-          fontSize: 14,
-          color: palette.textTertiary,
-        ),
+        hintStyle: TextStyle(fontSize: 14, color: palette.textTertiary),
         prefixIcon: Icon(
           CupertinoIcons.search,
           size: 17,
@@ -449,18 +459,28 @@ class _ExploreScreenState extends State<ExploreScreen> {
   }
 
   Widget _bookmarkButton(AppPalette palette, String id, bool isSaved) {
-    return SizedBox(
+    return Tooltip(
+      message: isSaved ? 'Remove bookmark' : 'Save bookmark',
+      child: Semantics(
+        button: true,
+        label: isSaved ? 'Remove bookmark' : 'Save bookmark',
+        child: PressableScale(
+          onTap: () => _toggleBookmark(id),
+          borderRadius: BorderRadius.circular(22),
+          child: SizedBox(
       width: 44,
       height: 44,
-      child: IconButton(
-        tooltip: isSaved ? 'Remove bookmark' : 'Save bookmark',
-        padding: EdgeInsets.zero,
-        onPressed: () => _toggleBookmark(id),
-        icon: Icon(
-          isSaved ? CupertinoIcons.bookmark_fill : CupertinoIcons.bookmark,
+            child: Center(
+              child: Icon(
+                isSaved
+                    ? CupertinoIcons.bookmark_fill
+                    : CupertinoIcons.bookmark,
           size: 18,
           color: isSaved ? palette.primary : palette.textTertiary,
+              ),
+            ),
         ),
+      ),
       ),
     );
   }
@@ -491,13 +511,17 @@ class _ExploreScreenState extends State<ExploreScreen> {
                     children: [
                       PillarChip(category: item.category, compact: true),
                       const SizedBox(width: 8),
-                      Text(
+                      Flexible(
+                        child: Text(
                         '$kindLabel · ${item.estimatedSeconds}s',
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
                         style: TextStyle(
                           fontSize: 11,
                           color: palette.textTertiary,
                           fontFeatures: const [FontFeature.tabularFigures()],
                         ),
+                      ),
                       ),
                     ],
                   ),
@@ -573,13 +597,19 @@ class _ExploreScreenState extends State<ExploreScreen> {
                           ),
                         ),
                       ] else
-                        Text(
+                        Flexible(
+                          child: Text(
                           '${lesson.estimatedMinutes} min read',
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
                           style: TextStyle(
                             fontSize: 11,
                             color: palette.textTertiary,
-                            fontFeatures: const [FontFeature.tabularFigures()],
+                              fontFeatures: const [
+                                FontFeature.tabularFigures(),
+                              ],
                           ),
+                        ),
                         ),
                     ],
                   ),
@@ -620,11 +650,18 @@ class _ExploreScreenState extends State<ExploreScreen> {
     final palette = context.palette;
     final isSpecial = _specialFilters.contains(_selectedCategory);
     final availableTags = _getAvailableTags();
-    final filteredLessons = isSpecial ? const <Lesson>[] : _getFilteredLessons();
+    final filteredLessons = isSpecial
+        ? const <Lesson>[]
+        : _getFilteredLessons();
+    final filteredQuickBites = isSpecial
+        ? const <FeedItem>[]
+        : _getFilteredQuickBites();
     final specialEntries = isSpecial ? _getSpecialEntries() : const <Object>[];
     final savedCount = _savedCount;
     final savedLabel = savedCount > 0 ? 'Saved ($savedCount)' : 'Saved';
-    final isEmpty = isSpecial ? specialEntries.isEmpty : filteredLessons.isEmpty;
+    final isEmpty = isSpecial
+        ? specialEntries.isEmpty
+        : filteredLessons.isEmpty && filteredQuickBites.isEmpty;
 
     return Scaffold(
       backgroundColor: palette.bg,
@@ -652,30 +689,23 @@ class _ExploreScreenState extends State<ExploreScreen> {
               const SizedBox(height: 16),
               _searchField(palette),
               const SizedBox(height: 12),
-              SingleChildScrollView(
-                scrollDirection: Axis.horizontal,
-                child: Row(
+              Wrap(
+                spacing: 8,
+                runSpacing: 8,
                   children: [
                     _buildCategoryPill(palette, 'All', 'all'),
-                    const SizedBox(width: 8),
                     _buildCategoryPill(palette, savedLabel, 'saved'),
-                    const SizedBox(width: 8),
                     _buildCategoryPill(palette, 'Scripts', 'scripts'),
-                    const SizedBox(width: 8),
                     _buildCategoryPill(palette, 'Myths', 'myths'),
                     for (final meta in categoryMeta.values)
-                      Padding(
-                        padding: const EdgeInsets.only(left: 8),
-                        child: _buildCategoryPill(
+                    _buildCategoryPill(
                           palette,
                           meta.shortLabel,
                           meta.id,
                           meta: meta,
                         ),
-                      ),
                   ],
                 ),
-              ),
               const SizedBox(height: 10),
               if (availableTags.length > 1) ...[
                 SingleChildScrollView(
@@ -704,12 +734,17 @@ class _ExploreScreenState extends State<ExploreScreen> {
                       _lessonRow(palette, entry as Lesson),
                     Divider(height: 1, thickness: 0.5, color: palette.border),
                   ]
-                else
+                else ...[
+                  for (final item in filteredQuickBites) ...[
+                    _feedItemRow(palette, item),
+                    Divider(height: 1, thickness: 0.5, color: palette.border),
+                  ],
                   for (final lesson in filteredLessons) ...[
                     _lessonRow(palette, lesson),
                     Divider(height: 1, thickness: 0.5, color: palette.border),
                   ],
               ],
+            ],
             ],
           ),
         ),
@@ -902,8 +937,9 @@ class _FeedItemDetailSheetState extends State<_FeedItemDetailSheet> {
                         TextButton.icon(
                           onPressed: _copyScript,
                           style: TextButton.styleFrom(
-                            foregroundColor:
-                                _copied ? palette.accent : palette.textSecondary,
+                            foregroundColor: _copied
+                                ? palette.accent
+                                : palette.textSecondary,
                             minimumSize: const Size(44, 36),
                             padding: const EdgeInsets.symmetric(horizontal: 8),
                           ),

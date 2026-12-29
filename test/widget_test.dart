@@ -26,8 +26,9 @@ void main() {
         matching: find.text(label),
       );
 
-  testWidgets('onboarding to completion updates Today, Growth and Explore',
-      (WidgetTester tester) async {
+  testWidgets('onboarding to completion updates Today, Growth and Explore', (
+    WidgetTester tester,
+  ) async {
     // A tall viewport keeps onboarding options and lesson actions on screen.
     tester.view.physicalSize = const Size(1200, 2600);
     tester.view.devicePixelRatio = 1.0;
@@ -37,44 +38,21 @@ void main() {
     await tester.pumpWidget(const AhaDayApp(isOnboarded: false));
     await tester.pumpAndSettle();
 
-    // Step 1: pick a focus area (default "All topics").
-    expect(find.text('Step 1 of 2'), findsOneWidget);
-    expect(find.text('What do you want to scroll?'), findsOneWidget);
-
-    await tester.ensureVisible(find.text('Continue →'));
-    await tester.pumpAndSettle();
-    await tester.tap(find.text('Continue →'));
-    await tester.pumpAndSettle();
-
-    // Step 2: optional name, then finish.
-    expect(find.text('Step 2 of 2'), findsOneWidget);
+    // Single-step setup: focus area and optional name together.
+    expect(find.text('Step 1 of 2'), findsNothing);
+    expect(find.text('What do you want to read?'), findsOneWidget);
     expect(find.text('What should we call you?'), findsOneWidget);
+    expect(find.text("Start Today's Lesson →"), findsOneWidget);
 
+    final firstLesson = allLessons.first;
     await tester.ensureVisible(find.text("Start Today's Lesson →"));
     await tester.pumpAndSettle();
     await tester.tap(find.text("Start Today's Lesson →"));
-    await tester.pump();
-    await tester.pump(const Duration(milliseconds: 200));
     await tester.pumpAndSettle();
 
-    // 4-tab navigation bar is present.
-    expect(navTab('Today'), findsOneWidget);
-    expect(navTab('Feed'), findsOneWidget);
-    expect(navTab('Explore'), findsOneWidget);
-    expect(navTab('Growth'), findsOneWidget);
-
-    // Home tab shows today's deep read and hero scroll CTA.
-    final firstLesson = allLessons.first;
-    expect(find.text('Start reading'), findsOneWidget);
-    expect(find.text('Urge to scroll? Take a 2-min reset'), findsOneWidget);
-    expect(find.text('Read lesson'), findsOneWidget);
+    // The CTA opens the first lesson directly.
+    expect(find.byType(LessonScreen), findsOneWidget);
     expect(find.text(firstLesson.title), findsWidgets);
-
-    // Open the lesson from the Today card.
-    await tester.ensureVisible(find.text('Read lesson'));
-    await tester.pumpAndSettle();
-    await tester.tap(find.text('Read lesson'));
-    await tester.pumpAndSettle();
 
     // Lesson screen: mark it done.
     expect(find.text('Mark as done'), findsOneWidget);
@@ -87,9 +65,21 @@ void main() {
 
     expect(find.text('Completed ✓'), findsOneWidget);
 
-    // Close the lesson and land back on Today.
+    // Close the lesson and land on Today.
     await tester.tap(find.byTooltip('Close'));
     await tester.pumpAndSettle();
+
+    // 4-tab navigation bar is present.
+    expect(navTab('Today'), findsOneWidget);
+    expect(navTab('Feed'), findsOneWidget);
+    expect(navTab('Explore'), findsOneWidget);
+    expect(navTab('Growth'), findsOneWidget);
+
+    // Today shows the completed pick and hero CTA.
+    expect(find.text("Read today's cards"), findsOneWidget);
+    expect(find.text('Urge to scroll? Take a 2-min reset'), findsOneWidget);
+    expect(find.text('Review lesson'), findsOneWidget);
+    expect(find.text(firstLesson.title), findsWidgets);
 
     // Today reflects the completion immediately.
     expect(find.text('Completed'), findsOneWidget);
@@ -119,8 +109,9 @@ void main() {
     );
   });
 
-  testWidgets('Start reading switches to Feed tab and 2-min reset opens modal',
-      (WidgetTester tester) async {
+  testWidgets('Today CTA switches to Feed tab and 2-min reset opens modal', (
+    WidgetTester tester,
+  ) async {
     tester.view.physicalSize = const Size(1200, 2600);
     tester.view.devicePixelRatio = 1.0;
     addTearDown(tester.view.resetPhysicalSize);
@@ -130,7 +121,7 @@ void main() {
     await tester.pumpAndSettle();
 
     // Primary CTA jumps to the Feed tab.
-    await tester.tap(find.text('Start reading'));
+    await tester.tap(find.text("Read today's cards"));
     await tester.pumpAndSettle();
     expect(
       find.descendant(
@@ -152,8 +143,9 @@ void main() {
     expect(find.text('0 / 3 reset'), findsNothing);
   });
 
-  testWidgets('Explore Saved, Scripts, Myths filters and bookmark toggle',
-      (WidgetTester tester) async {
+  testWidgets('Explore Saved, Scripts, Myths filters and bookmark toggle', (
+    WidgetTester tester,
+  ) async {
     tester.view.physicalSize = const Size(1200, 2600);
     tester.view.devicePixelRatio = 1.0;
     addTearDown(tester.view.resetPhysicalSize);
@@ -164,6 +156,18 @@ void main() {
 
     await tester.tap(navTab('Explore'));
     await tester.pumpAndSettle();
+
+    // Pillar filters show matching Quick Bites alongside full lessons.
+    final healthPill = find
+        .ancestor(
+          of: find.text('Health'),
+          matching: find.byType(PressableScale),
+        )
+        .first;
+    await tester.tap(healthPill);
+    await tester.pumpAndSettle();
+    final healthBite = quickBites.firstWhere((q) => q.category == 'health');
+    expect(find.text(healthBite.title), findsOneWidget);
 
     // Empty Saved state initially.
     await tester.tap(find.text('Saved'));
@@ -212,8 +216,9 @@ void main() {
     expect(find.text(firstScript.title), findsOneWidget);
   });
 
-  testWidgets('LessonScreen bookmark toggle and pin action sheet persist',
-      (WidgetTester tester) async {
+  testWidgets('LessonScreen bookmark toggle and pin action sheet persist', (
+    WidgetTester tester,
+  ) async {
     tester.view.physicalSize = const Size(1200, 2600);
     tester.view.devicePixelRatio = 1.0;
     addTearDown(tester.view.resetPhysicalSize);
@@ -235,9 +240,9 @@ void main() {
     expect(find.byTooltip('Remove bookmark'), findsOneWidget);
 
     // Pin action sheet opens and saves a 1-line action note.
-    await tester.tap(find.byTooltip('Pin action'));
+    await tester.tap(find.byTooltip('Add action'));
     await tester.pumpAndSettle();
-    expect(find.text('Try This Week'), findsOneWidget);
+    expect(find.text('Add action'), findsOneWidget);
 
     await tester.enterText(find.byType(TextField), 'Audit medicines Sunday');
     await tester.tap(find.text('Pin action'));
@@ -268,6 +273,19 @@ void main() {
     );
     await tester.pumpAndSettle();
 
+      // Today uses the same slash notation as Growth and has a Saved shortcut.
+      expect(find.text('2 / 5'), findsOneWidget);
+      expect(find.text('Saved cards'), findsOneWidget);
+      await tester.tap(find.text('Saved cards'));
+      await tester.pumpAndSettle();
+      expect(
+        find.descendant(
+          of: find.byType(ExploreScreen),
+          matching: find.text('Saved (1)'),
+        ),
+        findsOneWidget,
+      );
+
     // Navigate to Growth tab.
     await tester.tap(navTab('Growth'));
     await tester.pumpAndSettle();
@@ -276,6 +294,8 @@ void main() {
     expect(find.text('This week'), findsOneWidget);
     expect(find.text('1 / 7 days'), findsOneWidget);
     expect(find.text('2 / 5'), findsOneWidget);
+      expect(find.textContaining('Every big tree'), findsNothing);
+      expect(find.textContaining('One small root'), findsNothing);
 
     // Pillar mastery counts reflect real completion (Health 1 / 12, others 0 / 12).
     expect(find.text('Pillars'), findsOneWidget);
@@ -314,5 +334,35 @@ void main() {
       ),
       findsOneWidget,
     );
-  });
+    },
+  );
+
+  testWidgets(
+    'Explore pills stay unclipped and bookmarks stay 44x44 on phone',
+    (WidgetTester tester) async {
+      tester.view.physicalSize = const Size(390, 844);
+      tester.view.devicePixelRatio = 1.0;
+      addTearDown(tester.view.resetPhysicalSize);
+      addTearDown(tester.view.resetDevicePixelRatio);
+
+      await tester.pumpWidget(const AhaDayApp(isOnboarded: true));
+      await tester.pumpAndSettle();
+      await tester.tap(navTab('Explore'));
+      await tester.pumpAndSettle();
+
+      final moneyPill = find
+          .ancestor(
+            of: find.text('Money'),
+            matching: find.byType(PressableScale),
+          )
+          .first;
+      expect(moneyPill, findsOneWidget);
+      final rect = tester.getRect(moneyPill);
+      expect(rect.left, greaterThanOrEqualTo(0));
+      expect(rect.right, lessThanOrEqualTo(390));
+
+      final bookmarkBtn = find.byTooltip('Save bookmark').first;
+      expect(tester.getSize(bookmarkBtn), const Size(44, 44));
+    },
+  );
 }
