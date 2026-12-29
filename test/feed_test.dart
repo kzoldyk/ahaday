@@ -48,17 +48,23 @@ void main() {
         expect(count, 8, reason: '$pillar should have 8 quick bites');
       }
 
-      final bites =
-          quickBites.where((e) => e.kind == FeedItemKind.quickBite).length;
-      final myths =
-          quickBites.where((e) => e.kind == FeedItemKind.mythFact).length;
+      final bites = quickBites
+          .where((e) => e.kind == FeedItemKind.quickBite)
+          .length;
+      final myths = quickBites
+          .where((e) => e.kind == FeedItemKind.mythFact)
+          .length;
       expect(bites, 16);
       expect(myths, 16);
     });
 
     test('every quickBite links to a valid full lesson via lessonId', () {
       for (final item in quickBites) {
-        expect(item.lessonId, isNotNull, reason: '${item.id}: missing lessonId');
+        expect(
+          item.lessonId,
+          isNotNull,
+          reason: '${item.id}: missing lessonId',
+        );
         final lesson = getLessonById(item.lessonId!);
         expect(
           lesson,
@@ -80,9 +86,21 @@ void main() {
           if (item.verdict != null) item.verdict!,
         ];
         for (final text in fields) {
-          expect(text.contains('\u2014'), isFalse, reason: '${item.id}: em dash');
-          expect(text.contains('&mdash;'), isFalse, reason: '${item.id}: &mdash;');
-          expect(text.contains('--'), isFalse, reason: '${item.id}: double hyphen');
+          expect(
+            text.contains('\u2014'),
+            isFalse,
+            reason: '${item.id}: em dash',
+          );
+          expect(
+            text.contains('&mdash;'),
+            isFalse,
+            reason: '${item.id}: &mdash;',
+          );
+          expect(
+            text.contains('--'),
+            isFalse,
+            reason: '${item.id}: double hyphen',
+          );
         }
         expect(item.source.trim(), isNotEmpty, reason: '${item.id}: source');
         expect(item.bullets.length, lessThanOrEqualTo(3));
@@ -90,14 +108,20 @@ void main() {
         if (item.kind == FeedItemKind.mythFact) {
           expect(item.isTrue, isNotNull, reason: '${item.id}: isTrue');
           expect(item.verdict, isNotNull, reason: '${item.id}: verdict');
-          expect(item.verdict!.trim(), isNotEmpty, reason: '${item.id}: verdict');
+          expect(
+            item.verdict!.trim(),
+            isNotEmpty,
+            reason: '${item.id}: verdict',
+          );
         }
       }
     });
   });
 
   group('buildFeedPool', () {
-    test('avoids back-to-back duplicate pillars when multiple pillars exist', () {
+    test(
+      'avoids back-to-back duplicate pillars when multiple pillars exist',
+      () {
       final pool = buildFeedPool(
         completedIds: const {},
         focusArea: 'all',
@@ -111,7 +135,8 @@ void main() {
           reason: 'Adjacent duplicate pillar ${pool[i].category} at index $i',
         );
       }
-    });
+      },
+    );
 
     test('respects focusArea priority without adjacent duplicates', () {
       final pool = buildFeedPool(
@@ -145,7 +170,8 @@ void main() {
       expect(savedOnly.map((i) => i.id).toSet(), {'qb-h01', 'qb-m02'});
     });
 
-    test('prioritizes unread items and rotates deterministically when exhausted',
+    test(
+      'prioritizes unread items and rotates deterministically when exhausted',
         () {
       final allIds = {
         ...quickBites.map((i) => i.id),
@@ -176,11 +202,13 @@ void main() {
       );
       expect(day1.first.id, day1Again.first.id);
       expect(day1.first.id, isNot(day2.first.id));
+      },
+    );
     });
-  });
 
   group('FeedScreen widgets', () {
-    testWidgets('vertical PageView renders, toggles bookmark, and copies script',
+    testWidgets(
+      'vertical PageView renders, toggles bookmark, and copies script',
         (tester) async {
       tester.view.physicalSize = const Size(1080, 2200);
       tester.view.devicePixelRatio = 2.0;
@@ -231,12 +259,92 @@ void main() {
       expect(find.text('Saved'), findsOneWidget);
       expect(await StorageService.getSavedLessonIds(), isNotEmpty);
 
-      // Let the 2-second 'Copied' reset timer complete cleanly.
+        // Pin action opens the shared action sheet and persists a pin.
+        await tester.tap(find.bySemanticsLabel('Add action'));
+        await tester.pumpAndSettle();
+        await tester.enterText(
+          find.byType(TextField),
+          'Audit UPI AutoPay on Sunday',
+        );
+        await tester.tap(find.text('Pin action'));
+        await tester.pumpAndSettle();
+        final pins = await StorageService.getActionPins();
+        expect(pins.length, 1);
+        expect(pins.first.text, 'Audit UPI AutoPay on Sunday');
+        expect(pins.first.lessonId, isNotNull);
+        expect(find.bySemanticsLabel('Action pinned'), findsOneWidget);
+
+        // Let the 'Copied' reset timer and snack bar complete cleanly.
       await tester.pump(const Duration(seconds: 3));
+        await tester.pumpAndSettle();
+      },
+    );
+
+    testWidgets('swiping auto-counts each card once per session', (
+      tester,
+    ) async {
+      tester.view.physicalSize = const Size(1080, 2200);
+      tester.view.devicePixelRatio = 2.0;
+      addTearDown(tester.view.resetPhysicalSize);
+      addTearDown(tester.view.resetDevicePixelRatio);
+
+      await StorageService.saveOnboarding(
+        const OnboardingData(focusArea: 'communication'),
+      );
+      await tester.pumpWidget(_wrap(const FeedScreen()));
+      await tester.pumpAndSettle();
+
+      expect(find.text('0 / 5 today'), findsOneWidget);
+      expect(await StorageService.getFeedCountToday(), 0);
+
+      // First swipe counts the card left behind.
+      await tester.drag(find.byType(PageView), const Offset(0, -700));
+      await tester.pumpAndSettle();
+      expect(find.text('1 / 5 today'), findsOneWidget);
+      expect(await StorageService.getFeedCountToday(), 1);
+
+      // Swiping back does not double-count.
+      await tester.drag(find.byType(PageView), const Offset(0, 700));
+      await tester.pumpAndSettle();
+      expect(find.text('1 / 5 today'), findsOneWidget);
+      expect(await StorageService.getFeedCountToday(), 1);
+
+      // Swiping forward over an already-counted card adds nothing.
+      await tester.drag(find.byType(PageView), const Offset(0, -700));
+      await tester.pumpAndSettle();
+      expect(await StorageService.getFeedCountToday(), 1);
+
+      // Swiping to the next new card counts it.
+      await tester.drag(find.byType(PageView), const Offset(0, -700));
+      await tester.pumpAndSettle();
+      expect(find.text('2 / 5 today'), findsOneWidget);
+      expect(await StorageService.getFeedCountToday(), 2);
     });
 
-    testWidgets('Myth/Fact hides verdict and takeaway until tapped',
-        (tester) async {
+    testWidgets('swiping to the daily cap opens the checkpoint', (
+      tester,
+    ) async {
+      tester.view.physicalSize = const Size(1080, 2200);
+      tester.view.devicePixelRatio = 2.0;
+      addTearDown(tester.view.resetPhysicalSize);
+      addTearDown(tester.view.resetDevicePixelRatio);
+
+      await tester.pumpWidget(_wrap(const FeedScreen()));
+      await tester.pumpAndSettle();
+
+      for (var i = 0; i < 5; i++) {
+        await tester.drag(find.byType(PageView), const Offset(0, -700));
+        await tester.pumpAndSettle();
+      }
+
+      expect(await StorageService.getFeedCountToday(), 5);
+      expect(find.text('You learned 5 useful things today.'), findsOneWidget);
+      expect(find.text('5 cards read today.'), findsOneWidget);
+    });
+
+    testWidgets('Myth/Fact hides verdict and takeaway until tapped', (
+      tester,
+    ) async {
       tester.view.physicalSize = const Size(1080, 2200);
       tester.view.devicePixelRatio = 2.0;
       addTearDown(tester.view.resetPhysicalSize);
@@ -255,14 +363,16 @@ void main() {
       await tester.tap(find.text('Myth'));
       await tester.pumpAndSettle();
 
-      final revealed = find.text('Correct').evaluate().isNotEmpty ||
+      final revealed =
+          find.text('Correct').evaluate().isNotEmpty ||
           find.text('Not quite').evaluate().isNotEmpty;
       expect(revealed, isTrue);
       expect(find.text('Key takeaway'), findsOneWidget);
     });
 
-    testWidgets('session cap checkpoint card appears and +3 more extends cap',
-        (tester) async {
+    testWidgets('session cap checkpoint card appears and +3 more extends cap', (
+      tester,
+    ) async {
       tester.view.physicalSize = const Size(1080, 2200);
       tester.view.devicePixelRatio = 2.0;
       addTearDown(tester.view.resetPhysicalSize);
@@ -277,10 +387,8 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(find.text('You learned 3 useful things today.'), findsOneWidget);
-      expect(
-        find.text('~5 min est. reclaimed from doomscrolling.'),
-        findsOneWidget,
-      );
+      expect(find.text('3 cards read today.'), findsOneWidget);
+      expect(find.textContaining('doomscrolling'), findsNothing);
       expect(find.text('Done for today'), findsOneWidget);
       expect(find.text('+3 more'), findsOneWidget);
 

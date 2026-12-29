@@ -12,6 +12,12 @@ import '../services/storage_service.dart';
 import '../widgets/ios_components.dart';
 import 'lesson_screen.dart';
 
+/// Brightens empty progress tracks in dark mode so they stay visible.
+Color _trackColor(AppPalette palette) {
+  if (!palette.isDark) return palette.border;
+  return Color.lerp(palette.border, palette.textSecondary, 0.5)!;
+}
+
 class FeedScreen extends StatefulWidget {
   final bool quickReset;
   final String initialFilter;
@@ -48,8 +54,30 @@ class _FeedScreenState extends State<FeedScreen> {
   // Per-card local interaction state.
   final Map<String, bool> _mythGuesses = {};
   String? _copiedItemId;
+  List<ActionPin> _actionPins = const [];
 
-  bool _isSyncingOwnWrite = false;
+  // Cards whose swipe has already been counted today in this session.
+  final Set<String> _countedCardIds = {};
+
+  int _ownWriteDepth = 0;
+  Future<void> _writeQueue = Future.value();
+
+  bool get _isSyncingOwnWrite => _ownWriteDepth > 0;
+
+  /// Runs storage writes one at a time so rapid swipes cannot interleave
+  /// increments and leave the local counter behind what was persisted.
+  Future<void> _serializeWrite(Future<void> Function() action) {
+    final next = _writeQueue.then((_) async {
+      _ownWriteDepth++;
+      try {
+        await action();
+      } finally {
+        _ownWriteDepth--;
+      }
+    });
+    _writeQueue = next.then((_) {}, onError: (_) {});
+    return next;
+  }
 
   static const List<({String id, String label, IconData icon})> _filters = [
     (id: 'all', label: 'For You', icon: CupertinoIcons.sparkles),
@@ -86,6 +114,7 @@ class _FeedScreenState extends State<FeedScreen> {
     final saved = (await StorageService.getSavedLessonIds()).toSet();
     final goal = await StorageService.getDailyGoal();
     final feedToday = await StorageService.getFeedCountToday();
+    final pins = await StorageService.getActionPins();
     final focus = profile?.focusArea ?? 'all';
     final today = StorageService.todayKey();
 
@@ -100,8 +129,12 @@ class _FeedScreenState extends State<FeedScreen> {
     if (widget.quickReset) {
       final quickFirst = [
         ...pool.where((i) => i.kind == FeedItemKind.mythFact),
-        ...pool.where((i) => i.kind == FeedItemKind.quickBite && i.scriptText != null),
-        ...pool.where((i) => i.kind == FeedItemKind.quickBite && i.scriptText == null),
+        ...pool.where(
+          (i) => i.kind == FeedItemKind.quickBite && i.scriptText != null,
+        ),
+        ...pool.where(
+          (i) => i.kind == FeedItemKind.quickBite && i.scriptText == null,
+        ),
       ];
       if (quickFirst.isNotEmpty) {
         pool = _interleaveQuickReset(quickFirst);
@@ -112,14 +145,14 @@ class _FeedScreenState extends State<FeedScreen> {
     setState(() {
       _completedIds = completed;
       _savedIds = saved;
+      _actionPins = pins;
       final previousGoal = _dailyGoal;
       _dailyGoal = goal;
       _feedCountToday = feedToday;
       if (initial) {
         _sessionCap = widget.quickReset ? 3 : goal;
-        _showCheckpoint = !widget.quickReset &&
-            _sessionCap > 0 &&
-            feedToday >= _sessionCap;
+        _showCheckpoint =
+            !widget.quickReset && _sessionCap > 0 && feedToday >= _sessionCap;
       } else if (!widget.quickReset && goal != previousGoal) {
         _sessionCap = goal;
       }
@@ -137,8 +170,11 @@ class _FeedScreenState extends State<FeedScreen> {
         .where((i) => i.kind == FeedItemKind.quickBite && i.scriptText == null)
         .toList();
     final out = <FeedItem>[];
-    final maxLen = [myths.length, scripts.length, rest.length]
-        .reduce((a, b) => a > b ? a : b);
+    final maxLen = [
+      myths.length,
+      scripts.length,
+      rest.length,
+    ].reduce((a, b) => a > b ? a : b);
     for (int i = 0; i < maxLen; i++) {
       if (i < myths.length) out.add(myths[i]);
       if (i < scripts.length) out.add(scripts[i]);
@@ -149,7 +185,8 @@ class _FeedScreenState extends State<FeedScreen> {
 
   bool get _capEnabled => _sessionCap > 0;
 
-  int get _progressCurrent => widget.quickReset ? _quickResetRead : _feedCountToday;
+  int get _progressCurrent =>
+      widget.quickReset ? _quickResetRead : _feedCountToday;
 
   int get _cardsAllowedInView {
     if (_pool.isEmpty) return 0;
@@ -283,7 +320,7 @@ class _FeedScreenState extends State<FeedScreen> {
   }
 
   Future<void> _toggleBookmark(FeedItem item) async {
-    _isSyncingOwnWrite = true;
+    _ownWriteDepth++;
     try {
       final nowSaved = await StorageService.toggleSavedLesson(item.id);
       if (!mounted) return;
@@ -295,30 +332,119 @@ class _FeedScreenState extends State<FeedScreen> {
         }
       });
     } finally {
-      _isSyncingOwnWrite = false;
+      _ownWriteDepth--;
     }
   }
 
-  Future<void> _markGotIt(FeedItem item) async {
-    if (_completedIds.contains(item.id)) return;
-    _isSyncingOwnWrite = true;
-    try {
-      await StorageService.markLessonCompleted(item.id);
-      final nextCount = await StorageService.incrementFeedCountToday();
+  /// Counts each card at most once per session as the user swipes past it.
+  ///
+  /// Swiping to a new card counts the cards left behind, so going back does
+  /// not double-count and a fast fling still counts every skipped card.
+  Future<void> _recordCardsSeen(List<FeedItem> items) {
+    final fresh = <FeedItem>[];
+    for (final item in items) {
+      if (_countedCardIds.add(item.id)) {
+        fresh.add(item);
+      }
+    }
+    if (fresh.isEmpty) return Future.value();
+    return _serializeWrite(() async {
+      var nextCount = await StorageService.getFeedCountToday();
+      for (var i = 0; i < fresh.length; i++) {
+        nextCount = await StorageService.incrementFeedCountToday();
+      }
       if (!mounted) return;
       setState(() {
-        _completedIds = {..._completedIds, item.id};
         _feedCountToday = nextCount;
         if (widget.quickReset) {
-          _quickResetRead += 1;
+          _quickResetRead += fresh.length;
         }
         final reachedCap = _capEnabled && _progressCurrent >= _sessionCap;
         if (reachedCap) {
           _showCheckpoint = true;
         }
       });
+    });
+  }
+
+  Future<void> _markGotIt(FeedItem item) {
+    if (_completedIds.contains(item.id)) return Future.value();
+    final alreadyCounted = _countedCardIds.contains(item.id);
+    if (!alreadyCounted) {
+      _countedCardIds.add(item.id);
+    }
+    return _serializeWrite(() async {
+      int? nextCount;
+      if (!alreadyCounted) {
+        nextCount = await StorageService.incrementFeedCountToday();
+      }
+      await StorageService.markLessonCompleted(item.id);
+      if (!mounted) return;
+      setState(() {
+        _completedIds = {..._completedIds, item.id};
+        if (nextCount != null) {
+        _feedCountToday = nextCount;
+        if (widget.quickReset) {
+          _quickResetRead += 1;
+        }
+        }
+        final reachedCap = _capEnabled && _progressCurrent >= _sessionCap;
+        if (reachedCap) {
+          _showCheckpoint = true;
+        }
+      });
+    });
+  }
+
+  bool _isItemPinned(FeedItem item) {
+    final target = item.lessonId ?? item.id;
+    return _actionPins.any((p) => p.lessonId == target);
+  }
+
+  Future<void> _openPinActionSheet(FeedItem item) async {
+    final palette = context.palette;
+    final reduce = shouldReduceMotion(context);
+    final suggestion = item.takeaway.trim().isNotEmpty
+        ? item.takeaway.trim()
+        : item.hook.trim();
+    final savedText = await showModalBottomSheet<String>(
+      context: context,
+      isScrollControlled: true,
+      backgroundColor: palette.surface,
+      sheetAnimationStyle: reduce
+          ? AnimationStyle.noAnimation
+          : const AnimationStyle(
+              duration: Duration(milliseconds: 260),
+              reverseDuration: Duration(milliseconds: 200),
+              curve: kSheetCurve,
+            ),
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
+      ),
+      builder: (_) => PinActionSheet(suggestion: suggestion, reflection: ''),
+    );
+    if (savedText == null || savedText.trim().isEmpty) return;
+    _ownWriteDepth++;
+    try {
+      await StorageService.addActionPin(
+        savedText.trim(),
+        lessonId: item.lessonId ?? item.id,
+      );
+      final pins = await StorageService.getActionPins();
+      if (!mounted) return;
+      setState(() => _actionPins = pins);
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(
+            'Pinned to Try This Week on Today.',
+            style: TextStyle(color: palette.onPrimary),
+          ),
+          backgroundColor: palette.primary,
+          duration: const Duration(milliseconds: 1600),
+        ),
+      );
     } finally {
-      _isSyncingOwnWrite = false;
+      _ownWriteDepth--;
     }
   }
 
@@ -361,9 +487,9 @@ class _FeedScreenState extends State<FeedScreen> {
     if (lessonId == null) return;
     final Lesson? lesson = getLessonById(lessonId);
     if (lesson == null) return;
-    await Navigator.of(context).push(
-      CupertinoPageRoute(builder: (_) => LessonScreen(lesson: lesson)),
-    );
+    await Navigator.of(
+      context,
+    ).push(CupertinoPageRoute(builder: (_) => LessonScreen(lesson: lesson)));
     _loadData(initial: false);
   }
 
@@ -390,7 +516,7 @@ class _FeedScreenState extends State<FeedScreen> {
     return Scaffold(
       backgroundColor: palette.bg,
       body: SafeArea(
-        bottom: widget.quickReset,
+        bottom: canClose,
         child: Column(
           children: [
             _buildTopBar(palette, canClose),
@@ -438,7 +564,7 @@ class _FeedScreenState extends State<FeedScreen> {
                       child: LinearProgressIndicator(
                         value: progress,
                         minHeight: 3.5,
-                        backgroundColor: palette.border,
+                        backgroundColor: _trackColor(palette),
                         valueColor: AlwaysStoppedAnimation<Color>(
                           palette.accent,
                         ),
@@ -470,7 +596,10 @@ class _FeedScreenState extends State<FeedScreen> {
               borderRadius: BorderRadius.circular(8),
               child: Container(
                 constraints: const BoxConstraints(minHeight: 36),
-                padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 10,
+                  vertical: 6,
+                ),
                 decoration: BoxDecoration(
                   color: palette.surface,
                   borderRadius: BorderRadius.circular(8),
@@ -526,12 +655,7 @@ class _FeedScreenState extends State<FeedScreen> {
       controller: _pageController,
       scrollDirection: Axis.vertical,
       itemCount: itemCount,
-      onPageChanged: (index) {
-        if (!_hasSwiped && index > 0) {
-          _hasSwiped = true;
-        }
-        setState(() => _currentPage = index);
-      },
+      onPageChanged: _onPageChanged,
       itemBuilder: (context, index) {
         if (_capEnabled && index >= allowed) {
           return _buildCheckpointCard(palette);
@@ -542,6 +666,22 @@ class _FeedScreenState extends State<FeedScreen> {
     );
   }
 
+  void _onPageChanged(int index) {
+    final previous = _currentPage;
+    if (index > previous) {
+      final end = index < _pool.length ? index : _pool.length;
+      if (previous < end) {
+        _recordCardsSeen(_pool.sublist(previous, end));
+      }
+    }
+    setState(() {
+      if (!_hasSwiped && index > 0) {
+        _hasSwiped = true;
+      }
+      _currentPage = index;
+    });
+  }
+
   Widget _buildFeedCard(AppPalette palette, FeedItem item, bool showSwipeHint) {
     final isSaved = _savedIds.contains(item.id);
     final isDone = _completedIds.contains(item.id);
@@ -549,23 +689,19 @@ class _FeedScreenState extends State<FeedScreen> {
     final mythAnswered = _mythGuesses.containsKey(item.id);
     final hasScript = item.scriptText != null && item.scriptText!.isNotEmpty;
     final copied = _copiedItemId == item.id;
+    // When docked above the tab bar, keep the action row light so it does not
+    // stack as a second heavy bar on top of the navigation.
+    final compactBar = !widget.quickReset && !Navigator.of(context).canPop();
 
     return Column(
       children: [
-        // Optically centered editorial reading region
+        // Top-aligned editorial reading region (no dead vertical bands)
         Expanded(
-          child: LayoutBuilder(
-            builder: (context, constraints) {
-              return SingleChildScrollView(
+          child: SingleChildScrollView(
                 physics: const BouncingScrollPhysics(),
-                padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 20),
-                child: ConstrainedBox(
-                  constraints: BoxConstraints(
-                    minHeight: (constraints.maxHeight - 40).clamp(0.0, double.infinity),
-                  ),
+            padding: const EdgeInsets.fromLTRB(24, 16, 24, 20),
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
-                    mainAxisAlignment: MainAxisAlignment.center,
                     children: [
                       // Quiet metadata row
                       Wrap(
@@ -703,14 +839,16 @@ class _FeedScreenState extends State<FeedScreen> {
                     ],
                   ),
                 ),
-              );
-            },
           ),
-        ),
-        // Spacious horizontal bottom action bar (no cramped side rail)
+        // Horizontal bottom action bar. The docked tab bar already draws the
+        // hairline below, so avoid a second divider and keep the row compact.
+        if (!compactBar)
         Divider(height: 1, thickness: 0.5, color: palette.border),
         Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+          padding: EdgeInsets.symmetric(
+            horizontal: 8,
+            vertical: compactBar ? 2 : 4,
+          ),
           child: Row(
             children: [
               Expanded(
@@ -722,6 +860,7 @@ class _FeedScreenState extends State<FeedScreen> {
                       : CupertinoIcons.bookmark,
                   label: isSaved ? 'Saved' : 'Save',
                   color: isSaved ? palette.primary : palette.textSecondary,
+                  compact: compactBar,
                   onTap: () => _toggleBookmark(item),
                 ),
               ),
@@ -734,6 +873,7 @@ class _FeedScreenState extends State<FeedScreen> {
                       : CupertinoIcons.checkmark_circle,
                   label: isDone ? 'Done' : 'Got it',
                   color: isDone ? palette.accent : palette.textSecondary,
+                  compact: compactBar,
                   onTap: () => _markGotIt(item),
                 ),
               ),
@@ -747,9 +887,25 @@ class _FeedScreenState extends State<FeedScreen> {
                         : CupertinoIcons.doc_on_doc,
                     label: copied ? 'Copied' : 'Copy',
                     color: copied ? palette.accent : palette.textSecondary,
+                    compact: compactBar,
                     onTap: () => _copyScript(item),
                   ),
                 ),
+              Expanded(
+                child: _bottomAction(
+                  palette: palette,
+                  tooltip: _isItemPinned(item) ? 'Action pinned' : 'Add action',
+                  icon: _isItemPinned(item)
+                      ? CupertinoIcons.flag_fill
+                      : CupertinoIcons.flag,
+                  label: _isItemPinned(item) ? 'Pinned' : 'Pin',
+                  color: _isItemPinned(item)
+                      ? palette.accent
+                      : palette.textSecondary,
+                  compact: compactBar,
+                  onTap: () => _openPinActionSheet(item),
+                ),
+              ),
               Expanded(
                 child: _bottomAction(
                   palette: palette,
@@ -757,6 +913,7 @@ class _FeedScreenState extends State<FeedScreen> {
                   icon: CupertinoIcons.share,
                   label: 'Share',
                   color: palette.textSecondary,
+                  compact: compactBar,
                   onTap: () => _shareItem(item),
                 ),
               ),
@@ -774,6 +931,7 @@ class _FeedScreenState extends State<FeedScreen> {
     required String label,
     required Color color,
     required VoidCallback onTap,
+    bool compact = false,
   }) {
     return Semantics(
       button: true,
@@ -783,9 +941,33 @@ class _FeedScreenState extends State<FeedScreen> {
         onTap: onTap,
         borderRadius: BorderRadius.circular(10),
         child: ConstrainedBox(
-          constraints: const BoxConstraints(minWidth: 44, minHeight: 48),
-          child: Column(
+          constraints: BoxConstraints(
+            minWidth: 44,
+            minHeight: compact ? 40 : 48,
+          ),
+          child: compact
+              ? Row(
+                  mainAxisAlignment: MainAxisAlignment.center,
             mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Icon(icon, size: 17, color: color),
+                    const SizedBox(width: 5),
+                    Flexible(
+                      child: Text(
+                        label,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: TextStyle(
+                          fontSize: 12,
+                          fontWeight: FontWeight.w600,
+                          color: color,
+                        ),
+                      ),
+                    ),
+                  ],
+                )
+              : Column(
+                  mainAxisSize: MainAxisSize.min,
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
               Icon(icon, size: 19, color: color),
@@ -853,25 +1035,31 @@ class _FeedScreenState extends State<FeedScreen> {
     final correctAnswer = item.isTrue!;
     final gotRight = answered && guess == correctAnswer;
 
-    Widget choiceButton({
-      required String label,
-      required bool representsTrue,
-    }) {
+    Widget choiceButton({required String label, required bool representsTrue}) {
       final isChosen = answered && guess == representsTrue;
       final isRightChoice = answered && correctAnswer == representsTrue;
 
-      Color bg = palette.surface;
-      Color border = palette.border;
+      // In dark mode the raw surface and hairline border vanish against the
+      // page, so lift the fill and outline enough to read as tappable buttons.
+      Color bg = palette.isDark
+          ? Color.lerp(palette.surface, palette.textSecondary, 0.12)!
+          : palette.surface;
+      Color border = palette.isDark
+          ? Color.lerp(palette.border, palette.textSecondary, 0.55)!
+          : palette.border;
       Color fg = palette.textPrimary;
+      IconData? stateIcon;
 
       if (answered && isRightChoice) {
         bg = palette.successBg;
         border = palette.accent;
         fg = palette.accent;
+        stateIcon = CupertinoIcons.checkmark_circle_fill;
       } else if (isChosen && !isRightChoice) {
         bg = palette.errorBg;
         border = palette.error;
         fg = palette.error;
+        stateIcon = CupertinoIcons.xmark_circle_fill;
       }
 
       return Expanded(
@@ -890,10 +1078,18 @@ class _FeedScreenState extends State<FeedScreen> {
               borderRadius: BorderRadius.circular(10),
               border: Border.all(
                 color: border,
-                width: (isChosen || isRightChoice) ? 1.2 : 0.75,
+                width: (isChosen || isRightChoice) ? 1.4 : 1,
               ),
             ),
-            child: Text(
+            child: Row(
+              mainAxisSize: MainAxisSize.min,
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                if (stateIcon != null) ...[
+                  Icon(stateIcon, size: 16, color: fg),
+                  const SizedBox(width: 6),
+                ],
+                Text(
               label,
               style: TextStyle(
                 fontSize: 15,
@@ -901,7 +1097,9 @@ class _FeedScreenState extends State<FeedScreen> {
                 color: fg,
               ),
             ),
+              ],
           ),
+        ),
         ),
       );
     }
@@ -971,10 +1169,8 @@ class _FeedScreenState extends State<FeedScreen> {
       width: double.infinity,
       padding: const EdgeInsets.only(left: 14, top: 4, bottom: 4),
       decoration: BoxDecoration(
-        border: Border(
-          left: BorderSide(color: palette.primary, width: 2),
+        border: Border(left: BorderSide(color: palette.primary, width: 2)),
         ),
-      ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -1004,7 +1200,6 @@ class _FeedScreenState extends State<FeedScreen> {
   Widget _buildCheckpointCard(AppPalette palette) {
     final count = widget.quickReset ? _quickResetRead : _feedCountToday;
     final learned = count > 0 ? count : _sessionCap;
-    final estMin = (learned * 1.5).round();
 
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: 28, vertical: 24),
@@ -1031,7 +1226,7 @@ class _FeedScreenState extends State<FeedScreen> {
             ),
             const SizedBox(height: 8),
             Text(
-              '~$estMin min est. reclaimed from doomscrolling.',
+              '$learned ${learned == 1 ? 'card' : 'cards'} read today.',
               textAlign: TextAlign.center,
               style: TextStyle(
                 fontSize: 14,
@@ -1055,13 +1250,10 @@ class _FeedScreenState extends State<FeedScreen> {
                 onPressed: _handleDoneForToday,
                 child: const Text(
                   'Done for today',
-                  style: TextStyle(
-                    fontSize: 15,
-                    fontWeight: FontWeight.w600,
+                  style: TextStyle(fontSize: 15, fontWeight: FontWeight.w600),
                   ),
                 ),
               ),
-            ),
             const SizedBox(height: 10),
             SizedBox(
               width: double.infinity,
@@ -1077,13 +1269,10 @@ class _FeedScreenState extends State<FeedScreen> {
                 onPressed: _extendSessionCap,
                 child: const Text(
                   '+3 more',
-                  style: TextStyle(
-                    fontSize: 15,
-                    fontWeight: FontWeight.w600,
+                  style: TextStyle(fontSize: 15, fontWeight: FontWeight.w600),
                   ),
                 ),
               ),
-            ),
           ],
         ),
       ),
@@ -1099,7 +1288,9 @@ class _FeedScreenState extends State<FeedScreen> {
           mainAxisSize: MainAxisSize.min,
           children: [
             Icon(
-              isSaved ? CupertinoIcons.bookmark : CupertinoIcons.rectangle_stack,
+              isSaved
+                  ? CupertinoIcons.bookmark
+                  : CupertinoIcons.rectangle_stack,
               size: 36,
               color: palette.textTertiary,
             ),
@@ -1118,11 +1309,8 @@ class _FeedScreenState extends State<FeedScreen> {
                   ? 'Tap Save on any card in the feed to keep it handy.'
                   : 'Switch back to For You to keep reading.',
               textAlign: TextAlign.center,
-              style: TextStyle(
-                fontSize: 14,
-                color: palette.textSecondary,
+              style: TextStyle(fontSize: 14, color: palette.textSecondary),
               ),
-            ),
             const SizedBox(height: 18),
             ElevatedButton(
               style: ElevatedButton.styleFrom(

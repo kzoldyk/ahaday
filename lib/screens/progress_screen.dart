@@ -10,6 +10,12 @@ import '../widgets/ios_components.dart';
 import '../widgets/plant_visual.dart';
 import 'lesson_screen.dart';
 
+/// Brightens empty progress tracks in dark mode so rings and bars stay legible.
+Color _trackColor(AppPalette palette) {
+  if (!palette.isDark) return palette.border;
+  return Color.lerp(palette.border, palette.textSecondary, 0.5)!;
+}
+
 class ProgressScreen extends StatefulWidget {
   final Function(int) onNavigateTab;
   final VoidCallback? onOpenSaved;
@@ -25,8 +31,11 @@ class ProgressScreen extends StatefulWidget {
 }
 
 class _ProgressScreenState extends State<ProgressScreen> {
-  UserStreak _streak =
-      UserStreak(userId: 'local', currentStreak: 0, longestStreak: 0);
+  UserStreak _streak = UserStreak(
+    userId: 'local',
+    currentStreak: 0,
+    longestStreak: 0,
+  );
   List<String> _completedIds = [];
   Set<String> _completedDates = {};
   Set<String> _savedIds = {};
@@ -117,10 +126,12 @@ class _ProgressScreenState extends State<ProgressScreen> {
   Widget _heroSummary(AppPalette palette) {
     final stage = getPlantStage(_streak.currentStreak);
     final stageIndex = plantStages.indexOf(stage);
-    final nextStage =
-        stageIndex + 1 < plantStages.length ? plantStages[stageIndex + 1] : null;
-    final daysToNext =
-        nextStage != null ? nextStage.minStreak - _streak.currentStreak : 0;
+    final nextStage = stageIndex + 1 < plantStages.length
+        ? plantStages[stageIndex + 1]
+        : null;
+    final daysToNext = nextStage != null
+        ? nextStage.minStreak - _streak.currentStreak
+        : 0;
     final stageProgress = plantProgress(_streak.currentStreak);
     final dailyProgress = _dailyGoal > 0
         ? (_feedCountToday / _dailyGoal).clamp(0.0, 1.0).toDouble()
@@ -135,7 +146,11 @@ class _ProgressScreenState extends State<ProgressScreen> {
       children: [
         Row(
           children: [
-            GrowthRing(
+            Theme(
+              data: Theme.of(context).copyWith(
+                extensions: [palette.copyWith(border: _trackColor(palette))],
+              ),
+              child: GrowthRing(
               progress: dailyProgress,
               size: 96,
               strokeWidth: 5.5,
@@ -143,6 +158,7 @@ class _ProgressScreenState extends State<ProgressScreen> {
                   ? '$_feedCountToday / $_dailyGoal'
                   : '$_feedCountToday',
               centerSubtext: 'today',
+            ),
             ),
             const SizedBox(width: 22),
             Expanded(
@@ -157,7 +173,7 @@ class _ProgressScreenState extends State<ProgressScreen> {
                         decoration: BoxDecoration(
                           color: _streak.currentStreak > 0
                               ? palette.accent
-                              : palette.border,
+                              : _trackColor(palette),
                           shape: BoxShape.circle,
                         ),
                       ),
@@ -176,11 +192,12 @@ class _ProgressScreenState extends State<ProgressScreen> {
                   ),
                   const SizedBox(height: 6),
                   Text(
-                    stage.quote,
+                    '${_completedIds.length} ${_completedIds.length == 1 ? 'card' : 'cards'} completed',
                     style: TextStyle(
                       fontSize: 13,
                       color: palette.textSecondary,
                       height: 1.4,
+                      fontFeatures: const [FontFeature.tabularFigures()],
                     ),
                   ),
                 ],
@@ -204,7 +221,7 @@ class _ProgressScreenState extends State<ProgressScreen> {
           child: LinearProgressIndicator(
             value: stageProgress,
             minHeight: 5,
-            backgroundColor: palette.border,
+            backgroundColor: _trackColor(palette),
             valueColor: AlwaysStoppedAnimation<Color>(palette.accent),
           ),
         ),
@@ -267,16 +284,14 @@ class _ProgressScreenState extends State<ProgressScreen> {
                       alignment: Alignment.center,
                       decoration: BoxDecoration(
                         shape: BoxShape.circle,
-                        color: day.active
-                            ? palette.accent
-                            : Colors.transparent,
+                        color: day.active ? palette.accent : Colors.transparent,
                         border: day.active
                             ? null
                             : Border.all(
                                 color: day.isToday
                                     ? palette.primary
-                                    : palette.border,
-                                width: day.isToday ? 1.5 : 0.75,
+                                    : _trackColor(palette),
+                                width: day.isToday ? 1.5 : 1,
                               ),
                       ),
                       child: day.active
@@ -301,8 +316,9 @@ class _ProgressScreenState extends State<ProgressScreen> {
                       day.label,
                       style: TextStyle(
                         fontSize: 11,
-                        fontWeight:
-                            day.isToday ? FontWeight.w700 : FontWeight.w500,
+                        fontWeight: day.isToday
+                            ? FontWeight.w700
+                            : FontWeight.w500,
                         color: day.isToday
                             ? palette.textPrimary
                             : palette.textTertiary,
@@ -387,8 +403,9 @@ class _ProgressScreenState extends State<ProgressScreen> {
     CategoryMeta meta,
     Set<String> completedSet,
   ) {
-    final pillarLessons =
-        allLessons.where((l) => l.category == meta.id).toList();
+    final pillarLessons = allLessons
+        .where((l) => l.category == meta.id)
+        .toList();
     final total = pillarLessons.length;
     final done = pillarLessons.where((l) => completedSet.contains(l.id)).length;
     final ratio = total == 0 ? 0.0 : (done / total).clamp(0.0, 1.0).toDouble();
@@ -434,7 +451,7 @@ class _ProgressScreenState extends State<ProgressScreen> {
           child: LinearProgressIndicator(
             value: ratio,
             minHeight: 4,
-            backgroundColor: palette.border,
+            backgroundColor: _trackColor(palette),
             valueColor: AlwaysStoppedAnimation<Color>(dotColor),
           ),
         ),
@@ -492,7 +509,7 @@ class _ProgressScreenState extends State<ProgressScreen> {
                           ),
                           const SizedBox(height: 4),
                           Text(
-                            'One small root at a time.',
+                            'Streaks, pillars, and completed reads.',
                             style: TextStyle(
                               fontSize: 13,
                               color: palette.textSecondary,
@@ -525,7 +542,11 @@ class _ProgressScreenState extends State<ProgressScreen> {
                 _sectionHeading(palette, 'Progress'),
                 const SizedBox(height: 8),
                 Divider(height: 1, thickness: 0.5, color: palette.border),
-                _statRow(palette, 'Longest streak', '${_streak.longestStreak} days'),
+                _statRow(
+                  palette,
+                  'Longest streak',
+                  '${_streak.longestStreak} days',
+                ),
                 Divider(height: 1, thickness: 0.5, color: palette.border),
                 _statRow(palette, 'Cards completed', '${_completedIds.length}'),
                 Divider(height: 1, thickness: 0.5, color: palette.border),
@@ -624,11 +645,7 @@ class _ProgressScreenState extends State<ProgressScreen> {
         padding: const EdgeInsets.symmetric(vertical: 14),
         child: Row(
           children: [
-            Icon(
-              CupertinoIcons.checkmark,
-              size: 15,
-              color: palette.accent,
-            ),
+            Icon(CupertinoIcons.checkmark, size: 15, color: palette.accent),
             const SizedBox(width: 12),
             Expanded(
               child: Column(
@@ -700,8 +717,9 @@ class _SettingsSheetState extends State<_SettingsSheet> {
   @override
   void initState() {
     super.initState();
-    _nameController =
-        TextEditingController(text: widget.initialProfile?.name ?? '');
+    _nameController = TextEditingController(
+      text: widget.initialProfile?.name ?? '',
+    );
     _focusArea = widget.initialProfile?.focusArea ?? 'all';
     _dailyGoal = widget.initialDailyGoal;
     _themeMode = widget.initialThemeMode;
@@ -789,10 +807,7 @@ class _SettingsSheetState extends State<_SettingsSheet> {
     setState(() => _saving = true);
     final name = _nameController.text.trim();
     await StorageService.saveOnboarding(
-      OnboardingData(
-        focusArea: _focusArea,
-        name: name.isEmpty ? null : name,
-      ),
+      OnboardingData(focusArea: _focusArea, name: name.isEmpty ? null : name),
     );
     if (!mounted) return;
     Navigator.of(context).pop(true);
@@ -968,7 +983,7 @@ class _SettingsSheetState extends State<_SettingsSheet> {
                 ],
               ),
               const SizedBox(height: 12),
-              _groupLabel(palette, 'Daily scroll goal'),
+              _groupLabel(palette, 'Daily reading goal'),
               _segmentedRow<int>(
                 palette: palette,
                 options: _goalOptions,

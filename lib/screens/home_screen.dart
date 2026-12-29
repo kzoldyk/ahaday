@@ -10,6 +10,12 @@ import '../widgets/ios_components.dart';
 import '../widgets/plant_visual.dart';
 import 'lesson_screen.dart';
 
+/// Brightens the empty ring track in dark mode so progress stays legible.
+Color _trackColor(AppPalette palette) {
+  if (!palette.isDark) return palette.border;
+  return Color.lerp(palette.border, palette.textSecondary, 0.5)!;
+}
+
 class HomeScreen extends StatefulWidget {
   final void Function(String category) onSelectCategory;
   final VoidCallback? onStartFeed;
@@ -30,12 +36,16 @@ class HomeScreen extends StatefulWidget {
 
 class _HomeScreenState extends State<HomeScreen> {
   Lesson? _todaysLesson;
-  UserStreak _streak =
-      UserStreak(userId: 'local', currentStreak: 0, longestStreak: 0);
+  UserStreak _streak = UserStreak(
+    userId: 'local',
+    currentStreak: 0,
+    longestStreak: 0,
+  );
   bool _isCompleted = false;
   String? _userName;
   int _dailyGoal = StorageService.defaultDailyGoal;
   int _feedCountToday = 0;
+  int _savedCount = 0;
   List<ActionPin> _actionPins = const [];
   FeedItem? _flashbackItem;
   bool _flashbackDone = false;
@@ -81,6 +91,11 @@ class _HomeScreenState extends State<HomeScreen> {
     }
 
     final flashback = _pickFlashback(completedList, savedList, today);
+    final knownIds = <String>{
+      ...quickBites.map((e) => e.id),
+      ...allLessons.map((e) => e.id),
+    };
+    final savedCount = savedList.where(knownIds.contains).length;
 
     if (mounted) {
       setState(() {
@@ -90,6 +105,7 @@ class _HomeScreenState extends State<HomeScreen> {
         _isCompleted = todays != null && completedIds.contains(todays.id);
         _dailyGoal = dailyGoal;
         _feedCountToday = feedCountToday;
+        _savedCount = savedCount;
         _actionPins = pins;
         _flashbackItem = flashback;
       });
@@ -121,8 +137,11 @@ class _HomeScreenState extends State<HomeScreen> {
 
   String _getGreeting() {
     final hour = DateTime.now().hour;
-    final timeStr =
-        hour < 12 ? 'Good morning' : hour < 17 ? 'Good afternoon' : 'Good evening';
+    final timeStr = hour < 12
+        ? 'Good morning'
+        : hour < 17
+        ? 'Good afternoon'
+        : 'Good evening';
     if (_userName != null && _userName!.isNotEmpty) {
       return '$timeStr, $_userName';
     }
@@ -132,19 +151,35 @@ class _HomeScreenState extends State<HomeScreen> {
   String _getFormattedDate() {
     final now = DateTime.now();
     const months = [
-      'January', 'February', 'March', 'April', 'May', 'June',
-      'July', 'August', 'September', 'October', 'November', 'December'
+      'January',
+      'February',
+      'March',
+      'April',
+      'May',
+      'June',
+      'July',
+      'August',
+      'September',
+      'October',
+      'November',
+      'December',
     ];
     const weekdays = [
-      'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'
+      'Monday',
+      'Tuesday',
+      'Wednesday',
+      'Thursday',
+      'Friday',
+      'Saturday',
+      'Sunday',
     ];
     return '${weekdays[now.weekday - 1]}, ${now.day} ${months[now.month - 1]}';
   }
 
   Future<void> _openLesson(Lesson lesson) async {
-    await Navigator.of(context).push(
-      CupertinoPageRoute(builder: (_) => LessonScreen(lesson: lesson)),
-    );
+    await Navigator.of(
+      context,
+    ).push(CupertinoPageRoute(builder: (_) => LessonScreen(lesson: lesson)));
     _loadData();
   }
 
@@ -219,9 +254,10 @@ class _HomeScreenState extends State<HomeScreen> {
   }
 
   String _scrollCtaLabel() {
-    if (_dailyGoal <= 0) return 'Start reading';
+    if (_dailyGoal <= 0) return "Open today's cards";
     final remaining = _dailyGoal - _feedCountToday;
-    if (_feedCountToday == 0 || remaining <= 0) return 'Start reading';
+    if (_feedCountToday == 0) return "Read today's cards";
+    if (remaining <= 0) return 'Keep reading';
     return 'Continue · $remaining left';
   }
 
@@ -236,12 +272,19 @@ class _HomeScreenState extends State<HomeScreen> {
       children: [
         Row(
           children: [
-            GrowthRing(
+            Theme(
+              data: Theme.of(context).copyWith(
+                extensions: [palette.copyWith(border: _trackColor(palette))],
+              ),
+              child: GrowthRing(
               progress: dailyProgress,
               size: 72,
               strokeWidth: 4.5,
-              centerText: '$_feedCountToday',
-              centerSubtext: _dailyGoal > 0 ? 'of $_dailyGoal' : 'read',
+                centerText: _dailyGoal > 0
+                    ? '$_feedCountToday / $_dailyGoal'
+                    : '$_feedCountToday',
+                centerSubtext: 'today',
+            ),
             ),
             const SizedBox(width: 20),
             Expanded(
@@ -334,6 +377,53 @@ class _HomeScreenState extends State<HomeScreen> {
           ),
         ),
       ],
+    );
+  }
+
+  Widget _savedShortcut(AppPalette palette) {
+    return PressableScale(
+      onTap: () => widget.onSelectCategory('saved'),
+      borderRadius: BorderRadius.circular(10),
+      child: Container(
+        constraints: const BoxConstraints(minHeight: 44),
+        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+        decoration: BoxDecoration(
+          color: palette.surface,
+          borderRadius: BorderRadius.circular(10),
+          border: Border.all(color: palette.border, width: 0.5),
+        ),
+        child: Row(
+          children: [
+            Icon(CupertinoIcons.bookmark, size: 16, color: palette.primary),
+            const SizedBox(width: 8),
+            Expanded(
+              child: Text(
+                'Saved cards',
+                style: TextStyle(
+                  fontSize: 13,
+                  fontWeight: FontWeight.w600,
+                  color: palette.textPrimary,
+              ),
+            ),
+          ),
+            Text(
+              '$_savedCount',
+              style: TextStyle(
+                fontSize: 13,
+                fontWeight: FontWeight.w600,
+                color: palette.textSecondary,
+                fontFeatures: const [FontFeature.tabularFigures()],
+              ),
+            ),
+            const SizedBox(width: 2),
+            Icon(
+              CupertinoIcons.chevron_right,
+              size: 13,
+              color: palette.textTertiary,
+        ),
+      ],
+        ),
+      ),
     );
   }
 
@@ -431,11 +521,8 @@ class _HomeScreenState extends State<HomeScreen> {
                   const SizedBox(width: 10),
                   Text(
                     'Still remember this?',
-                    style: TextStyle(
-                      fontSize: 12,
-                      color: palette.textTertiary,
+                    style: TextStyle(fontSize: 12, color: palette.textTertiary),
                     ),
-                  ),
                 ],
               ),
               const SizedBox(height: 10),
@@ -543,8 +630,7 @@ class _HomeScreenState extends State<HomeScreen> {
             const SizedBox(height: 8),
             Text(
               lesson.hook,
-              maxLines: 2,
-              overflow: TextOverflow.ellipsis,
+              softWrap: true,
               style: TextStyle(
                 fontSize: 14,
                 color: palette.textSecondary,
@@ -689,11 +775,13 @@ class _HomeScreenState extends State<HomeScreen> {
                 ),
                 const SizedBox(height: 24),
                 _heroSection(palette),
+                const SizedBox(height: 14),
+                _savedShortcut(palette),
                 _actionPinsSection(palette),
                 _flashbackSection(palette),
                 if (_todaysLesson != null) ...[
                   const SizedBox(height: 28),
-                  _sectionHeading(palette, "Today's deep read"),
+                  _sectionHeading(palette, "Today's pick"),
                   const SizedBox(height: 8),
                   Divider(height: 1, thickness: 0.5, color: palette.border),
                   _todayDeepRead(palette, _todaysLesson!),

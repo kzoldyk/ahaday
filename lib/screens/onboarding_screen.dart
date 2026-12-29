@@ -1,15 +1,17 @@
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import '../constants/colors.dart';
-import '../constants/motion.dart';
+import '../data/lessons.dart';
 import '../models/lesson.dart';
 import '../services/storage_service.dart';
 import '../widgets/ios_components.dart';
+import 'lesson_screen.dart';
 import 'main_tab_screen.dart';
 
 const Map<String, String> _categoryDescriptions = {
   'health': 'Medicines, sleep, red flags, and everyday body questions.',
-  'communication': 'Saying no, handling conflict, and talking to people clearly.',
+  'communication':
+      'Saying no, handling conflict, and talking to people clearly.',
   'money': 'Credit cards, UPI scams, insurance traps, and hidden perks.',
   'life': 'Gyms, clubs, renting, travel, food labels, and home hacks.',
 };
@@ -22,12 +24,11 @@ class OnboardingScreen extends StatefulWidget {
 }
 
 class _OnboardingScreenState extends State<OnboardingScreen> {
-  int _step = 1;
   String _focusArea = 'all';
   final TextEditingController _nameController = TextEditingController();
   bool _saving = false;
 
-  Future<void> _finish() async {
+  Future<void> _finish({bool openLesson = false}) async {
     if (_saving) return;
     setState(() => _saving = true);
     final name = _nameController.text.trim();
@@ -37,9 +38,25 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
     );
     await StorageService.saveOnboarding(data);
     if (!mounted) return;
-    Navigator.of(context).pushReplacement(
+    final lesson = openLesson
+        ? pickNextLesson(
+            allLessons,
+            const <String>{},
+            _focusArea,
+            StorageService.todayKey(),
+          )
+        : null;
+    final navigator = Navigator.of(context);
+    navigator.pushReplacement(
       CupertinoPageRoute(builder: (_) => const MainTabScreen()),
     );
+    if (lesson != null) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        navigator.push(
+          CupertinoPageRoute(builder: (_) => LessonScreen(lesson: lesson)),
+        );
+      });
+  }
   }
 
   @override
@@ -119,52 +136,23 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
       body: SafeArea(
         child: Column(
           children: [
-            // Header progress
+            // Header
             Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 12),
+              padding: const EdgeInsets.fromLTRB(24, 12, 12, 4),
               child: Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
-                  _step > 1
-                      ? TextButton.icon(
-                          onPressed: () => setState(() => _step = 1),
-                          icon: Icon(
-                            CupertinoIcons.chevron_left,
-                            size: 16,
-                            color: palette.textSecondary,
+                  Text(
+                    'AhaDay',
+                    style: TextStyle(
+                      fontSize: 16,
+                      fontWeight: FontWeight.w700,
+                      letterSpacing: -0.3,
+                      color: palette.textPrimary,
                           ),
-                          label: Text(
-                            'Back',
-                            style: TextStyle(color: palette.textSecondary),
                           ),
-                        )
-                      : const SizedBox(width: 72),
-                  Row(
-                    children: [1, 2].map((s) {
-                      final isActive = _step == s;
-                      final isCompleted = _step > s;
-                      final reduce = shouldReduceMotion(context);
-                      return AnimatedContainer(
-                        duration: reduce
-                            ? Duration.zero
-                            : const Duration(milliseconds: 180),
-                        curve: kEaseOut,
-                        margin: const EdgeInsets.symmetric(horizontal: 3),
-                        width: isActive ? 24 : 8,
-                        height: 8,
-                        decoration: BoxDecoration(
-                          color: isActive
-                              ? palette.primary
-                              : isCompleted
-                                  ? palette.primaryLight
-                                  : palette.border,
-                          borderRadius: BorderRadius.circular(4),
-                        ),
-                      );
-                    }).toList(),
-                  ),
+                  const Spacer(),
                   TextButton(
-                    onPressed: _finish,
+                    onPressed: _saving ? null : () => _finish(),
                     child: Text(
                       'Skip',
                       style: TextStyle(color: palette.textSecondary),
@@ -183,18 +171,8 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    if (_step == 1) ...[
                       Text(
-                        'Step 1 of 2',
-                        style: TextStyle(
-                          fontSize: 13,
-                          fontWeight: FontWeight.w500,
-                          color: palette.textSecondary,
-                        ),
-                      ),
-                      const SizedBox(height: 6),
-                      Text(
-                        'What do you want to scroll?',
+                      'What do you want to read?',
                         style: TextStyle(
                           fontSize: 28,
                           fontWeight: FontWeight.w700,
@@ -204,7 +182,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                       ),
                       const SizedBox(height: 6),
                       Text(
-                        'One short, useful read every day. 1 to 3 minutes.',
+                      'One short read a day, about 2 minutes.',
                         style: TextStyle(
                           fontSize: 14,
                           color: palette.textSecondary,
@@ -232,34 +210,24 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                         ),
                         Divider(height: 1, thickness: 0.5, color: palette.border),
                       ],
-                    ] else ...[
-                      Text(
-                        'Step 2 of 2',
-                        style: TextStyle(
-                          fontSize: 13,
-                          fontWeight: FontWeight.w500,
-                          color: palette.textSecondary,
-                        ),
-                      ),
-                      const SizedBox(height: 4),
+                    const SizedBox(height: 24),
                       Text(
                         'What should we call you?',
                         style: TextStyle(
-                          fontSize: 28,
-                          fontWeight: FontWeight.w700,
-                          letterSpacing: -0.6,
+                        fontSize: 15,
+                        fontWeight: FontWeight.w600,
                           color: palette.textPrimary,
                         ),
                       ),
-                      const SizedBox(height: 6),
+                    const SizedBox(height: 4),
                       Text(
-                        'Optional. No password, no email, no signup. Just a name for your greeting.',
+                      'Optional. No password, no email, no signup.',
                         style: TextStyle(
-                          fontSize: 14,
+                        fontSize: 13,
                           color: palette.textSecondary,
                         ),
                       ),
-                      const SizedBox(height: 24),
+                    const SizedBox(height: 10),
                       TextField(
                         controller: _nameController,
                         maxLength: 32,
@@ -269,9 +237,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                         ),
                         decoration: InputDecoration(
                           hintText: 'Your first name (optional)',
-                          hintStyle: TextStyle(
-                            color: palette.textTertiary,
-                          ),
+                        hintStyle: TextStyle(color: palette.textTertiary),
                           filled: true,
                           fillColor: palette.surface,
                           counterText: '',
@@ -297,9 +263,9 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                             ),
                           ),
                         ),
-                        onSubmitted: (_) => _finish(),
+                      onSubmitted: (_) => _finish(openLesson: true),
                       ),
-                      const SizedBox(height: 16),
+                    const SizedBox(height: 12),
                       Row(
                         children: [
                           Icon(
@@ -319,21 +285,12 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                           ),
                         ],
                       ),
-                    ],
-                    const SizedBox(height: 32),
+                    const SizedBox(height: 28),
                     SizedBox(
                       width: double.infinity,
                       height: 52,
                       child: PressableScale(
-                        onTap: _saving
-                            ? null
-                            : () {
-                                if (_step < 2) {
-                                  setState(() => _step = 2);
-                                } else {
-                                  _finish();
-                                }
-                              },
+                        onTap: _saving ? null : () => _finish(openLesson: true),
                         borderRadius: BorderRadius.circular(10),
                         child: Container(
                           alignment: Alignment.center,
@@ -342,9 +299,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                             borderRadius: BorderRadius.circular(10),
                           ),
                           child: Text(
-                            _step == 2
-                                ? "Start Today's Lesson →"
-                                : 'Continue →',
+                            "Start Today's Lesson →",
                             style: TextStyle(
                               fontSize: 16,
                               fontWeight: FontWeight.bold,

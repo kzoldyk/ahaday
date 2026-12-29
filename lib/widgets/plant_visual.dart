@@ -7,61 +7,45 @@ class PlantStage {
   final String emoji;
   final int minStreak;
   final int maxStreak;
-  final String quote;
 
   const PlantStage({
     required this.name,
     required this.emoji,
     required this.minStreak,
     required this.maxStreak,
-    required this.quote,
   });
 }
 
 const List<PlantStage> plantStages = [
-  PlantStage(
-    name: 'Seed in Soil',
-    emoji: '🌰',
-    minStreak: 0,
-    maxStreak: 0,
-    quote: 'Every big tree started as a tiny quiet seed.',
-  ),
-  PlantStage(
-    name: 'First Sprout',
-    emoji: '🌱',
-    minStreak: 1,
-    maxStreak: 3,
-    quote: 'You broke through the surface. Momentum is building.',
-  ),
-  PlantStage(
-    name: 'Young Seedling',
-    emoji: '🌿',
-    minStreak: 4,
-    maxStreak: 7,
-    quote: 'Your roots are taking hold with daily curiosity.',
-  ),
+  PlantStage(name: 'Seed in Soil', emoji: '🌰', minStreak: 0, maxStreak: 0),
+  PlantStage(name: 'First Sprout', emoji: '🌱', minStreak: 1, maxStreak: 3),
+  PlantStage(name: 'Young Seedling', emoji: '🌿', minStreak: 4, maxStreak: 7),
   PlantStage(
     name: 'Thriving Sapling',
     emoji: '🪴',
     minStreak: 8,
     maxStreak: 14,
-    quote: 'Knowledge is becoming a natural reflex.',
   ),
   PlantStage(
     name: 'Flourishing Tree',
     emoji: '🌳',
     minStreak: 15,
     maxStreak: 29,
-    quote: 'Strong trunk, deep roots. Consistent and steady.',
   ),
   PlantStage(
     name: 'Blossoming Garden',
     emoji: '🌸',
     minStreak: 30,
     maxStreak: 99999,
-    quote: 'A transformed mindset bearing fruits every day.',
   ),
 ];
+
+/// Track color for empty progress bars and rings, brightened in dark mode so
+/// the unfilled shape stays readable against the obsidian background.
+Color _trackColor(AppPalette palette) {
+  if (!palette.isDark) return palette.border;
+  return Color.lerp(palette.border, palette.textSecondary, 0.5)!;
+}
 
 PlantStage getPlantStage(int streak) {
   for (final stage in plantStages) {
@@ -102,8 +86,9 @@ class PlantVisual extends StatelessWidget {
     final palette = context.palette;
     final currentStage = getPlantStage(streak);
     final nextStageIndex = plantStages.indexOf(currentStage) + 1;
-    final PlantStage? nextStage =
-        nextStageIndex < plantStages.length ? plantStages[nextStageIndex] : null;
+    final PlantStage? nextStage = nextStageIndex < plantStages.length
+        ? plantStages[nextStageIndex]
+        : null;
 
     final daysToNext = nextStage != null ? nextStage.minStreak - streak : 0;
     final stageIndex = plantStages.indexOf(currentStage);
@@ -123,7 +108,10 @@ class PlantVisual extends StatelessWidget {
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
               Container(
-                padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 10,
+                  vertical: 4,
+                ),
                 decoration: BoxDecoration(
                   color: palette.primaryPale,
                   borderRadius: BorderRadius.circular(8),
@@ -176,17 +164,6 @@ class PlantVisual extends StatelessWidget {
             ),
           ),
           const SizedBox(height: 16),
-          Text(
-            '"${currentStage.quote}"',
-            textAlign: TextAlign.center,
-            style: TextStyle(
-              fontSize: 13,
-              fontStyle: FontStyle.italic,
-              color: palette.textSecondary,
-              height: 1.4,
-            ),
-          ),
-          const SizedBox(height: 16),
           if (nextStage != null) ...[
             Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
@@ -216,7 +193,7 @@ class PlantVisual extends StatelessWidget {
               child: LinearProgressIndicator(
                 value: progress,
                 minHeight: 8,
-                backgroundColor: palette.border,
+                backgroundColor: _trackColor(palette),
                 valueColor: AlwaysStoppedAnimation<Color>(palette.primary),
               ),
             ),
@@ -237,7 +214,7 @@ class PlantVisual extends StatelessWidget {
                   ),
                   const SizedBox(width: 6),
                   Text(
-                    'Master of Daily Growth',
+                    'All levels complete',
                     style: TextStyle(
                       fontSize: 12,
                       fontWeight: FontWeight.bold,
